@@ -49,6 +49,8 @@ export interface UserInteraction {
   title?: string;
   district?: string;
   searchQuery?: string;
+  channel?: 'whatsapp' | 'message';
+  source?: 'listing' | 'shop';
   timestamp: number;
 }
 
@@ -159,7 +161,7 @@ class UserBehaviorService {
         event_name: eventName,
         user_id: cachedUserId,
         listing_id: listingId ?? null,
-        props: rest,
+        props: { ...rest, platform: 'web' },
       })
       .then(({ error }: { error: unknown }) => {
         if (error && import.meta.env?.DEV) {

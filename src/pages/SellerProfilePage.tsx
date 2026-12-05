@@ -10,6 +10,7 @@ import { Avatar } from '../components/profile/Avatar';
 import ProBadge from '../components/profile/ProBadge';
 import { ListingCard } from '../components/listings/ListingCard';
 import WhatsAppIcon from '../components/ui/WhatsAppIcon';
+import { userBehaviorService } from '../services/userBehaviorService';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -303,6 +304,7 @@ const SellerProfilePage: React.FC = () => {
       return;
     }
     const listingId = listings[0]?.id || 'contact';
+    userBehaviorService.trackInteraction({ type: 'contact', channel: 'message', source: 'shop' });
     navigate(`/messages/${listingId}/${seller.id}`);
   };
 
@@ -544,6 +546,7 @@ const SellerProfilePage: React.FC = () => {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => userBehaviorService.trackInteraction({ type: 'contact', channel: 'whatsapp', source: 'shop' })}
                       className="w-10 sm:w-11 h-10 sm:h-11 flex-shrink-0 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center active:scale-95 transition-all shadow-xs shadow-emerald-500/25"
                       title="Contacter sur WhatsApp"
                       aria-label="Contacter sur WhatsApp"

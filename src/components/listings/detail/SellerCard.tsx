@@ -6,6 +6,7 @@ import Avatar from '../../profile/Avatar';
 import ProBadge from '../../profile/ProBadge';
 import WhatsAppIcon from '../../ui/WhatsAppIcon';
 import type { ListingFull } from '../../../types/listing';
+import { userBehaviorService } from '../../../services/userBehaviorService';
 
 interface SellerCardProps {
   listing: ListingFull;
@@ -21,6 +22,17 @@ const SellerCard: React.FC<SellerCardProps> = ({ listing, isPro, currentUserId, 
   const isOwnListing = listing.user_id === currentUserId;
   const shopName = isPro && listing.users?.shop_name ? listing.users.shop_name : (listing.users?.full_name || 'Vendeur');
   const sellerPath = getSellerPath(listing.user_id, (listing.users as any)?.shop_slug);
+
+  const trackContact = (channel: 'whatsapp' | 'message') =>
+    userBehaviorService.trackInteraction({
+      type: 'contact',
+      listingId: listing.id,
+      category: listing.category,
+      price: listing.price,
+      district: listing.district,
+      channel,
+      source: 'listing',
+    });
 
   return (
     <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-xl shadow-gray-200/50 border border-gray-100/90 space-y-4">
@@ -71,6 +83,7 @@ const SellerCard: React.FC<SellerCardProps> = ({ listing, isPro, currentUserId, 
                 navigate('/login', { state: { from: `/listings/${listing.id}` } });
                 return;
               }
+              trackContact('message');
               navigate(`/messages/${listing.id}/${listing.user_id}`);
             }}
           >
@@ -87,6 +100,7 @@ const SellerCard: React.FC<SellerCardProps> = ({ listing, isPro, currentUserId, 
             )}`}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackContact('whatsapp')}
             className="w-9 h-9 flex-shrink-0 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center active:scale-[0.98] transition-all shadow-xs"
             title="Contacter sur WhatsApp"
             aria-label="Contacter sur WhatsApp"
