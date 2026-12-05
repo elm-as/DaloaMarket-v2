@@ -9,11 +9,9 @@ import {
   ChevronRight,
   Dumbbell,
   Home,
-  MapPin,
   Monitor,
   Plus,
   Search,
-  Shield,
   Shirt,
   Sparkles,
   Tag,
@@ -34,17 +32,14 @@ export const CATEGORY_STYLE: Record<string, { icon: React.ReactNode; bg: string;
   food: { icon: <UtensilsCrossed className="h-4 w-4" />, bg: 'bg-orange-50 text-orange-600', border: 'border-orange-200' },
 };
 
-interface HomeHeroSectionProps {
-  showLocationWarning: boolean;
-  onConfigureLocation: () => void;
+interface HomeLocationWarningProps {
+  show: boolean;
+  onConfigure: () => void;
 }
 
-export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
-  showLocationWarning,
-  onConfigureLocation,
-}) => (
+export const HomeLocationWarning: React.FC<HomeLocationWarningProps> = ({ show, onConfigure }) => (
   <>
-    {showLocationWarning && (
+    {show && (
       <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-2xl border border-orange-100 bg-white px-4 py-3 shadow-sm shadow-orange-100/60">
         <div className="flex min-w-0 items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-orange-500" />
@@ -59,82 +54,34 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
           size="sm"
           color="primary"
           variant="filled"
-          onClick={onConfigureLocation}
+          onClick={onConfigure}
           className="flex-shrink-0 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-xs font-extrabold"
         >
           Configurer
         </Button>
       </div>
     )}
-
-    <section className="relative overflow-hidden bg-gradient-to-br from-primary via-orange-600 to-amber-700 px-4 pt-5 pb-7 rounded-b-[32px] shadow-md shadow-orange-500/15 sm:px-6 md:py-8 lg:px-12">
-      <div className="pointer-events-none absolute -top-12 -right-10 w-48 h-48 rounded-full bg-white/15 blur-2xl" />
-
-      <div className="relative z-10 mx-auto max-w-2xl lg:max-w-5xl">
-        <div className="lg:flex lg:items-center lg:justify-between lg:gap-10">
-          <div className="flex-1 text-left">
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-3 py-0.5 text-[11px] font-black text-white border border-white/20">
-              <Sparkles className="w-3 h-3 text-amber-200 fill-amber-200" />
-              <span>Marketplace & Livraison · Daloa</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-[1.15]">
-              Tout Daloa,{' '}
-              <span className="bg-gradient-to-r from-amber-200 via-amber-100 to-yellow-200 bg-clip-text text-transparent">
-                au même endroit.
-              </span>
-            </h1>
-
-            <p className="mt-1.5 max-w-md text-xs sm:text-sm font-medium text-orange-100/90 leading-relaxed">
-              Achetez et vendez en toute confiance. Paiement garanti et livraison géolocalisée.
-            </p>
-
-            <div className="mt-3.5 max-w-xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <Link
-                to="/search"
-                className="flex h-11 flex-1 items-center gap-2.5 rounded-2xl bg-white px-3.5 text-left shadow-lg shadow-orange-950/15 transition-all active:scale-[0.99] border border-orange-100/60 group"
-                aria-label="Rechercher une annonce"
-              >
-                <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-orange-50 text-orange-600 flex-shrink-0">
-                  <Search className="h-4 w-4" />
-                </div>
-                <span className="flex-1 truncate text-xs sm:text-sm font-semibold text-gray-400">
-                  Rechercher un produit, un quartier...
-                </span>
-                <ArrowRight className="h-4 w-4 text-orange-600 shrink-0" />
-              </Link>
-
-              <Link
-                to="/create-listing"
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-gray-900/25 backdrop-blur-md border border-white/30 px-4 text-xs font-black text-white hover:bg-gray-900/35 active:scale-95 transition-all"
-              >
-                <Plus className="h-4 w-4 stroke-[3]" />
-                <span>Publier une annonce</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="hidden w-60 grid-cols-1 gap-2.5 lg:grid">
-            <div className="rounded-2xl border border-white/25 bg-white/15 backdrop-blur-md p-3.5 text-white">
-              <div className="flex items-center gap-2 mb-0.5">
-                <Shield className="h-4 w-4 text-amber-200" />
-                <span className="text-xs font-black">Paiement Garanti</span>
-              </div>
-              <p className="text-[11px] text-orange-100 font-medium">Séquestre sécurisé ou paiement à la livraison</p>
-            </div>
-
-            <div className="rounded-2xl border border-white/25 bg-white/15 backdrop-blur-md p-3.5 text-white">
-              <div className="flex items-center gap-2 mb-0.5">
-                <MapPin className="h-4 w-4 text-amber-200" />
-                <span className="text-xs font-black">100% Daloa</span>
-              </div>
-              <p className="text-[11px] text-orange-100 font-medium">Commerçants & coursiers de proximité</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   </>
+);
+
+export const HomeSearchBar: React.FC = () => (
+  <section className="px-4 pt-3 pb-1">
+    <div className="mx-auto max-w-2xl lg:max-w-5xl">
+      <Link
+        to="/search"
+        className="flex h-11 flex-1 items-center gap-2.5 rounded-2xl bg-white px-3.5 text-left shadow-sm transition-all active:scale-[0.99] border border-orange-100/60 group"
+        aria-label="Rechercher une annonce"
+      >
+        <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-orange-50 text-orange-600 flex-shrink-0">
+          <Search className="h-4 w-4" />
+        </div>
+        <span className="flex-1 truncate text-xs sm:text-sm font-semibold text-gray-400">
+          Rechercher un produit, un quartier...
+        </span>
+        <ArrowRight className="h-4 w-4 text-orange-600 shrink-0" />
+      </Link>
+    </div>
+  </section>
 );
 
 interface HomeCategoryStripProps {

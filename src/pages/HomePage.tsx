@@ -14,14 +14,13 @@ import ListingCardSkeleton from '../components/listings/ListingCardSkeleton';
 import { HomeForYouSection } from '../components/home/HomeForYouSection';
 import { PromoBannersCarousel } from '../components/home/PromoBannersCarousel';
 import { WebFlashDealsSection } from '../components/home/WebFlashDealsSection';
-import { CommunityProofStrip } from '../components/home/CommunityProofStrip';
 import {
   CATEGORY_STYLE,
   HomeBottomBanners,
   HomeCategoryStrip,
-  HomeHeroSection,
+  HomeLocationWarning,
+  HomeSearchBar,
 } from '../components/home/HomeHeroAndCategories';
-import { usePhase } from '../contexts/PhaseContext';
 
 const HomePage: React.FC = () => {
   useSEO('Accueil', {
@@ -31,7 +30,6 @@ const HomePage: React.FC = () => {
   });
 
   const navigate = useNavigate();
-  const { isPhase0 } = usePhase();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   const {
@@ -54,28 +52,25 @@ const HomePage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50/70">
-      <HomeHeroSection
-        showLocationWarning={showLocationWarning}
-        onConfigureLocation={() => navigate('/settings?tab=boutique')}
+      <HomeLocationWarning
+        show={showLocationWarning}
+        onConfigure={() => navigate('/settings?tab=boutique')}
       />
 
-      <CommunityProofStrip isPhase0={isPhase0} />
+      {selectedCategory === 'all' && <PromoBannersCarousel />}
+
+      <HomeSearchBar />
+
+      {selectedCategory === 'all' && <WebFlashDealsSection />}
+
+      {selectedCategory === 'all' && forYouRecommendations.length > 0 && !loading && (
+        <HomeForYouSection recommendations={forYouRecommendations} />
+      )}
 
       <HomeCategoryStrip
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
       />
-
-      {selectedCategory === 'all' && (
-        <>
-          <PromoBannersCarousel />
-          <WebFlashDealsSection />
-        </>
-      )}
-
-      {selectedCategory === 'all' && forYouRecommendations.length > 0 && !loading && (
-        <HomeForYouSection recommendations={forYouRecommendations} />
-      )}
 
       <section className="pb-6 pt-2">
         <div className="px-4 lg:px-8 max-w-5xl mx-auto">
