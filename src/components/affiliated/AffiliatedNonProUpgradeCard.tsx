@@ -35,7 +35,7 @@ export const AffiliatedNonProUpgradeCard: React.FC = () => {
 
       <div className="relative z-10 -mt-7 max-w-xl mx-auto px-4">
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-amber-100 shadow-xl shadow-gray-200/50 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center mx-auto mb-4 shadow-lg text-white">
+          <div className="w-16 h-16 rounded-2xl bg-[#FF9800] flex items-center justify-center mx-auto mb-4 shadow-lg text-white">
             <Sparkles className="w-8 h-8" />
           </div>
 

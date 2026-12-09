@@ -194,16 +194,16 @@ export const HomeBottomBanners: React.FC = () => (
 
     <section className="px-4 pb-12">
       <div className="max-w-[1376px] mx-auto">
-        <div className="rounded-3xl bg-gradient-to-br from-primary via-orange-600 to-amber-600 p-6 sm:p-8 text-center text-white shadow-xl">
+        <div className="rounded-3xl border border-[#FFE0B2] bg-[#FFF4E6] p-6 sm:p-8 text-center text-gray-900">
           <h2 className="text-lg sm:text-2xl font-black mb-2 tracking-tight">
             Vous avez un article à vendre ?
           </h2>
-          <p className="text-xs sm:text-sm text-orange-100 max-w-md mx-auto mb-5 font-medium leading-relaxed">
+          <p className="text-xs sm:text-sm text-gray-700 max-w-md mx-auto mb-5 font-medium leading-relaxed">
             Publiez gratuitement en moins de 2 minutes et trouvez des acheteurs dans toute la ville de Daloa.
           </p>
           <Link
             to="/create-listing"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-white px-6 text-xs font-black text-primary shadow-lg hover:bg-orange-50 active:scale-95 transition-all"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#FF9800] px-6 text-sm font-bold text-white hover:bg-[#FB8C00] active:scale-95 transition-all"
           >
             <Plus className="h-4 w-4 stroke-[3]" />
             <span>Déposer une annonce gratuite</span>

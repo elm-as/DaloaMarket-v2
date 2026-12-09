@@ -56,7 +56,7 @@ export const DeliveryOtpInputSection: React.FC<DeliveryOtpInputSectionProps> = (
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-2xl border-2 border-red-200 bg-gradient-to-br from-red-50 to-rose-50 p-5"
+        className="rounded-2xl border-2 border-red-200 bg-red-50 p-5"
       >
         <div className="flex items-center gap-3 mb-2">
           <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center">
@@ -78,7 +78,7 @@ export const DeliveryOtpInputSection: React.FC<DeliveryOtpInputSectionProps> = (
       transition={{ duration: 0.35, delay: 0.1 }}
     >
       <div className="rounded-2xl overflow-hidden border border-[var(--color-primary-200)] shadow-sm">
-        <div className="bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-400)] px-5 py-3.5 flex items-center gap-3">
+        <div className="bg-[#FF9800] px-5 py-3.5 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
             <Shield className="w-5 h-5 text-white" />
           </div>
@@ -108,7 +108,7 @@ export const DeliveryOtpInputSection: React.FC<DeliveryOtpInputSectionProps> = (
           <button
             onClick={handleSubmit}
             disabled={code.length !== 6 || sending}
-            className="w-full h-12 bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-400)] text-white rounded-xl font-bold text-[15px] flex items-center justify-center gap-2 active:scale-[0.97] transition-all shadow-md shadow-[var(--color-primary)]/25 disabled:opacity-50 disabled:active:scale-100"
+            className="w-full h-12 bg-[#FF9800] text-white rounded-xl font-bold text-[15px] flex items-center justify-center gap-2 active:scale-[0.97] transition-all shadow-md shadow-[var(--color-primary)]/25 disabled:opacity-50 disabled:active:scale-100"
           >
             {sending ? <LoadingSpinner size="sm" /> : <CheckCircle className="w-5 h-5" />}
             Confirmer la livraison

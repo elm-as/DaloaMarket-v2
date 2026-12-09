@@ -47,22 +47,20 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-gray-50/70 pb-28">
       {/* HERO HEADER */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-primary via-orange-600 to-amber-700 px-4 pt-10 pb-20 text-white rounded-b-[40px] shadow-lg">
-        <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-white/10 blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-48 h-48 rounded-full bg-black/15 blur-2xl translate-y-1/3 -translate-x-1/4 pointer-events-none" />
-
+      <div className="relative overflow-hidden bg-[#FFF4E6] border-b border-[#FFE0B2] px-4 pt-10 pb-20 text-gray-900 rounded-b-[40px]">
+                
         <div className="relative z-10 max-w-3xl mx-auto text-center">
           <div className="w-16 h-16 bg-white p-2.5 rounded-3xl shadow-xl mx-auto mb-4 flex items-center justify-center">
             <img src="/logo.png" alt="DaloaMarket Logo" className="w-full h-full object-contain" />
           </div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold uppercase tracking-wider text-orange-100 mb-3 border border-white/20">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-xs font-bold uppercase tracking-wider text-[#E65100] mb-3 border border-[#FFE0B2]">
             <Sparkles className="w-3.5 h-3.5" />
             L'histoire & La vision
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
             Digitaliser le commerce de proximité à Daloa
           </h1>
-          <p className="text-xs sm:text-sm text-orange-100 mt-2 font-medium max-w-xl mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-gray-700 mt-2 font-medium max-w-xl mx-auto leading-relaxed">
             Une plateforme 100% ivoirienne reliant commerçants, étudiants, acheteurs et livreurs indépendants dans toute la Cité des Antilopes.
           </p>
         </div>
@@ -109,7 +107,7 @@ export default function AboutPage() {
 
           <div className="space-y-4">
             {/* Fondateur Principal */}
-            <div className="bg-gradient-to-br from-gray-50 to-orange-50/40 p-4 rounded-2xl border border-gray-200/70 flex items-start gap-4">
+            <div className="bg-white p-4 rounded-2xl border border-gray-200/70 flex items-start gap-4">
               <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center font-black text-base flex-shrink-0 shadow-md">
                 OE
               </div>

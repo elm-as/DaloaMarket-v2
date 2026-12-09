@@ -257,7 +257,7 @@ export const FeedbackForm: React.FC<FeedbackFormProps> = ({ userId, onSuccess, o
     <div className="space-y-6">
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* ── NOTE DE SATISFACTION (hero) ── */}
-        <div className="relative overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-b from-orange-50/70 to-white p-4 text-center space-y-2">
+        <div className="relative overflow-hidden rounded-2xl border border-orange-100 bg-[#FFF4E6] p-4 text-center space-y-2">
           <div className="flex justify-center">
             <SectionLabel>Satisfaction globale</SectionLabel>
           </div>

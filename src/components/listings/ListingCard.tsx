@@ -135,7 +135,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, index = 0 }) => {
             {hasDiscount && listing.original_price ? (
               <DiscountBadge originalPrice={listing.original_price} currentPrice={displayPrice} size="sm" />
             ) : isBoosted ? (
-              <div className="bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
+              <div className="bg-[#FF9800] text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
                 <Zap className="h-2.5 w-2.5 fill-current" />
                 <span>Boost</span>
               </div>

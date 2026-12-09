@@ -61,8 +61,8 @@ export const LocationConfirmModal: React.FC<LocationConfirmModalProps> = ({
           <div
             className={`mx-auto w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg mb-4 text-white ${
               isBlocked
-                ? 'bg-gradient-to-tr from-red-500 to-rose-600 shadow-red-500/25'
-                : 'bg-gradient-to-tr from-orange-500 to-amber-500'
+                ? 'bg-red-600 shadow-red-500/25'
+                : 'bg-[#FF9800]'
             }`}
           >
             {isBlocked ? (

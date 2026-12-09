@@ -71,7 +71,7 @@ const MiniListingCard: React.FC<MiniListingCardProps> = ({
           )}
 
           {isBoosted && isActive && (
-            <div className="absolute top-2 left-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
+            <div className="absolute top-2 left-2 bg-[#FF9800] text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
               <Zap className="w-2.5 h-2.5 fill-current" />
               <span>Boost</span>
             </div>
@@ -169,7 +169,7 @@ const MiniListingCard: React.FC<MiniListingCardProps> = ({
                   e.stopPropagation();
                   onBoost(listing.id);
                 }}
-                className="w-full h-7 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-[10px] font-black shadow-xs flex items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-50"
+                className="w-full h-7 rounded-xl bg-[#FF9800] hover:bg-[#FB8C00] text-white text-[10px] font-black shadow-xs flex items-center justify-center gap-1 active:scale-95 transition-all disabled:opacity-50"
               >
                 <Zap className="w-3 h-3 fill-white" />
                 <span>{loadingBoost ? 'Boost en cours...' : "Booster l'annonce"}</span>

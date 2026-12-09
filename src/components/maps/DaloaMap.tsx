@@ -238,7 +238,7 @@ export default function DaloaMap({
   return (
     <section className={`overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-xl shadow-gray-200/50 ${className}`}>
       {/* ── EN-TÊTE DE LA CARTE ── */}
-      <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 bg-gradient-to-r from-gray-50/90 to-orange-50/30">
+      <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 bg-white">
         <div className="flex items-center gap-2">
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping" />
           <div>
