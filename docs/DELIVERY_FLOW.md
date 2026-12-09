@@ -261,7 +261,7 @@ DaloaMarket et DaloaDelivery partagent la même base de données Supabase. Le fl
 
 | Correction | Statut | Fichier |
 |------------|--------|---------|
-| Séparation pickup_otp/delivery_otp | ✅ Appliqué | `railway-server/index.js`, migration SQL |
+| Séparation pickup_otp/delivery_otp | ✅ Appliqué | `daloapay/index.js`, migration SQL |
 | Statut intermédiaire 'accepted' | ✅ Appliqué | migration SQL, cron no-show, DaloaDelivery |
 | Idempotence payout | ✅ Appliqué | Migration SQL + stratégie documentée |
 | Vérification GPS (100m) | ✅ Appliqué | RPC Postgres + RLS policies |
@@ -277,7 +277,7 @@ DaloaMarket et DaloaDelivery partagent la même base de données Supabase. Le fl
    - Ajoute statut `accepted` au CHECK constraint
    - Ajoute colonnes de tracking OTP et GPS
 
-2. **Webhook backend** : `railway-server/index.js`
+2. **Webhook backend** : `daloapay/index.js`
    - Génère deux OTP distincts lors du paiement confirmé
    - Crée `delivery_assignments` avec les nouveaux champs
 

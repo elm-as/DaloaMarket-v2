@@ -60,7 +60,7 @@ export const DriverPayoutsFlowTable: React.FC<DriverPayoutsFlowTableProps> = ({
     setProcessingId(item.id);
     try {
       await triggerDriverPayout(item.id);
-      toast.success('Versement programmé ! Synchronisation Railway en cours...');
+      toast.success('Versement programmé ! Synchronisation en cours...');
       onRefresh();
     } catch (err: any) {
       toast.error(err.message || 'Erreur lors du versement livreur');

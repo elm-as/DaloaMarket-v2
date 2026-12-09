@@ -36,7 +36,7 @@ export async function triggerDriverPayout(assignmentId: string): Promise<void> {
 }
 
 /**
- * Relance le traitement des versements en attente côté Railway et renvoie ce
+ * Relance le traitement des versements en attente côté serveur DaloaPay (Render) et renvoie ce
  * qui a été traité. Contrairement à `triggerPayoutProcessing` (appel
  * silencieux après une action), une erreur remonte : l'admin doit la voir.
  */

@@ -1,6 +1,6 @@
 /**
  * Client de paiement front-end.
- * Communique avec le serveur Railway / Netlify (via /api/* ou VITE_PAYMENT_API_URL), qui parle à l'API Money Fusion.
+ * Communique avec le serveur DaloaPay (Render) / Netlify (via /api/* ou VITE_PAYMENT_API_URL), qui parle à l'API Money Fusion.
  *
  * Flow:
  *   1. initiatePayment()   → POST /create-payment   → renvoie une URL Money Fusion

@@ -26,12 +26,12 @@ DaloaMarket est une application web progressive (PWA) qui permet aux habitants d
 | **Framework** | React 18 + TypeScript + Vite 6 |
 | **Styling** | Tailwind CSS 3 |
 | **Backend** | Supabase (PostgreSQL, Auth, Storage, RLS, RPC) |
-| **Paiement** | Money Fusion API via Express.js (Railway) |
+| **Paiement** | Money Fusion API via Express.js (Render) |
 | **Cartographie** | Leaflet + React-Leaflet |
 | **Animations** | Framer Motion |
 | **UI** | Lucide React (icônes), react-hot-toast, react-dropzone |
 | **Formulaires** | react-hook-form |
-| **Déploiement** | Netlify (frontend) + Railway (API paiement) |
+| **Déploiement** | Netlify (frontend) + Render (API paiement) |
 
 ---
 
@@ -79,7 +79,7 @@ DaloaMarket-v2/
 │   ├── styles/                  # CSS
 │   └── types/
 │       └── delivery.ts          # Types livraison
-├── railway-server/              # API paiement Express.js
+├── daloapay/              # API paiement Express.js
 │   ├── index.js                 # Serveur (302 lignes)
 │   ├── package.json
 │   ├── render.yaml              # Config Render (backup)
@@ -192,7 +192,7 @@ cp .env.example .env
 # Supabase
 VITE_SUPABASE_URL=https://votre-projet.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=eyJ...
-SUPABASE_SERVICE_ROLE_KEY=...         # Pour railway-server et fonctions admin
+SUPABASE_SERVICE_ROLE_KEY=...         # Pour daloapay et fonctions admin
 
 # Emails
 RESEND_API_KEY=re_XXXXXXXX
@@ -202,7 +202,7 @@ VITE_APP_URL=http://localhost:5173
 SITE_URL=http://localhost:5173
 
 # Paiement
-VITE_PAYMENT_API_URL=http://localhost:3000  # Dev : railway-server local
+VITE_PAYMENT_API_URL=http://localhost:3000  # Dev : daloapay en local
 
 # Feature Flags
 VITE_BETA_DISABLE_LISTING_PAYMENTS=true
@@ -219,7 +219,7 @@ VITE_ENABLE_SELLER_BADGE=true
 npm run dev                    # → http://localhost:5173
 
 # API Paiement (optionnel)
-cd railway-server
+cd daloapay
 npm install
 node index.js                  # → http://localhost:3000
 ```
@@ -233,9 +233,9 @@ npm run preview                # Prévisualiser le build
 
 ---
 
-## 💳 API Paiement (Railway Server)
+## 💳 API Paiement (DaloaPay, sur Render)
 
-Le sous-dossier `railway-server/` contient un serveur Express qui fait le pont entre le frontend et l'API Money Fusion :
+Le sous-dossier `daloapay/` contient un serveur Express qui fait le pont entre le frontend et l'API Money Fusion :
 
 | Endpoint | Méthode | Description |
 |----------|---------|-------------|
@@ -246,7 +246,7 @@ Le sous-dossier `railway-server/` contient un serveur Express qui fait le pont e
 | `/config` | GET | Diagnostic configuration |
 | `/health` | GET | Health check |
 
-Voir [railway-server/README.md](./railway-server/README.md) pour le déploiement.
+Voir [daloapay/README.md](./daloapay/README.md) pour le déploiement.
 
 ---
 
