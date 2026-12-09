@@ -2,6 +2,7 @@ import React from 'react';
 import { Truck, CreditCard, Banknote, Store } from 'lucide-react';
 import { cn, formatPrice } from '../../lib/utils';
 import { BUYER_FEE_RATE } from '../../lib/pricing';
+import { supportWhatsAppUrl } from '../../lib/support';
 import type { CheckoutPaymentMethod } from './checkout.types';
 
 interface CheckoutPaymentMethodsProps {
@@ -58,19 +59,25 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
 
       <div className={cn('grid gap-3', hasMultipleChoices ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1')}>
         {isDeliveryMode && isCodBlocked && (
-          <div className="flex flex-col justify-between rounded-xl border-2 border-red-200 bg-red-50/70 p-4 text-left">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-bold text-red-900">
-                <Banknote className="h-4 w-4 shrink-0 text-red-600" />
-                <span>Espèces à la livraison</span>
-              </span>
-              <span className="rounded bg-red-200 px-2 py-0.5 text-[10px] font-bold uppercase text-red-800">
-                Suspendu
-              </span>
-            </div>
-            <p className="mt-2 text-[11px] font-medium leading-relaxed text-red-700">
-              Suspendu jusqu&apos;au {codBlockedFormattedDate} suite à des commandes non réceptionnées.
+          // Maquette « Commandes en espèces en pause » : on explique et on montre ce qui reste possible.
+          <div className="rounded-2xl border border-[#FFE0B2] bg-[#FFF4E6] p-4 text-left sm:col-span-2">
+            <p className="flex items-center gap-2 text-[15px] font-bold text-gray-900">
+              <Banknote className="h-4 w-4 shrink-0 text-[#E65100]" />
+              Commandes en espèces en pause
             </p>
+            <p className="mt-1 text-[13px] leading-relaxed text-gray-700">
+              Plusieurs colis ont été refusés à la porte. Pour protéger les vendeurs et les livreurs, le paiement à la livraison
+              est en pause sur votre compte{codBlockedFormattedDate ? ` jusqu’au ${codBlockedFormattedDate}` : ''}.
+              Vous pouvez payer par Mobile Money ou retirer en boutique. Votre fiabilité remonte à chaque commande réussie.
+            </p>
+            <a
+              href={supportWhatsAppUrl('Bonjour, je conteste la pause du paiement à la livraison sur mon compte.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-block text-[13px] font-semibold text-[#E65100]"
+            >
+              Ce n’est pas juste ? Contester
+            </a>
           </div>
         )}
 
