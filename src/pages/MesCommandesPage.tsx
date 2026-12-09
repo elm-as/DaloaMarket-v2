@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { getTimelineProgress } from '../components/delivery/OrderStatusTimeline';
 import { useNavigate, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
   Package,
@@ -11,8 +11,6 @@ import {
   CheckCircle2,
   XCircle,
   Store,
-  CreditCard,
-  Banknote,
   Sparkles,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -50,82 +48,9 @@ interface Order {
 
 type TabKey = 'achats' | 'ventes';
 
-interface StatusStyle {
-  label: string;
-  badgeClass: string;
-  dotClass: string;
-  icon: React.ReactNode;
-}
-
-function getOrderStatusStyle(order: Order): StatusStyle {
-  switch (order.status) {
-    case 'paid':
-    case 'funded':
-      return {
-        label: 'Payée (Séquestre)',
-        badgeClass: 'bg-blue-50 text-blue-700 border-blue-200/80',
-        dotClass: 'bg-blue-500',
-        icon: <CheckCircle2 className="w-3 h-3" />,
-      };
-    case 'in_transit':
-      return {
-        label: 'En livraison',
-        badgeClass: 'bg-amber-50 text-amber-800 border-amber-200/80',
-        dotClass: 'bg-amber-500 animate-pulse',
-        icon: <Truck className="w-3 h-3" />,
-      };
-    case 'delivered':
-    case 'completed':
-      return {
-        label: 'Livrée & Validée',
-        badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
-        dotClass: 'bg-emerald-500',
-        icon: <CheckCircle2 className="w-3 h-3" />,
-      };
-    case 'cancelled':
-      return {
-        label: 'Annulée',
-        badgeClass: 'bg-rose-50 text-rose-700 border-rose-200/80',
-        dotClass: 'bg-rose-500',
-        icon: <XCircle className="w-3 h-3" />,
-      };
-    case 'disputed':
-      return {
-        label: 'Litige',
-        badgeClass: 'bg-red-50 text-red-700 border-red-200/80',
-        dotClass: 'bg-red-500',
-        icon: <XCircle className="w-3 h-3" />,
-      };
-    case 'pending':
-    default:
-      if (order.payment_method === 'cash_at_shop') {
-        return {
-          label: 'Réservation boutique',
-          badgeClass: 'bg-amber-50 text-amber-800 border-amber-200/80',
-          dotClass: 'bg-amber-500',
-          icon: <Store className="w-3 h-3" />,
-        };
-      }
-      if (order.payment_method === 'cod') {
-        return {
-          label: 'Paiement à la livraison',
-          badgeClass: 'bg-orange-50 text-orange-800 border-orange-200/80',
-          dotClass: 'bg-orange-500 animate-pulse',
-          icon: <Truck className="w-3 h-3" />,
-        };
-      }
-      return {
-        label: 'En attente',
-        badgeClass: 'bg-gray-50 text-gray-700 border-gray-200',
-        dotClass: 'bg-gray-400',
-        icon: <Clock className="w-3 h-3" />,
-      };
-  }
-}
-
 const TAB_FILTERS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
-  { key: 'achats', label: 'Mes Achats', icon: <ShoppingBag className="w-4 h-4" /> },
-  { key: 'ventes', label: 'Mes Ventes', icon: <Package className="w-4 h-4" /> },
+  { key: 'achats', label: 'Mes achats', icon: <ShoppingBag className="w-4 h-4" /> },
+  { key: 'ventes', label: 'Mes ventes', icon: <Package className="w-4 h-4" /> },
 ];
 
 const MesCommandesPage: React.FC = () => {
@@ -152,7 +77,9 @@ const MesCommandesPage: React.FC = () => {
           listing:listings (
             title,
             photos
-          )
+          ),
+          seller:seller_id ( shop_name, full_name ),
+          delivery_assignment:delivery_assignments ( status, pickup_confirmed_by_seller, pickup_confirmed_at, delivered_at )
         `)
         .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
         .order('created_at', { ascending: false });
@@ -305,130 +232,95 @@ const MesCommandesPage: React.FC = () => {
             />
           </div>
         ) : (
-          <AnimatePresence mode="popLayout">
-            <div className="space-y-3">
-              {filteredOrders.map((order, index) => {
-                const statusStyle = getOrderStatusStyle(order);
-                const isPickup = order.delivery_mode === 'pickup' || order.delivery_mode === 'pickup_point';
-                const isCod = order.payment_method === 'cod';
-                const title = order.listing?.title || order.listing_title || 'Commande';
-                const photo = order.listing?.photos?.find(isDisplayablePhotoUrl);
-
-                return (
-                  <motion.div
-                    key={order.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.2, delay: index * 0.04 }}
-                    onClick={() => navigate(`/suivi/${order.id}`)}
-                    className="group bg-white rounded-3xl p-4 border border-gray-100 shadow-sm hover:shadow-md hover:border-orange-200/60 active:scale-[0.99] transition-all cursor-pointer overflow-hidden"
-                  >
-                    {/* ── Header ligne : Image + Infos + Prix ── */}
-                    <div className="flex items-center gap-3.5">
-                      {/* Photo produit */}
-                      <div className="relative w-14 h-14 rounded-2xl bg-gray-100 overflow-hidden flex-shrink-0 border border-gray-100 shadow-2xs">
-                        {photo ? (
-                          <img
-                            src={photo}
-                            alt={title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-orange-50 text-orange-500">
-                            <ShoppingBag className="w-6 h-6" />
-                          </div>
-                        )}
+          <div className="space-y-5">
+            {/* Maquette Commandes : en cours (une phrase + une barre), puis terminées */}
+            {(() => {
+              const isOver = (o: Order) => ['delivered', 'completed', 'cancelled', 'refunded'].includes(o.status);
+              const live = filteredOrders.filter((o) => !isOver(o));
+              const past = filteredOrders.filter(isOver);
+              const role = activeTab === 'achats' ? 'buyer' : 'seller';
+              return (
+                <>
+                  {live.length > 0 && (
+                    <section>
+                      <p className="mb-2 px-1 text-xs font-bold tracking-wide text-gray-500">EN COURS</p>
+                      <div className="space-y-2.5">
+                        {live.map((order) => {
+                          const progress = getTimelineProgress(order as any, role);
+                          const onTheWay = order.status === 'in_transit';
+                          const isCod = order.payment_method === 'cod' || order.payment_method === 'cash_at_shop';
+                          const shop = (order as any).seller?.shop_name || (order as any).seller?.full_name || null;
+                          const title = order.listing?.title || order.listing_title || 'Commande';
+                          return (
+                            <button
+                              key={order.id}
+                              type="button"
+                              onClick={() => navigate(`/suivi/${order.id}`)}
+                              className="flex w-full items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4 text-left hover:border-[#FFE0B2]"
+                            >
+                              <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-full', onTheWay ? 'bg-[#FFF4E6] text-[#E65100]' : 'bg-gray-100 text-gray-600')}>
+                                {onTheWay ? <Truck className="h-5 w-5" /> : <Clock className="h-5 w-5" />}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-[15px] font-bold text-gray-900">{order.status === 'disputed' ? 'Litige en cours' : progress.label}</span>
+                                <span className="block truncate text-[13px] text-gray-500">
+                                  {[role === 'buyer' ? shop || title : title, `${formatPrice(order.total_amount)} ${isCod ? (role === 'buyer' ? 'à payer' : 'à encaisser') : 'payé'}`].join(' · ')}
+                                </span>
+                                <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-gray-100">
+                                  <span className="block h-full rounded-full bg-[#FF9800]" style={{ width: `${Math.max(8, Math.round((progress.done / progress.total) * 100))}%` }} />
+                                </span>
+                              </span>
+                              <ChevronRight className="mt-2.5 h-4 w-4 shrink-0 text-gray-400" />
+                            </button>
+                          );
+                        })}
                       </div>
+                    </section>
+                  )}
 
-                      {/* Titre & Metadonnées compactes */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <h3 className="text-sm font-extrabold text-gray-900 truncate leading-snug">
-                            {title}
-                          </h3>
-                          <span className="text-sm font-black text-gray-900 tabular-nums shrink-0">
-                            {formatPrice(order.total_amount)}
-                          </span>
-                        </div>
-
-                        {/* Ligne détails : Variante + Quantité + Date */}
-                        <div className="flex items-center gap-1.5 text-[11px] text-gray-500 mt-0.5 font-medium truncate">
-                          {order.variant_label ? (
-                            <span className="font-bold text-orange-600 truncate">
-                              {order.variant_label}
-                              {order.quantity && order.quantity > 1 ? ` · x${order.quantity}` : ''}
-                            </span>
-                          ) : order.quantity && order.quantity > 1 ? (
-                            <span className="font-bold text-gray-700">x{order.quantity}</span>
-                          ) : null}
-                          
-                          {(order.variant_label || (order.quantity && order.quantity > 1)) && (
-                            <span className="text-gray-300">•</span>
-                          )}
-
-                          <span className="text-gray-400">{formatDate(order.created_at)}</span>
-                        </div>
-
-                        {/* Mode de remise compact */}
-                        <div className="flex items-center gap-2 mt-1 text-[10px] font-bold text-gray-400">
-                          <span className="flex items-center gap-1">
-                            {isPickup ? (
-                              <>
-                                <Store className="w-3 h-3 text-amber-500" />
-                                <span>Retrait magasin</span>
-                              </>
-                            ) : (
-                              <>
-                                <Truck className="w-3 h-3 text-orange-500" />
-                                <span>Livraison Daloa</span>
-                              </>
-                            )}
-                          </span>
-
-                          <span className="text-gray-200">|</span>
-
-                          <span className="flex items-center gap-1">
-                            {isCod ? (
-                              <>
-                                <Banknote className="w-3 h-3 text-emerald-500" />
-                                <span>Paiement livraison</span>
-                              </>
-                            ) : (
-                              <>
-                                <CreditCard className="w-3 h-3 text-blue-500" />
-                                <span>Payé en ligne</span>
-                              </>
-                            )}
-                          </span>
-                        </div>
+                  {past.length > 0 && (
+                    <section>
+                      <p className="mb-2 px-1 text-xs font-bold tracking-wide text-gray-500">TERMINÉES</p>
+                      <div className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+                        {past.map((order) => {
+                          const title = order.listing?.title || order.listing_title || 'Commande';
+                          const photo = order.listing?.photos?.find(isDisplayablePhotoUrl);
+                          const delivered = order.status === 'delivered' || order.status === 'completed';
+                          const canRebuy = activeTab === 'achats' && delivered && order.listing_id;
+                          return (
+                            <div key={order.id} className="flex items-center gap-3 px-4 py-3">
+                              <button type="button" onClick={() => navigate(`/suivi/${order.id}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+                                <span className="h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-gray-100">
+                                  {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : <ShoppingBag className="m-3 h-5 w-5 text-gray-400" />}
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block truncate text-[15px] font-semibold text-gray-900">{title}</span>
+                                  <span className="block text-[13px] text-gray-500">
+                                    {delivered ? `Livré le ${formatDate((order as any).updated_at || order.created_at)}` : order.status === 'refunded' ? 'Remboursée' : 'Annulée'}
+                                  </span>
+                                </span>
+                              </button>
+                              {canRebuy ? (
+                                <button
+                                  type="button"
+                                  onClick={() => navigate(`/listings/${order.listing_id}`)}
+                                  className="h-10 shrink-0 rounded-xl border border-gray-200 px-3 text-sm font-semibold text-gray-900 hover:bg-gray-50"
+                                >
+                                  Racheter
+                                </button>
+                              ) : (
+                                <span className="shrink-0 text-sm font-semibold tabular-nums text-gray-700">{formatPrice(order.total_amount)}</span>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
-                    </div>
-
-                    {/* ── Footer ligne : Badge Statut + Bouton Suivre ── */}
-                    <div className="mt-3 pt-2.5 border-t border-gray-50 flex items-center justify-between gap-2">
-                      {/* Statut Badge Pill */}
-                      <div
-                        className={cn(
-                          'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold border',
-                          statusStyle.badgeClass
-                        )}
-                      >
-                        <span className={cn('w-1.5 h-1.5 rounded-full shrink-0', statusStyle.dotClass)} />
-                        <span>{statusStyle.label}</span>
-                      </div>
-
-                      {/* Action Suivre avec chevron */}
-                      <div className="flex items-center gap-1 text-[11px] font-extrabold text-orange-600 group-hover:text-orange-700 transition-colors">
-                        <span>Suivre la commande</span>
-                        <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </AnimatePresence>
+                    </section>
+                  )}
+                </>
+              );
+            })()}
+          </div>
         )}
       </div>
     </div>
