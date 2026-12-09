@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import { CONTACT } from '../content/legalFacts';
 import { readReturnTo, rememberReturnTo, consumeReturnTo } from '../lib/returnTo';
 import { Eye, EyeOff, LogIn, ShieldCheck, Truck } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -22,6 +23,13 @@ export default function LoginPage() {
   const { user, signIn } = useSupabase();
   const location = useLocation();
   const returnTo = readReturnTo(location.state, location.search);
+  // Arrivé depuis le panier : mêmes textes que l'app (maquette Connexion au moment de commander).
+  const fromCart = typeof returnTo === 'string' && (returnTo.includes('cart') || returnTo.includes('checkout'));
+  const title = fromCart ? 'Dernière étape avant de commander' : 'Content de vous revoir';
+  const subtitle = fromCart
+    ? 'Votre panier est gardé. Il faut un compte pour suivre la livraison et être protégé.'
+    : 'Connectez-vous pour suivre vos commandes et vendre.';
+  const submitLabel = fromCart ? 'Continuer vers la commande' : 'Se connecter';
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -73,8 +81,8 @@ export default function LoginPage() {
           <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-lg -rotate-3 p-2">
             <img src="/logo.png" alt="DaloaMarket" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Bon retour !</h1>
-          <p className="text-gray-700 text-sm">Connectez-vous à DaloaMarket</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">{title}</h1>
+          <p className="text-gray-700 text-sm">{subtitle}</p>
         </div>
       </div>
 
@@ -125,7 +133,7 @@ export default function LoginPage() {
 
             <div className="relative z-10 pt-6 border-t border-[#FFE0B2] flex items-center justify-between text-xs text-gray-700 font-medium">
               <span>© 2026 DaloaMarket, ElmasCore</span>
-              <span>Support: +225 07 00 00 00</span>
+              <span>Support WhatsApp : {CONTACT.whatsappDisplay}</span>
             </div>
           </div>
 
@@ -133,10 +141,8 @@ export default function LoginPage() {
           <div className="w-full max-w-md mx-auto">
             <div className="bg-white p-8 rounded-3xl shadow-lg border border-gray-100">
               <div className="text-left mb-6">
-                <h1 className="text-2xl font-extrabold text-[var(--color-on-surface)]">Connexion</h1>
-                <p className="text-sm text-[var(--color-on-surface-variant)] mt-1">
-                  Connectez-vous à votre compte DaloaMarket
-                </p>
+                <h1 className="text-2xl font-extrabold text-[var(--color-on-surface)]">{title}</h1>
+                <p className="text-sm text-[var(--color-on-surface-variant)] mt-1">{subtitle}</p>
               </div>
 
               {authError && (
@@ -190,7 +196,7 @@ export default function LoginPage() {
 
                 <Button type="submit" color="primary" fullWidth loading={loading} disabled={loading} className="py-3.5 bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white font-bold rounded-2xl active:scale-[0.98] transition-all shadow-md flex items-center justify-center gap-2">
                   <LogIn size={18} />
-                  Se connecter
+                  {submitLabel}
                 </Button>
               </form>
 
@@ -302,7 +308,7 @@ export default function LoginPage() {
                   Connexion...
                 </>
               ) : (
-                'Se connecter'
+                submitLabel
               )}
             </button>
           </form>
