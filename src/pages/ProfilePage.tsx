@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  Star, Heart, Package, MapPin, Phone, Store, LogOut, BarChart3,
+  Star, Heart, Package, Store, LogOut, BarChart3,
   CreditCard, AlertTriangle, Share2, Edit3, Shield, Truck,
   ChevronRight, MessageSquare, Sparkles, ShieldCheck, Zap,
 } from 'lucide-react';
@@ -114,11 +114,6 @@ const ProfilePage: React.FC = () => {
     { id: 'shop', label: 'Boutique', icon: <Store className="w-4 h-4" /> },
   ];
 
-  const renderStars = (rating: number) =>
-    Array.from({ length: 5 }).map((_, i) => (
-      <Star key={i} className={cn('w-3.5 h-3.5', i < Math.round(rating) ? 'text-amber-400 fill-amber-400' : 'text-gray-200')} />
-    ));
-
   const hasShopLocation = (userProfile as any)?.shop_latitude != null && (userProfile as any)?.shop_longitude != null;
   const showShopLocationWarning = profileStats.activeCount > 0 && !hasShopLocation;
   const hasPayoutSetup = (userProfile as any)?.payout_network != null && (userProfile as any)?.payout_number != null;
@@ -139,35 +134,54 @@ const ProfilePage: React.FC = () => {
     { label: 'Partager', icon: <Share2 className="h-5 w-5" />, onClick: handleShareShop },
   ];
 
-  const stats: { label: string; value: number; tab: TabId; filter?: 'active' | 'sold' }[] = [
-    { label: 'Actives', value: profileStats.activeCount, tab: 'listings', filter: 'active' },
-    { label: 'Vendues', value: profileStats.soldCount, tab: 'listings', filter: 'sold' },
-    { label: 'Avis', value: profileStats.reviewCount, tab: 'reviews' },
+
+  const memberSince = (userProfile as { created_at?: string } | null)?.created_at || user?.created_at;
+  const memberLabel = memberSince
+    ? `membre depuis ${new Date(memberSince).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`
+    : null;
+  const tiles: { label: string; sub: string; icon: React.ReactNode; onClick: () => void }[] = [
+    { label: 'Commandes', sub: 'Achats et ventes', icon: <Package className="h-5 w-5" />, onClick: () => navigate('/mes-commandes') },
+    { label: 'Favoris', sub: 'Gardés pour plus tard', icon: <Heart className="h-5 w-5" />, onClick: () => handleTabChange('favorites') },
+    {
+      label: 'Ma boutique',
+      sub: `${profileStats.activeCount} annonce${profileStats.activeCount > 1 ? 's' : ''}`,
+      icon: <Store className="h-5 w-5" />,
+      onClick: () => {
+        handleTabChange('listings', 'active');
+        document.getElementById('ma-boutique')?.scrollIntoView({ behavior: 'smooth' });
+      },
+    },
   ];
 
   return (
-    <div className="w-full max-w-2xl lg:max-w-5xl mx-auto pb-28 lg:px-6 lg:pb-12 bg-gray-50/70 min-h-screen">
-      <div className="relative overflow-hidden rounded-b-[32px] bg-gradient-to-br from-orange-500 via-[var(--color-primary)] to-amber-600 px-4 pt-5 pb-16 lg:mt-4 lg:rounded-3xl">
-        <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-black/10 blur-2xl" />
-
-        <div className="relative flex items-center justify-between">
-          <h1 className="text-lg font-bold text-white">Mon profil</h1>
+    <div className="w-full max-w-2xl lg:max-w-5xl mx-auto pb-28 lg:px-6 lg:pb-12 bg-[#F8F9FA] min-h-screen">
+      {/* Maquette Moi : en-tête clair, trois tuiles, puis le reste */}
+      <div className="px-4 pt-4 lg:pt-6">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-extrabold text-gray-900">Moi</h1>
           <div className="flex items-center gap-2">
             {isAdmin && (
-              <button type="button" onClick={() => navigate('/admin')} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white/15 px-3 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/25">
-                <Shield className="h-3.5 w-3.5" /> Admin
+              <button
+                type="button"
+                onClick={() => navigate('/admin')}
+                className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 px-3 text-sm font-semibold text-purple-700"
+              >
+                <Shield className="h-4 w-4" /> Admin
               </button>
             )}
-            <button type="button" onClick={() => navigate('/settings')} className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white/15 px-3 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/25">
-              <Edit3 className="h-3.5 w-3.5" /> Paramètres
+            <button
+              type="button"
+              onClick={() => navigate('/settings')}
+              className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-900"
+            >
+              <Edit3 className="h-4 w-4" /> Paramètres
             </button>
           </div>
         </div>
 
-        <div className="relative mt-5 flex items-center gap-4">
+        <div className="mt-4 flex items-center gap-4 rounded-[20px] border border-gray-200 bg-white p-4">
           <div className="relative shrink-0">
-            <Avatar src={userProfile?.avatar_url} name={userProfile?.full_name} size="xl" className="ring-4 ring-white/30" />
+            <Avatar src={userProfile?.avatar_url} name={userProfile?.full_name} size="xl" />
             {isPro && (
               <div className="absolute -bottom-1 -right-1">
                 <ProBadge iconOnly size="sm" ring />
@@ -175,71 +189,50 @@ const ProfilePage: React.FC = () => {
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-xl font-bold text-white">{userProfile?.full_name || 'Utilisateur'}</h2>
-            {(userProfile?.phone || userProfile?.district || userProfile?.rating != null) && (
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-orange-100">
-                {userProfile?.phone && (
-                  <span className="inline-flex items-center gap-1 tabular-nums">
-                    <Phone className="h-3 w-3 opacity-80" /> {userProfile.phone}
-                  </span>
-                )}
-                {userProfile?.district && (
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3 w-3 opacity-80" /> {userProfile.district}
-                  </span>
-                )}
-                {userProfile?.rating != null && (
-                  <span className="inline-flex items-center gap-1 font-semibold text-white">
-                    <span className="flex items-center gap-0.5">{renderStars(userProfile.rating)}</span>
-                    <span className="tabular-nums">{userProfile.rating.toFixed(1)}</span>
-                  </span>
-                )}
-              </div>
+            <h2 className="truncate text-xl font-extrabold text-gray-900">{userProfile?.full_name || 'Utilisateur'}</h2>
+            <p className="truncate text-sm text-gray-500">
+              {[userProfile?.district, memberLabel].filter(Boolean).join(' · ')}
+            </p>
+            {userProfile?.rating != null && profileStats.reviewCount > 0 && (
+              <p className="mt-0.5 flex items-center gap-1 text-sm text-gray-700">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                <span className="font-semibold tabular-nums">{userProfile.rating.toFixed(1).replace('.', ',')}</span>
+                <span className="text-gray-500">· {profileStats.reviewCount} avis</span>
+              </p>
             )}
-
             {showCodWarningBadge && (
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white">
-                <span
-                  className={cn(
-                    'inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold backdrop-blur-md',
-                    isCodBlocked
-                      ? 'bg-red-500/30 text-red-100 border border-red-400/40'
-                      : 'bg-white/15 text-white'
-                  )}
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 text-amber-200" />
-                  <span className="tabular-nums">Fiabilité COD : {codScore.toFixed(0)}%</span>
-                </span>
-              </div>
+              <p className={cn('mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold', isCodBlocked ? 'bg-red-50 text-red-700' : 'bg-[#FFFBEB] text-[#B45309]')}>
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Fiabilité à la livraison : {codScore.toFixed(0)} %
+              </p>
             )}
           </div>
         </div>
 
-        <div className="relative mt-5 grid grid-cols-3 gap-2">
-          {stats.map((st) => (
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {tiles.map((t) => (
             <button
-              key={st.label}
+              key={t.label}
               type="button"
-              onClick={() => handleTabChange(st.tab, st.filter)}
-              className="rounded-2xl bg-white/15 px-2 py-2.5 text-center backdrop-blur-md transition-colors hover:bg-white/25"
+              onClick={t.onClick}
+              className="flex min-h-[92px] flex-col items-start gap-1.5 rounded-2xl border border-gray-200 bg-white p-3 text-left hover:border-[#FFE0B2]"
             >
-              <p className="text-lg font-bold leading-none text-white tabular-nums">{st.value}</p>
-              <p className="mt-1 text-[11px] font-medium text-orange-50">{st.label}</p>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF4E6] text-[#E65100]">{t.icon}</span>
+              <span className="text-sm font-bold text-gray-900">{t.label}</span>
+              <span className="text-xs text-gray-500">{t.sub}</span>
             </button>
           ))}
         </div>
-      </div>
 
-      <div className="relative z-10 -mt-10 px-4">
-        <div
-          className={cn(
-            'grid gap-1 rounded-3xl bg-white p-2 shadow-lg shadow-orange-900/5 ring-1 ring-gray-100',
-            shortcuts.length <= 4 ? 'grid-cols-4' : 'grid-cols-3 sm:grid-cols-6'
-          )}
-        >
+        <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {shortcuts.map((sc) => (
-            <button key={sc.label} type="button" onClick={sc.onClick} className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl px-1.5 py-2.5 text-gray-700 transition-colors hover:bg-orange-50 active:scale-95">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-50 text-[var(--color-primary)]">{sc.icon}</span>
+            <button
+              key={sc.label}
+              type="button"
+              onClick={sc.onClick}
+              className="flex min-h-[64px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl bg-white px-1.5 py-2 text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50"
+            >
+              <span className="text-[#E65100]">{sc.icon}</span>
               <span className="w-full truncate text-center text-xs font-semibold">{sc.label}</span>
             </button>
           ))}
@@ -266,8 +259,8 @@ const ProfilePage: React.FC = () => {
             className={cn(
               'mt-3 flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-all active:scale-[0.99]',
               activeTab === 'carousel'
-                ? 'bg-gray-900 text-white shadow-md'
-                : 'border border-orange-200 bg-gradient-to-r from-orange-50 via-amber-50/70 to-white text-gray-900 shadow-xs'
+                ? 'border-2 border-[#FF9800] bg-[#FFF4E6] text-gray-900'
+                : 'border border-[#FFE0B2] bg-[#FFF4E6] text-gray-900'
             )}
           >
             <div className="flex min-w-0 items-center gap-3">
@@ -276,10 +269,10 @@ const ProfilePage: React.FC = () => {
               </span>
               <div className="min-w-0">
                 <p className="text-xs font-extrabold leading-tight">
-                  {activeTab === 'carousel' ? 'Gestion du Carrousel Accueil VIP' : 'Affiche Carrousel Accueil VIP'}
+                  {"Mon affiche sur l'accueil"}
                 </p>
-                <p className={cn('truncate text-[11px]', activeTab === 'carousel' ? 'text-gray-300' : 'text-gray-600')}>
-                  {activeTab === 'carousel' ? 'Toucher pour revenir à vos annonces' : 'Diffusez votre bannière en tête d’accueil sur mobile & web'}
+                <p className={cn('truncate text-[11px]', 'text-gray-600')}>
+                  {activeTab === 'carousel' ? 'Touchez pour revenir à vos annonces' : 'Votre bannière en haut de l’accueil'}
                 </p>
               </div>
             </div>
@@ -289,21 +282,22 @@ const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/devenir-pro')}
-            className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 px-4 py-3 text-left text-white shadow-md shadow-orange-500/20 transition-transform active:scale-[0.99]"
+            className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-[#FFE0B2] bg-[#FFF4E6] px-4 py-3 text-left text-gray-900-md shadow-orange-500/20 transition-transform active:scale-[0.99]"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20"><Sparkles className="h-4 w-4 text-white" /></span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF9800]"><Sparkles className="h-4 w-4 text-white" /></span>
               <div className="min-w-0">
-                <p className="text-xs font-extrabold leading-tight">Passer Vendeur Pro</p>
-                <p className="truncate text-[11px] text-orange-100">Badge vérifié, boost offert et affiche carrousel</p>
+                <p className="text-sm font-bold leading-tight">Passer Pro</p>
+                <p className="truncate text-xs text-gray-600">Badge vérifié, commission réduite, affiche sur l’accueil</p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-white" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-[#E65100]" />
           </button>
         ) : null}
       </div>
 
-      <div className="sticky top-14 z-20 mt-4 bg-gray-50/95 px-4 py-2.5 backdrop-blur-md lg:top-16">
+      <h2 id="ma-boutique" className="mt-6 px-4 text-xs font-bold tracking-wide text-gray-500">MA BOUTIQUE ET MES FAVORIS</h2>
+      <div className="sticky top-14 z-20 mt-1 bg-[#F8F9FA]/95 px-4 py-2.5 backdrop-blur-md lg:top-[72px]">
         <div className="grid grid-cols-4 gap-1.5">
           {tabs.map((tab) => {
             const isSelected = activeTab === tab.id;
@@ -314,8 +308,8 @@ const ProfilePage: React.FC = () => {
                 onClick={() => handleTabChange(tab.id)}
                 aria-pressed={isSelected}
                 className={cn(
-                  'relative flex h-10 items-center justify-center rounded-xl px-1 text-xs sm:text-[13px] font-semibold transition-colors',
-                  isSelected ? 'bg-[var(--color-primary)] text-white shadow-md shadow-orange-500/20' : 'bg-white text-gray-600 ring-1 ring-gray-200 hover:text-gray-900'
+                  'relative flex h-11 items-center justify-center rounded-xl px-1 text-xs sm:text-[13px] font-semibold transition-colors',
+                  isSelected ? 'bg-[#FFF4E6] text-[#BF360C] ring-2 ring-[#FF9800]' : 'bg-white text-gray-600 ring-1 ring-gray-200 hover:text-gray-900'
                 )}
               >
                 <span className="truncate">{tab.label}</span>
@@ -342,6 +336,47 @@ const ProfilePage: React.FC = () => {
             {activeTab === 'carousel' && <ProfileCarouselTab user={user} userProfile={userProfile} />}
           </motion.div>
         </AnimatePresence>
+
+        {/* Même menu que l'app (Moi) : au quotidien, puis l'aide */}
+        {[
+          {
+            title: 'AU QUOTIDIEN',
+            rows: [
+              { label: 'Envoyer un colis', value: 'Express', to: '/express' },
+              { label: 'Mon quartier', value: userProfile?.district || 'À choisir', to: '/settings' },
+              { label: 'Paramètres', to: '/settings' },
+              { label: 'Devenir livreur', value: 'DaloaDelivery', href: 'https://delivery.daloamarket.com/devenir-livreur' },
+            ],
+          },
+          {
+            title: 'AIDE',
+            rows: [
+              { label: 'Aide et support', to: '/help' },
+              { label: 'Questions fréquentes', to: '/faq' },
+              { label: 'Paiement protégé et litiges', to: '/how-it-works' },
+              { label: 'À propos', to: '/about' },
+              { label: "Conditions d'utilisation", to: '/terms' },
+            ],
+          },
+        ].map((g) => (
+          <div key={g.title} className="mt-6">
+            <p className="mb-1.5 px-1 text-xs font-bold tracking-wide text-gray-500">{g.title}</p>
+            <div className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+              {g.rows.map((r: { label: string; value?: string; to?: string; href?: string }) => (
+                <button
+                  key={r.label}
+                  type="button"
+                  onClick={() => (r.href ? window.open(r.href, '_blank', 'noopener') : navigate(r.to!))}
+                  className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left hover:bg-gray-50"
+                >
+                  <span className="flex-1 text-[15px] text-gray-900">{r.label}</span>
+                  {r.value && <span className="text-sm text-gray-500">{r.value}</span>}
+                  <ChevronRight className="h-4 w-4 text-gray-400" />
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
 
         <div className="mt-8 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => setIsFeedbackModalOpen(true)} className="flex items-center justify-center gap-2 rounded-2xl bg-white px-3 py-3 text-sm font-medium text-gray-700 ring-1 ring-gray-100 hover:bg-gray-50">
