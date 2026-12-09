@@ -51,14 +51,14 @@ export const ExpressRouteContactsSection: React.FC<ExpressRouteContactsSectionPr
   <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
     <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
       <MapPin className="h-4 w-4 text-orange-600 shrink-0" />
-      <h2>1. Trajet & contacts</h2>
+      <h2>Le trajet</h2>
     </div>
 
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <fieldset className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-3">
         <legend className="px-1 text-xs font-bold text-slate-800 flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-orange-600 inline-block" aria-hidden="true" />
-          Départ (Ramassage)
+          Récupérer chez
         </legend>
 
         <div className="space-y-1">
@@ -96,7 +96,7 @@ export const ExpressRouteContactsSection: React.FC<ExpressRouteContactsSectionPr
 
         <div className="space-y-1">
           <label htmlFor="express-sender-phone" className="block text-xs font-semibold text-slate-700">
-            Téléphone expéditeur <span className="text-red-600" aria-hidden="true">*</span>
+            Votre téléphone <span className="text-red-600" aria-hidden="true">*</span>
           </label>
           <input
             ref={senderPhoneRef}
@@ -123,7 +123,7 @@ export const ExpressRouteContactsSection: React.FC<ExpressRouteContactsSectionPr
       <fieldset className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-3">
         <legend className="px-1 text-xs font-bold text-slate-800 flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-emerald-600 inline-block" aria-hidden="true" />
-          Arrivée (Destinataire)
+          Livrer à
         </legend>
 
         <div className="space-y-1">
@@ -161,7 +161,7 @@ export const ExpressRouteContactsSection: React.FC<ExpressRouteContactsSectionPr
 
         <div className="space-y-1">
           <label htmlFor="express-recipient-phone" className="block text-xs font-semibold text-slate-700">
-            Téléphone destinataire <span className="text-red-600" aria-hidden="true">*</span>
+            Téléphone du destinataire <span className="text-red-600" aria-hidden="true">*</span>
           </label>
           <input
             ref={recipientPhoneRef}

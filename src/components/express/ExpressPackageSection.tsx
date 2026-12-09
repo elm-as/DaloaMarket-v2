@@ -33,7 +33,7 @@ export const ExpressPackageSection: React.FC<ExpressPackageSectionProps> = ({
   <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3.5">
     <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
       <Package className="h-4 w-4 text-orange-600 shrink-0" />
-      <h2>2. Type de colis</h2>
+      <h2>Le colis</h2>
     </div>
 
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

@@ -27,7 +27,7 @@ interface CreatedExpressRun {
 }
 
 const ExpressDeliveryPage: React.FC = () => {
-  usePageTitle('Coursier Express Daloa');
+  usePageTitle('Envoyer un colis');
   const navigate = useNavigate();
   const { user, userProfile } = useSupabase();
 
@@ -76,6 +76,8 @@ const ExpressDeliveryPage: React.FC = () => {
       dCoords: { lat: dPoint.latitude, lng: dPoint.longitude },
     };
   }, [pickupDistrict, dropoffDistrict]);
+  // Le livreur rejoint le point de départ puis roule en ville (environ 3 min par km à moto).
+  const courseMinutes = Math.max(15, Math.round((10 + quote.roadKm * 3) / 5) * 5);
 
   const packageTypeLabel =
     EXPRESS_PACKAGE_TYPES.find((pt) => pt.id === packageType)?.label || 'Colis standard';
@@ -189,22 +191,22 @@ const ExpressDeliveryPage: React.FC = () => {
         </button>
         <div>
           <h1 id="express-page-title" className="text-lg sm:text-xl font-bold text-slate-900">
-            Coursier Express Daloa
+            Envoyer un colis
           </h1>
           <p className="text-xs text-slate-500">
-            Livraison directe entre quartiers, en quelques minutes.
+            Un livreur le récupère et le livre dans Daloa.
           </p>
         </div>
       </div>
 
-      <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-900 px-4 py-3 text-white">
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#FFE0B2] bg-[#FFF4E6] px-4 py-3 text-slate-900">
         <div className="flex items-center gap-2 min-w-0 text-xs sm:text-sm font-semibold">
           <span className="truncate">{pickupDistrict}</span>
-          <ArrowRight className="h-3.5 w-3.5 text-orange-400 shrink-0" />
+          <ArrowRight className="h-3.5 w-3.5 text-[#E65100] shrink-0" />
           <span className="truncate">{dropoffDistrict}</span>
-          <span className="text-slate-400 font-normal tabular-nums shrink-0">· ~{quote.roadKm} km</span>
+          <span className="text-slate-500 font-normal tabular-nums shrink-0">· environ {courseMinutes} min</span>
         </div>
-        <span className="text-base sm:text-lg font-extrabold text-orange-400 tabular-nums shrink-0">
+        <span className="text-base sm:text-lg font-extrabold text-[#E65100] tabular-nums shrink-0">
           {formatPrice(quote.deliveryFee)}
         </span>
       </div>
@@ -267,11 +269,11 @@ const ExpressDeliveryPage: React.FC = () => {
 
         <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
           <fieldset className="space-y-2.5">
-            <legend className="text-sm font-bold text-slate-900">3. Qui paie la livraison ?</legend>
+            <legend className="text-sm font-bold text-slate-900">Qui paie la course ?</legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {[
-                { id: 'sender' as const, label: 'Je paie au départ', hint: 'En espèces au ramassage' },
-                { id: 'recipient' as const, label: 'Le destinataire paie', hint: 'À la remise du colis' },
+                { id: 'sender' as const, label: 'Moi', hint: 'En espèces au ramassage' },
+                { id: 'recipient' as const, label: 'Le destinataire', hint: 'À la remise du colis' },
               ].map((opt) => {
                 const active = payerRole === opt.id;
                 return (
@@ -302,9 +304,13 @@ const ExpressDeliveryPage: React.FC = () => {
 
           <div className="flex items-center gap-2 text-xs text-slate-600">
             <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span>Double code secret OTP généré (ramassage + réception).</span>
+            <span>Deux codes secrets : un pour le ramassage, un pour la remise.</span>
           </div>
 
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-slate-700">Course · environ {courseMinutes} min</span>
+            <span className="font-bold tabular-nums text-slate-900">{formatPrice(quote.deliveryFee)}</span>
+          </div>
           <button
             type="submit"
             disabled={submitting}
@@ -312,7 +318,7 @@ const ExpressDeliveryPage: React.FC = () => {
           >
             <Bike className="h-4 w-4" />
             <span>
-              {submitting ? 'Publication en cours...' : `Commander un coursier · ${formatPrice(quote.deliveryFee)}`}
+              {submitting ? 'Recherche en cours...' : 'Trouver un livreur'}
             </span>
           </button>
         </section>
