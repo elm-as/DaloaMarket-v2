@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Clock,
@@ -7,7 +7,6 @@ import {
   X,
   Share2,
   Check,
-  ShoppingBag,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
@@ -27,6 +26,28 @@ interface PendingEscrow {
   } | null;
 }
 
+/** Paiements que l'acheteur a fermés (ou réglés, ou échoués) : on ne les remontre plus. */
+const HIDDEN_KEY = 'dm_hidden_pending_payments';
+/** Paiements déjà vérifiés automatiquement pendant cette visite. */
+const CHECKED_KEY = 'dm_checked_pending_payments';
+
+function readIds(storage: Storage, key: string): string[] {
+  try {
+    const v = JSON.parse(storage.getItem(key) || '[]');
+    return Array.isArray(v) ? v.slice(-20) : [];
+  } catch {
+    return [];
+  }
+}
+function addId(storage: Storage, key: string, id: string) {
+  try {
+    const ids = readIds(storage, key).filter((x) => x !== id);
+    storage.setItem(key, JSON.stringify([...ids, id].slice(-20)));
+  } catch {
+    // stockage indisponible (navigation privée) : tant pis, on masque seulement à l'écran
+  }
+}
+
 interface PendingOrderBannerProps {
   onOrderResolved?: () => void;
   className?: string;
@@ -44,6 +65,9 @@ export const PendingOrderBanner: React.FC<PendingOrderBannerProps> = ({
   const [verifying, setVerifying] = useState(false);
   const [copied, setCopied] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  // Ref : le parent peut passer une fonction recréée à chaque rendu.
+  const resolvedRef = useRef(onOrderResolved);
+  resolvedRef.current = onOrderResolved;
 
   const fetchPending = useCallback(async () => {
     if (!user || dismissed) return;
@@ -61,10 +85,25 @@ export const PendingOrderBanner: React.FC<PendingOrderBannerProps> = ({
         .limit(1)
         .maybeSingle();
 
-      if (!error && data) {
-        setPendingEscrow(data as PendingEscrow);
-      } else {
+      if (error || !data || readIds(localStorage, HIDDEN_KEY).includes(data.id)) {
         setPendingEscrow(null);
+        return;
+      }
+      setPendingEscrow(data as PendingEscrow);
+
+      // Une seule vérification silencieuse par visite : si le paiement est passé
+      // ou a échoué, le bandeau s'arrête de lui-même.
+      if (!readIds(sessionStorage, CHECKED_KEY).includes(data.id)) {
+        addId(sessionStorage, CHECKED_KEY, data.id);
+        const res = await checkPaymentStatus(data.id).catch(() => null);
+        if (res?.status === 'paid' || res?.status === 'failure') {
+          addId(localStorage, HIDDEN_KEY, data.id);
+          setPendingEscrow(null);
+          if (res.status === 'paid') {
+            resolvedRef.current?.();
+            toast.success('Votre paiement est bien passé.');
+          }
+        }
       }
     } catch {
       // Ignorer silencieusement si la table n'est pas joignable
@@ -79,14 +118,13 @@ export const PendingOrderBanner: React.FC<PendingOrderBannerProps> = ({
 
   const checkoutUrl = pendingEscrow.order_metadata?.checkout_url;
   const itemsCount = pendingEscrow.order_metadata?.items?.length || 1;
-  const firstItemTitle = pendingEscrow.order_metadata?.items?.[0]?.title || 'Commande en cours';
+  const firstItemTitle = pendingEscrow.order_metadata?.items?.[0]?.title || null;
 
   const handleResume = () => {
     if (checkoutUrl) {
       window.location.href = checkoutUrl;
       return;
     }
-    toast('Redirection vers votre panier pour finaliser votre commande...', { icon: '🛒' });
     navigate('/cart');
   };
 
@@ -95,14 +133,16 @@ export const PendingOrderBanner: React.FC<PendingOrderBannerProps> = ({
     try {
       const res = await checkPaymentStatus(pendingEscrow.id);
       if (res?.status === 'paid') {
-        toast.success('Paiement confirmé ! Redirection en cours...');
+        toast.success('Paiement confirmé.');
+        addId(localStorage, HIDDEN_KEY, pendingEscrow.id);
         onOrderResolved?.();
         navigate(`/payment/success?transactionId=${pendingEscrow.id}&type=order`);
       } else if (res?.status === 'failure') {
-        toast.error('Le paiement a échoué ou a été annulé.');
+        toast.error('Le paiement n’est pas passé. Vous pouvez recommander depuis le panier.');
+        addId(localStorage, HIDDEN_KEY, pendingEscrow.id);
         setDismissed(true);
       } else {
-        toast('Paiement toujours en attente de validation.', { icon: '⏳' });
+        toast('Pas encore reçu. Si vous avez payé, réessayez dans une minute.');
       }
     } catch {
       toast.error('Impossible de vérifier le statut.');
@@ -123,42 +163,39 @@ export const PendingOrderBanner: React.FC<PendingOrderBannerProps> = ({
     }
   };
 
-  const handleDismiss = async () => {
+  // Fermer masque ce paiement pour de bon sur cet appareil. On ne l'annule pas
+  // côté serveur : la page de paiement peut encore être ouverte et un paiement
+  // arrivé après coup doit toujours créer la commande.
+  const handleDismiss = () => {
+    addId(localStorage, HIDDEN_KEY, pendingEscrow.id);
     setDismissed(true);
-    try {
-      await supabase
-        .from('escrow_transactions')
-        .update({ status: 'cancelled' })
-        .eq('id', pendingEscrow.id);
-    } catch {
-      // Silencieux
-    }
   };
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-amber-200/90 bg-gradient-to-r from-amber-50 via-orange-50/50 to-white p-4 shadow-sm transition-all ${className}`}
+      className={`relative rounded-2xl border border-[#FFE0B2] bg-[#FFF4E6] p-4 ${className}`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {/* Infos Commande */}
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700">
-            <Clock className="h-5 w-5 animate-pulse text-amber-600" />
+            <Clock className="h-5 w-5 text-amber-600" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold tracking-wide text-amber-900 uppercase">
-                Paiement non finalisé
+                Paiement pas terminé
               </span>
               <span className="text-xs font-semibold text-gray-500">
                 {formatPrice(pendingEscrow.total_amount)}
               </span>
             </div>
             <p className="mt-1 text-sm font-bold text-gray-900 line-clamp-1">
-              {firstItemTitle} {itemsCount > 1 ? `(+${itemsCount - 1} autre article${itemsCount > 2 ? 's' : ''})` : ''}
+              {firstItemTitle ?? `Votre commande de ${formatPrice(pendingEscrow.total_amount)}`}{' '}
+              {firstItemTitle && itemsCount > 1 ? `(+${itemsCount - 1} autre article${itemsCount > 2 ? 's' : ''})` : ''}
             </p>
             <p className="text-xs text-gray-600">
-              Votre session de paiement Mobile Money est active.
+              Payé quand même ? Touchez « Vérifier ».
             </p>
           </div>
         </div>
@@ -196,8 +233,9 @@ export const PendingOrderBanner: React.FC<PendingOrderBannerProps> = ({
 
           <button
             onClick={handleDismiss}
-            title="Abandonner cette commande"
-            className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition"
+            title="Ne plus afficher"
+            aria-label="Ne plus afficher ce paiement"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-500 hover:bg-white hover:text-gray-700 transition"
           >
             <X className="h-4 w-4" />
           </button>
