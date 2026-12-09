@@ -44,7 +44,7 @@ const StatusPill: React.FC = () => {
             role="status"
             className={`pointer-events-auto flex items-center gap-2.5 rounded-full py-2 pl-3.5 shadow-lg text-[13px] font-medium ${
               kind === 'offline'
-                ? 'bg-gray-900 text-white pr-4'
+                ? 'bg-white text-gray-900 border border-amber-200 pr-4'
                 : kind === 'reconnected'
                   ? 'bg-emerald-600 text-white pr-4'
                   : 'bg-white text-gray-900 border border-gray-200 pr-1.5'
@@ -52,7 +52,7 @@ const StatusPill: React.FC = () => {
           >
             {kind === 'offline' && (
               <>
-                <WifiOff className="h-4 w-4 shrink-0" strokeWidth={2} />
+                <WifiOff className="h-4 w-4 shrink-0 text-amber-700" strokeWidth={2} />
                 <span>Pas de connexion. Vérifiez vos données mobiles.</span>
               </>
             )}

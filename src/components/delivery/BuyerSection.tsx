@@ -336,7 +336,7 @@ export const BuyerSection: React.FC<{ order: Order; onChanged: () => void }> = (
                     disabled={cancelLoading}
                     className={cn(
                       'flex-1 h-9 text-white rounded-lg text-[12px] font-bold shadow-xs disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors',
-                      isCashAtShop ? 'bg-slate-800 hover:bg-slate-900' : isCod ? 'bg-blue-700 hover:bg-blue-800' : 'bg-red-600 hover:bg-red-700'
+                      'bg-red-600 hover:bg-red-700'
                     )}
                   >
                     {cancelLoading ? <LoadingSpinner size="sm" /> : isCashAtShop ? 'Oui, annuler la réservation' : 'Oui, annuler la commande'}

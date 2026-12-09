@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { readReturnTo, rememberReturnTo, consumeReturnTo } from '../lib/returnTo';
 import { Eye, EyeOff, LogIn, ShieldCheck, Truck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
@@ -19,6 +20,8 @@ interface LoginFormData {
 export default function LoginPage() {
   usePageTitle('Connexion');
   const { user, signIn } = useSupabase();
+  const location = useLocation();
+  const returnTo = readReturnTo(location.state, location.search);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -31,7 +34,7 @@ export default function LoginPage() {
   } = useForm<LoginFormData>();
 
   if (user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={returnTo || consumeReturnTo() || '/'} replace />;
   }
 
   const onSubmit = async (data: LoginFormData) => {
@@ -202,6 +205,7 @@ export default function LoginPage() {
                 onClick={async () => {
                   setGoogleLoading(true); setAuthError(null);
                   try {
+                    rememberReturnTo(returnTo);
                     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
                     if (error) throw error;
                   } catch (err: any) { setAuthError(friendlyError(err)); setGoogleLoading(false); }
@@ -223,7 +227,7 @@ export default function LoginPage() {
 
               <p className="text-center text-sm text-[var(--color-on-surface-variant)] mt-5">
                 Pas encore de compte ?{' '}
-                <Link to="/register" className="text-[var(--color-primary)] font-bold hover:underline">Rejoignez DaloaMarket</Link>
+                <Link to="/register" state={returnTo ? { from: returnTo } : undefined} className="text-[var(--color-primary)] font-bold hover:underline">Rejoignez DaloaMarket</Link>
               </p>
             </div>
           </div>
@@ -314,7 +318,8 @@ export default function LoginPage() {
             onClick={async () => {
               setGoogleLoading(true); setAuthError(null);
               try {
-                const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
+                rememberReturnTo(returnTo);
+                    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
                 if (error) throw error;
               } catch (err: any) { setAuthError(friendlyError(err)); setGoogleLoading(false); }
             }}
@@ -335,7 +340,7 @@ export default function LoginPage() {
 
           <p className="mt-6 text-center text-sm font-medium text-gray-500">
             Pas encore de compte ?{' '}
-            <Link to="/register" className="text-[var(--color-primary)] font-bold hover:underline">Rejoignez DaloaMarket</Link>
+            <Link to="/register" state={returnTo ? { from: returnTo } : undefined} className="text-[var(--color-primary)] font-bold hover:underline">Rejoignez DaloaMarket</Link>
           </p>
         </div>
       </div>

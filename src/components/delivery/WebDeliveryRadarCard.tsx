@@ -11,23 +11,25 @@ interface WebDeliveryRadarCardProps {
   deliveryAddress?: string | null;
   destLat?: number | null;
   destLng?: number | null;
+  /** Remonte chaque nouvelle position (pour la carte en tête de page). */
+  onDriverLocation?: (pos: [number, number]) => void;
 }
 
 type FreshnessState = 'live' | 'stale' | 'disconnected';
 
 const FRESHNESS_BADGE: Record<FreshnessState, { label: string; dot: string; badge: string }> = {
   live: {
-    label: 'Signal GPS direct',
+    label: 'En direct',
     dot: 'bg-emerald-500 animate-ping',
     badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   },
   stale: {
-    label: 'Signal récent',
+    label: 'Position en retard',
     dot: 'bg-amber-500',
     badge: 'bg-amber-50 text-amber-700 border-amber-200',
   },
   disconnected: {
-    label: 'En attente du signal GPS',
+    label: 'Position indisponible',
     dot: 'bg-gray-400',
     badge: 'bg-gray-100 text-gray-600 border-gray-200',
   },
@@ -48,6 +50,7 @@ export const WebDeliveryRadarCard: React.FC<WebDeliveryRadarCardProps> = ({
   deliveryAddress,
   destLat,
   destLng,
+  onDriverLocation,
 }) => {
   const [driverCoords, setDriverCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [lastUpdateMs, setLastUpdateMs] = useState<number>(0);
@@ -129,9 +132,17 @@ export const WebDeliveryRadarCard: React.FC<WebDeliveryRadarCardProps> = ({
     };
   }, [assignmentId]);
 
-  const targetLat = destLat ?? 6.8774;
-  const targetLng = destLng ?? -6.4502;
-  const distanceKm = driverCoords
+  useEffect(() => {
+    if (driverCoords) onDriverLocation?.([driverCoords.lat, driverCoords.lng]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [driverCoords?.lat, driverCoords?.lng]);
+
+  // Sans point GPS de l'acheteur, une distance vers le centre de Daloa serait
+  // fausse : on n'affiche alors ni distance ni heure d'arrivée.
+  const hasDest = destLat != null && destLng != null;
+  const targetLat = destLat ?? 0;
+  const targetLng = destLng ?? 0;
+  const distanceKm = driverCoords && hasDest
     ? Math.max(
         0.2,
         Math.round(
@@ -159,7 +170,7 @@ export const WebDeliveryRadarCard: React.FC<WebDeliveryRadarCardProps> = ({
             <Radio className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-xs font-black text-gray-900 uppercase tracking-wide">Radar Coursier en Direct</h3>
+            <h3 className="text-xs font-black text-gray-900 uppercase tracking-wide">Votre livreur en direct</h3>
             <p className="text-[11px] text-gray-500 font-medium">{driverName}</p>
           </div>
         </div>
@@ -179,7 +190,7 @@ export const WebDeliveryRadarCard: React.FC<WebDeliveryRadarCardProps> = ({
             <span>Distance restante</span>
           </div>
           <p className="mt-1 text-base font-black text-gray-900 tabular-nums">
-            {distanceKm != null ? `${distanceKm} km` : 'En route'}
+            {distanceKm != null ? `${distanceKm} km` : '–'}
           </p>
         </div>
 
@@ -189,7 +200,7 @@ export const WebDeliveryRadarCard: React.FC<WebDeliveryRadarCardProps> = ({
             <span>Arrivée estimée</span>
           </div>
           <p className="mt-1 text-base font-black text-orange-600 tabular-nums">
-            {etaMinutes != null ? `~${etaMinutes} min` : 'Calcul...'}
+            {etaMinutes != null ? `~${etaMinutes} min` : 'En route'}
           </p>
         </div>
       </div>

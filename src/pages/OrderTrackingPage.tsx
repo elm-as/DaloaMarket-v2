@@ -73,14 +73,14 @@ export function getStatusInfo(order: Order): { label: string; color: string; bgC
       return { label: 'En attente d\'un coursier', color: 'text-blue-700', bgColor: 'bg-blue-50', borderColor: 'border-blue-200' };
     }
     if (delivery?.status === 'accepted') {
-      return { label: 'Coursier assigné', color: 'text-indigo-700', bgColor: 'bg-indigo-50', borderColor: 'border-indigo-200' };
+      return { label: 'Coursier assigné', color: 'text-[#0066CC]', bgColor: 'bg-[#E5F0FF]', borderColor: 'border-blue-200' };
     }
     return { label: 'Paiement à la livraison', color: 'text-amber-700', bgColor: 'bg-amber-50', borderColor: 'border-amber-200' };
   }
 
   if (delivery?.status === 'pending_seller_confirmation') return { label: 'En attente du vendeur', color: 'text-amber-700', bgColor: 'bg-amber-50', borderColor: 'border-amber-200' };
   if (delivery?.status === 'awaiting_pickup') return { label: 'En attente d\'un livreur', color: 'text-blue-700', bgColor: 'bg-blue-50', borderColor: 'border-blue-200' };
-  if (delivery?.status === 'accepted') return { label: 'Livreur en route', color: 'text-indigo-700', bgColor: 'bg-indigo-50', borderColor: 'border-indigo-200' };
+  if (delivery?.status === 'accepted') return { label: 'Livreur en route', color: 'text-[#0066CC]', bgColor: 'bg-[#E5F0FF]', borderColor: 'border-blue-200' };
   return { label: 'Payée (Séquestre)', color: 'text-blue-700', bgColor: 'bg-blue-50', borderColor: 'border-blue-200' };
 }
 
@@ -95,6 +95,8 @@ const OrderTrackingPage: React.FC = () => {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Position du livreur reçue en direct par la carte « livreur en direct ».
+  const [liveDriverPos, setLiveDriverPos] = useState<[number, number] | null>(null);
 
   const fetchOrder = useCallback(async () => {
     if (!orderId || !user) return;
@@ -232,7 +234,7 @@ const OrderTrackingPage: React.FC = () => {
   return (
     <div className="w-full max-w-2xl lg:max-w-none mx-auto pb-12 lg:px-6">
       {/* ── IMMERSIVE HEADER ── */}
-      <OrderTrackingHeader order={order} />
+      <OrderTrackingHeader order={order} liveDriverPosition={liveDriverPos} />
 
       <div className={cn('px-4 lg:px-0 space-y-3.5 pt-3.5 lg:grid lg:grid-cols-[1fr_380px] lg:gap-6 lg:space-y-0 lg:items-start max-w-2xl lg:max-w-5xl mx-auto')}>
         <div className="space-y-3.5">
@@ -246,6 +248,7 @@ const OrderTrackingPage: React.FC = () => {
               deliveryAddress={order.delivery_address}
               destLat={(order as any).delivery_lat ?? null}
               destLng={(order as any).delivery_lng ?? null}
+              onDriverLocation={setLiveDriverPos}
             />
           )}
 

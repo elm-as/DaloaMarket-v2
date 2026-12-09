@@ -1,5 +1,6 @@
 import React from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { readReturnTo, consumeReturnTo } from '../lib/returnTo';
 import { ShieldCheck, Truck, Zap } from 'lucide-react';
 import { useSupabase } from '../hooks/useSupabase';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -8,9 +9,11 @@ import { RegisterForm } from '../components/auth/RegisterForm';
 export default function RegisterPage() {
   usePageTitle('Inscription');
   const { user } = useSupabase();
+  const location = useLocation();
+  const returnTo = readReturnTo(location.state, location.search);
 
   if (user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={returnTo || consumeReturnTo() || '/'} replace />;
   }
 
   return (

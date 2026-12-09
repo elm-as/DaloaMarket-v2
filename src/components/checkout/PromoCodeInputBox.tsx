@@ -173,7 +173,7 @@ export const PromoCodeInputBox: React.FC<PromoCodeInputBoxProps> = ({
           type="button"
           disabled={!code.trim() || validating}
           onClick={handleValidate}
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gray-900 px-3.5 text-xs font-extrabold text-white transition-all hover:bg-gray-800 active:scale-95 disabled:opacity-40"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FF9800] px-3.5 text-xs font-extrabold text-white transition-all hover:bg-[#F57C00] active:scale-95 disabled:opacity-40"
         >
           {validating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
           <span>Appliquer</span>

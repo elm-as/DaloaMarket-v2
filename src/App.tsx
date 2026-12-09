@@ -1,5 +1,6 @@
-import React, { Suspense } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import React, { Suspense, useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { consumeReturnTo } from './lib/returnTo';
 import { useSupabase } from './hooks/useSupabase';
 import { useSystemSettings } from './hooks/useSystemSettings';
 import { useScrollRestoration } from './hooks/useScrollRestoration';
@@ -104,6 +105,16 @@ function AppContent() {
   useScrollRestoration();
   useCapacitorPush(user?.id);
 
+  // Retour de Google : on reprend la page où l'utilisateur s'est connecté.
+  const navigate = useNavigate();
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    const target = consumeReturnTo();
+    if (target && target !== location.pathname) navigate(target, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
   if (authLoading || settingsLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)]">
@@ -128,7 +139,7 @@ function AppContent() {
     location.pathname.startsWith('/auth');
   if (maintenance.enabled && !isAdmin && !isAuthOrAdminPath) {
     return (
-      <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-slate-900"><LoadingSpinner size="lg" /></div>}>
+      <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#F8F9FA]"><LoadingSpinner size="lg" /></div>}>
         <MaintenancePage message={maintenance.message} expectedReopening={maintenance.expected_reopening} />
       </Suspense>
     );
@@ -144,8 +155,8 @@ function AppContent() {
     >
       <Routes location={location}>
         <Route path="/banned" element={<BannedPage />} />
-        <Route path="/login" element={user ? <Navigate to="/" replace /> : <AppLayout><LoginPage /></AppLayout>} />
-        <Route path="/register" element={user ? <Navigate to="/" replace /> : <AppLayout><RegisterPage /></AppLayout>} />
+        <Route path="/login" element={<AppLayout><LoginPage /></AppLayout>} />
+        <Route path="/register" element={<AppLayout><RegisterPage /></AppLayout>} />
         <Route path="/auth/reset-password" element={<AppLayout><ResetPasswordPage /></AppLayout>} />
         <Route path="/auth/update-password" element={<AppLayout><UpdatePasswordPage /></AppLayout>} />
         <Route

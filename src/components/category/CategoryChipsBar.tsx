@@ -39,7 +39,7 @@ const FacetChip: React.FC<{
     className={cn(
       'shrink-0 flex items-center gap-1.5 h-9 px-3 rounded-2xl border text-[12.5px] font-extrabold transition-all active:scale-[0.97]',
       selected
-        ? 'bg-gray-900 text-white border-transparent shadow-md'
+        ? 'bg-[#FF9800] text-white border-transparent shadow-md'
         : 'bg-white text-gray-600 border-gray-200',
     )}
   >
@@ -117,7 +117,7 @@ const CategoryChipsBar: React.FC<CategoryChipsBarProps> = ({
             className={cn(
               'shrink-0 flex items-center gap-1.5 h-9 px-3 rounded-2xl border text-[12.5px] font-extrabold transition-all active:scale-[0.97]',
               hasPriceFilter || priceOpen
-                ? 'bg-gray-900 text-white border-transparent shadow-md'
+                ? 'bg-[#FF9800] text-white border-transparent shadow-md'
                 : 'bg-white text-gray-600 border-gray-200',
             )}
           >

@@ -8,9 +8,11 @@ import type { Order } from '../../types/order';
 
 interface OrderTrackingHeaderProps {
   order: Order;
+  /** Dernière position reçue en direct ; à défaut, celle chargée avec la commande. */
+  liveDriverPosition?: [number, number] | null;
 }
 
-export const OrderTrackingHeader: React.FC<OrderTrackingHeaderProps> = ({ order }) => {
+export const OrderTrackingHeader: React.FC<OrderTrackingHeaderProps> = ({ order, liveDriverPosition }) => {
   const navigate = useNavigate();
   const statusInfo = getStatusInfo(order);
   const isPickup = order.delivery_mode === 'pickup' || order.delivery_mode === 'pickup_point';
@@ -29,7 +31,7 @@ export const OrderTrackingHeader: React.FC<OrderTrackingHeaderProps> = ({ order 
           variant="compact"
           sellerPosition={[order.seller_lat!, order.seller_lng!]}
           buyerPosition={(!isPickup && order.delivery_lat != null && order.delivery_lng != null) ? [order.delivery_lat, order.delivery_lng] : undefined}
-          deliveryPersonPosition={!isPickup ? (order.delivery_person_location || undefined) : undefined}
+          deliveryPersonPosition={!isPickup ? (liveDriverPosition || order.delivery_person_location || undefined) : undefined}
           height="200px"
         />
         <button

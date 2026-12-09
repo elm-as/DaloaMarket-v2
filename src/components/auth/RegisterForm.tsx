@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { readReturnTo, rememberReturnTo } from '../../lib/returnTo';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { User, Phone, Mail, Lock, Eye, EyeOff, UserPlus, Award } from 'lucide-react';
@@ -136,6 +137,7 @@ export const RegisterForm: React.FC = () => {
     setGoogleLoading(true);
     setAuthError(null);
     try {
+      rememberReturnTo(readReturnTo(window.history.state?.usr, window.location.search));
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: window.location.origin },
