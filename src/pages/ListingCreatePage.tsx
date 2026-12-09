@@ -157,32 +157,37 @@ const ListingCreatePage: React.FC = () => {
     toast.success('Brouillon effacé.');
   };
 
+  // Maquette Publier : 1 photos, 2 titre / catégorie / état / prix / description, 3 quartier et stock.
   const validateWizardStep = async (step: number): Promise<boolean> => {
     if (step === 1) {
       if (photos.length + existingPhotos.length === 0) {
         toast.error('Ajoutez au moins une photo de votre article.');
         return false;
       }
+      return true;
+    }
+    if (step === 2) {
       if (!watchTitle.trim() || watchTitle.trim().length < 3) {
         await trigger(['title']);
         toast.error('Saisissez un titre d’au moins 3 caractères.');
         return false;
       }
-      return trigger(['title', 'category', 'condition']);
-    }
-    if (step === 2) {
-      if (currentStep === 2 && !(await trigger(['price', 'stock']))) return false;
+      if (!(await trigger(['title', 'category', 'condition', 'price', 'description']))) return false;
       if (Number.isNaN(priceNum) || priceNum < 300) {
-        toast.error("Le montant minimum d'une annonce est de 300 FCFA.");
-        return false;
-      }
-      if (variants.length === 0 && (Number.isNaN(Number(watchStock)) || Number(watchStock) < 1)) {
-        toast.error('Indiquez une quantité en stock valide (minimum 1).');
+        toast.error('Le prix minimum est de 300 F.');
         return false;
       }
       const { errorMessage } = normalizeCreateVariants(variants);
       if (errorMessage) {
         toast.error(errorMessage);
+        return false;
+      }
+      return true;
+    }
+    if (step === 3) {
+      if (!(await trigger(variants.length === 0 ? ['district', 'phone', 'stock'] : ['district', 'phone']))) return false;
+      if (variants.length === 0 && (Number.isNaN(Number(watchStock)) || Number(watchStock) < 1)) {
+        toast.error('Indiquez une quantité en stock (au moins 1).');
         return false;
       }
     }
@@ -221,6 +226,10 @@ const ListingCreatePage: React.FC = () => {
     if (photos.length + existingPhotos.length === 0) {
       toast.error('Ajoutez au moins une photo pour votre annonce.');
       setCurrentStep(1);
+      return;
+    }
+    if (!(await validateWizardStep(3))) {
+      setCurrentStep(3);
       return;
     }
     const { normalized, errorMessage } = normalizeCreateVariants(variants);
@@ -276,7 +285,7 @@ const ListingCreatePage: React.FC = () => {
     (isSuperOrAdmin || isLocationInDaloa(Number(userProfile!.shop_latitude), Number(userProfile!.shop_longitude)));
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-28">
+    <div className="min-h-screen bg-[#F8F9FA] pb-36">
       <ListingWizardHeader
         currentStep={currentStep}
         isEditing={isEditing}
@@ -315,6 +324,7 @@ const ListingCreatePage: React.FC = () => {
               sellerFeeRate={currentSellerFeeRate}
               isPro={isPro}
               variants={variants}
+              hasOriginalPrice={Boolean(watchOriginalPrice)}
               onVariantsChange={(nextVariants) => {
                 setVariants(nextVariants);
                 if (nextVariants.length > 0) {
@@ -331,6 +341,11 @@ const ListingCreatePage: React.FC = () => {
             onPrevious={() => setCurrentStep((s) => Math.max(1, s - 1))}
             onNext={handleNextStep}
             onSubmit={handleSubmit(onSubmit)}
+            footnote={
+              currentStep === 3 && !isEditing
+                ? `Publication gratuite. ${(currentSellerFeeRate * 100).toFixed(1).replace('.0', '').replace('.', ',')} % seulement quand ça se vend.`
+                : undefined
+            }
           />
         </>
       )}

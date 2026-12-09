@@ -29,6 +29,7 @@ interface ListingCreateStepContentProps {
   isPro: boolean;
   variants: ListingVariant[];
   onVariantsChange: (nextVariants: ListingVariant[]) => void;
+  hasOriginalPrice?: boolean;
 }
 
 /**
@@ -55,20 +56,23 @@ export const ListingCreateStepContent: React.FC<ListingCreateStepContentProps> =
   isPro,
   variants,
   onVariantsChange,
+  hasOriginalPrice,
 }) => (
-  <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 space-y-5">
+  <div className="space-y-5">
+    {/* Maquette Publier : 1 photos, 2 c'est quoi et combien, 3 livraison */}
     {currentStep === 1 && (
+      <ListingPhotosSection
+        photos={photos}
+        setPhotos={setPhotos}
+        existingPhotos={existingPhotos}
+        setexistingPhotos={setexistingPhotos}
+        isEditing={isEditing}
+      />
+    )}
+
+    {currentStep === 2 && (
       <>
-        <ListingPhotosSection
-          photos={photos}
-          setPhotos={setPhotos}
-          existingPhotos={existingPhotos}
-          setexistingPhotos={setexistingPhotos}
-          isEditing={isEditing}
-        />
-        <div className="h-px bg-slate-100" />
         <ListingGeneralInfoSection register={register} errors={errors} mode="title_only" />
-        <div className="h-px bg-slate-100" />
         <ListingDetailsSection
           register={register}
           errors={errors}
@@ -76,28 +80,21 @@ export const ListingCreateStepContent: React.FC<ListingCreateStepContentProps> =
           watchCondition={watchCondition}
           setValue={setValue}
         />
-      </>
-    )}
-
-    {currentStep === 2 && (
-      <ListingPricingSection
-        register={register}
-        errors={errors}
-        setValue={setValue}
-        category={watchCategory}
-        priceNum={priceNum}
-        sellerFee={sellerFee}
-        discountPercent={discountPercent}
-        netPayout={netPayout}
-        sellerFeeRate={sellerFeeRate}
-        isPro={isPro}
-        variants={variants}
-        onVariantsChange={onVariantsChange}
-      />
-    )}
-
-    {currentStep === 3 && (
-      <>
+        <ListingPricingSection
+          register={register}
+          errors={errors}
+          setValue={setValue}
+          category={watchCategory}
+          priceNum={priceNum}
+          sellerFee={sellerFee}
+          discountPercent={discountPercent}
+          netPayout={netPayout}
+          sellerFeeRate={sellerFeeRate}
+          isPro={isPro}
+          variants={variants}
+          onVariantsChange={onVariantsChange}
+          hasOriginalPrice={hasOriginalPrice}
+        />
         <ListingGeneralInfoSection
           register={register}
           errors={errors}
@@ -105,9 +102,9 @@ export const ListingCreateStepContent: React.FC<ListingCreateStepContentProps> =
           setValue={setValue}
           mode="description_only"
         />
-        <div className="h-px bg-slate-100" />
-        <ListingLogisticsSection register={register} errors={errors} />
       </>
     )}
+
+    {currentStep === 3 && <ListingLogisticsSection register={register} errors={errors} hasVariants={variants.length > 0} />}
   </div>
 );

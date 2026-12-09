@@ -97,7 +97,8 @@ export const ListingSuccessModal: React.FC<ListingSuccessModalProps> = ({
             {/* Close */}
             <button
               onClick={handleClose}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
+              aria-label="Fermer"
+              className="absolute top-3 right-3 w-11 h-11 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors"
             >
               <X className="w-4 h-4 text-gray-500" />
             </button>
@@ -115,10 +116,10 @@ export const ListingSuccessModal: React.FC<ListingSuccessModalProps> = ({
 
               <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
                 <h2 className="text-xl font-bold mb-1" style={{ color: 'var(--color-on-surface)' }}>
-                  Annonce {isEditing ? 'modifiée' : 'publiée'} !
+                  {isEditing ? 'Annonce modifiée' : 'Votre annonce est en ligne'}
                 </h2>
                 <p className="text-sm mb-5" style={{ color: 'var(--color-on-surface-variant)' }}>
-                  {isEditing ? 'Vos modifications ont été enregistrées.' : 'Votre annonce est maintenant en ligne.'}
+                  {isEditing ? 'Vos modifications ont été enregistrées.' : 'Maintenant, faites-la voir. Vos contacts WhatsApp sont vos premiers clients.'}
                 </p>
               </motion.div>
 
@@ -130,24 +131,21 @@ export const ListingSuccessModal: React.FC<ListingSuccessModalProps> = ({
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.25 }}
                 >
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                    📲 Partagez pour vendre plus vite
-                  </p>
                   <button
                     type="button"
                     onClick={handleShareWhatsApp}
                     className="w-full h-12 rounded-2xl bg-[#25D366] hover:bg-[#20BA5C] text-white font-extrabold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-green-500/25 active:scale-95 transition-all"
                   >
                     <MessageCircle className="w-5 h-5" />
-                    Partager sur WhatsApp
+                    Mettre en Statut WhatsApp
                   </button>
                   <button
                     type="button"
                     onClick={handleShareGeneric}
-                    className="w-full h-10 rounded-2xl bg-gray-50 border border-gray-200 text-gray-700 font-bold text-xs flex items-center justify-center gap-2 hover:bg-gray-100 active:scale-95 transition-all"
+                    className="w-full h-11 rounded-2xl bg-white border border-gray-200 text-gray-700 font-bold text-xs flex items-center justify-center gap-2 hover:bg-gray-100 active:scale-95 transition-all"
                   >
                     <Share2 className="w-4 h-4 text-orange-500" />
-                    Partager ailleurs (Facebook, copier le lien…)
+                    Autre partage
                   </button>
                 </motion.div>
               )}
@@ -224,6 +222,24 @@ export const ListingSuccessModal: React.FC<ListingSuccessModalProps> = ({
                 >
                   Voir mon annonce
                 </Button>
+                {!isEditing && (
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => window.location.assign('/create-listing')}
+                      className="h-11 rounded-2xl text-sm font-semibold text-[#E65100] hover:bg-[#FFF4E6]"
+                    >
+                      Publier un autre article
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/profile?tab=listings')}
+                      className="h-11 rounded-2xl text-sm font-semibold text-[#E65100] hover:bg-[#FFF4E6]"
+                    >
+                      Voir ma boutique
+                    </button>
+                  </div>
+                )}
               </motion.div>
             </div>
           </motion.div>

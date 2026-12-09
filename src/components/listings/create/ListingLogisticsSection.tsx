@@ -7,6 +7,8 @@ import { DISTRICTS, validateIvorianPhone } from '../../../lib/utils';
 interface ListingLogisticsSectionProps {
   register: UseFormRegister<ListingFormValues>;
   errors: FieldErrors<ListingFormValues>;
+  /** Avec des variantes, le stock vient de chaque taille ou couleur. */
+  hasVariants?: boolean;
 }
 
 const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
@@ -18,22 +20,24 @@ const WhatsAppIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' 
 export const ListingLogisticsSection: React.FC<ListingLogisticsSectionProps> = ({
   register,
   errors,
+  hasVariants = false,
 }) => {
   return (
-    <div className="space-y-3 pt-1">
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-[#FFE0B2] bg-[#FFF4E6] p-3.5 text-[13px] text-gray-700">
+        Un livreur DaloaDelivery récupère le colis chez vous et l’apporte à l’acheteur.
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* ── QUARTIER ── */}
         <div>
-          <label className="block text-xs font-bold text-gray-800 mb-1.5 pl-1">
-            Quartier à Daloa <span className="text-red-500">*</span>
-          </label>
+          <label className="block text-sm font-semibold text-gray-900 mb-1.5">Le livreur récupère à</label>
           <div className="relative group">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-orange-500 transition-colors">
               <MapPin className="h-4 w-4" />
             </div>
             <select
               {...register('district', { required: 'Choisissez un quartier' })}
-              className="w-full h-11 pl-9 pr-9 rounded-2xl border border-gray-200 bg-gray-50/70 text-xs sm:text-sm font-semibold text-gray-900 focus:bg-white focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all appearance-none shadow-2xs"
+              className="w-full h-12 pl-9 pr-9 rounded-2xl border border-gray-200 bg-gray-50/70 text-xs sm:text-sm font-semibold text-gray-900 focus:bg-white focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all appearance-none shadow-2xs"
             >
               <option value="" className="text-gray-400">Sélectionnez le quartier</option>
               {DISTRICTS.map((d) => (
@@ -50,10 +54,8 @@ export const ListingLogisticsSection: React.FC<ListingLogisticsSectionProps> = (
         {/* ── WHATSAPP ── */}
         <div>
           <div className="flex items-center justify-between mb-1.5 pl-1">
-            <label className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-              <span>Numéro WhatsApp</span>
-            </label>
-            <span className="text-[10px] text-gray-400 font-medium">Optionnel</span>
+            <label className="text-sm font-semibold text-gray-900">Numéro WhatsApp</label>
+            <span className="text-xs text-gray-500">facultatif</span>
           </div>
           <div className="relative group">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-emerald-500 transition-colors">
@@ -63,12 +65,26 @@ export const ListingLogisticsSection: React.FC<ListingLogisticsSectionProps> = (
               type="tel"
               {...register('phone', { validate: (value) => !value || validateIvorianPhone(value) || 'Format ivoirien invalide' })}
               placeholder="Ex: 07 00 00 00 00"
-              className="w-full h-11 pl-9 pr-3 rounded-2xl border border-gray-200 bg-gray-50/70 text-xs sm:text-sm font-semibold text-gray-900 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all shadow-2xs"
+              className="w-full h-12 pl-9 pr-3 rounded-2xl border border-gray-200 bg-gray-50/70 text-xs sm:text-sm font-semibold text-gray-900 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all shadow-2xs"
             />
           </div>
           {errors.phone && <p className="text-xs font-semibold text-red-500 mt-1 ml-1">{errors.phone.message}</p>}
         </div>
       </div>
+      {!hasVariants && (
+        <div>
+          <label className="block text-sm font-semibold text-gray-900">Quantité en stock</label>
+          <p className="mb-1.5 text-xs text-gray-500">L’annonce se met en pause à 0.</p>
+          <input
+            type="number"
+            inputMode="numeric"
+            {...register('stock', { required: 'La quantité est requise', min: { value: 1, message: 'Minimum 1' } })}
+            placeholder="1"
+            className="h-12 w-32 rounded-2xl border border-gray-200 bg-white px-4 text-base font-semibold tabular-nums text-gray-900 focus:border-[#FF9800] focus:outline-none focus:ring-4 focus:ring-[#FF9800]/15"
+          />
+          {errors.stock && <p className="ml-1 mt-1 text-xs font-semibold text-red-500">{errors.stock.message}</p>}
+        </div>
+      )}
     </div>
   );
 };

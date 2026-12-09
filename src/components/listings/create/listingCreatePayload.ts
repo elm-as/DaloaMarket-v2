@@ -71,9 +71,9 @@ export async function fetchEditableListing(
 }
 
 export const WEB_WIZARD_STEPS = [
-  { id: 1, label: 'Photos & Infos' },
-  { id: 2, label: 'Prix & Options' },
-  { id: 3, label: 'Description & Lieu' },
+  { id: 1, label: 'photos', title: 'Ajoutez des photos' },
+  { id: 2, label: 'détails', title: "C'est quoi, et combien ?" },
+  { id: 3, label: 'livraison', title: "Comment l'acheteur le reçoit ?" },
 ] as const;
 
 export interface NormalizedListingVariant {

@@ -19,13 +19,10 @@ export const ListingPhotosSection: React.FC<ListingPhotosSectionProps> = ({
 }) => {
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <label className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-          <Camera className="w-3.5 h-3.5 text-orange-600" />
-          Photos de l'article <span className="text-red-500">*</span>
-        </label>
-        <span className="text-[11px] font-medium text-gray-400">
-          {photos.length + existingPhotos.length}/5 photos
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-gray-600">Les annonces avec 3 photos ou plus se vendent 2 fois plus vite.</p>
+        <span className="shrink-0 text-xs font-semibold tabular-nums text-gray-500">
+          {photos.length + existingPhotos.length}/5
         </span>
       </div>
 
@@ -56,6 +53,12 @@ export const ListingPhotosSection: React.FC<ListingPhotosSectionProps> = ({
         </div>
       ) : (
         <PhotoUploader images={photos} onImagesChange={setPhotos} maxImages={5 - existingPhotos.length} />
+      )}
+      {!isEditing && (
+        <p className="flex items-start gap-2 text-[13px] text-gray-500">
+          <Camera className="mt-0.5 h-4 w-4 shrink-0 text-[#E65100]" />
+          En lumière du jour, sur un fond uni. La première photo sert de couverture.
+        </p>
       )}
     </div>
   );

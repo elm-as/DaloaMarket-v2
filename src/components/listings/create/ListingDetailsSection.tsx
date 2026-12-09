@@ -42,9 +42,7 @@ export const ListingDetailsSection: React.FC<ListingDetailsSectionProps> = ({
     <div className="space-y-4 pt-1">
       {/* ── CATEGORY SELECTOR (COMPACT CHIPS) ── */}
       <div>
-        <label className="block text-xs font-bold text-gray-800 mb-2">
-          Catégorie de l'article <span className="text-red-500">*</span>
-        </label>
+        <label className="block text-sm font-semibold text-gray-900 mb-2">Rangé dans</label>
         <input type="hidden" {...register('category', { required: 'Choisissez une catégorie' })} />
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => {
@@ -55,7 +53,7 @@ export const ListingDetailsSection: React.FC<ListingDetailsSectionProps> = ({
                 type="button"
                 onClick={() => setValue('category', cat.id, { shouldValidate: true })}
                 className={cn(
-                  'inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-left transition-all cursor-pointer active:scale-95',
+                  'inline-flex min-h-[44px] items-center gap-2 px-3 py-2 rounded-xl border text-left transition-all cursor-pointer active:scale-95',
                   isSelected
                     ? 'border-orange-500 bg-orange-50 text-orange-950 font-bold ring-1 ring-orange-500/20'
                     : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50 font-medium'
@@ -82,9 +80,7 @@ export const ListingDetailsSection: React.FC<ListingDetailsSectionProps> = ({
 
       {/* ── CONDITION SELECTOR (4 COMPACT PILLS) ── */}
       <div>
-        <label className="block text-xs font-bold text-gray-800 mb-2">
-          État de l'article <span className="text-red-500">*</span>
-        </label>
+        <label className="block text-sm font-semibold text-gray-900 mb-2">État</label>
         <input type="hidden" {...register('condition', { required: "Choisissez l'état de l'article" })} />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {CONDITIONS.map((cond) => {
@@ -95,13 +91,13 @@ export const ListingDetailsSection: React.FC<ListingDetailsSectionProps> = ({
                 type="button"
                 onClick={() => setValue('condition', cond.id, { shouldValidate: true })}
                 className={cn(
-                  'flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl border text-center transition-all cursor-pointer active:scale-95 shadow-2xs',
+                  'flex min-h-[44px] items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl border text-center transition-all cursor-pointer active:scale-95 shadow-2xs',
                   isSelected
-                    ? 'border-orange-500 bg-orange-500 text-white font-black shadow-xs'
-                    : 'border-gray-200/80 bg-gray-50/60 text-gray-700 hover:border-gray-300 hover:bg-white font-bold'
+                    ? 'border-[#FF9800] bg-[#FFF4E6] text-[#BF360C] font-bold ring-1 ring-[#FF9800]'
+                    : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300 font-semibold'
                 )}
               >
-                <div className={isSelected ? 'text-white' : 'text-orange-500'}>
+                <div className={isSelected ? 'text-[#E65100]' : 'text-gray-400'}>
                   {CONDITION_ICONS[cond.id]}
                 </div>
                 <span className="text-xs truncate">{cond.label}</span>

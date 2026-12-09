@@ -1,8 +1,9 @@
-import React from 'react';
-import { Percent, ShieldCheck, Crown } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronDown, Percent } from 'lucide-react';
 import type { UseFormRegister, FieldErrors, UseFormSetValue } from 'react-hook-form';
 import type { ListingFormValues } from '../../../pages/ListingCreatePage';
-import { formatPrice } from '../../../lib/utils';
+import { formatPrice, cn } from '../../../lib/utils';
+import { PRO_SELLER_FEE_RATE } from '../../../lib/pricing';
 import { ListingVariantsSection } from './ListingVariantsSection';
 import type { ListingVariant } from '../../../types/listing';
 
@@ -19,147 +20,102 @@ interface ListingPricingSectionProps {
   isPro?: boolean;
   variants: ListingVariant[];
   onVariantsChange: (variants: ListingVariant[]) => void;
+  /** Valeur actuelle du prix barré, pour ouvrir le champ s'il est déjà rempli. */
+  hasOriginalPrice?: boolean;
 }
 
+const pct = (rate: number) => `${(rate * 100).toFixed(1).replace('.0', '').replace('.', ',')} %`;
+
+/** Prix (maquette Publier 2) : un champ, une ligne de gain. Prix barré et variantes repliés. */
 export const ListingPricingSection: React.FC<ListingPricingSectionProps> = ({
   register,
   errors,
   category,
   priceNum,
   discountPercent,
-  sellerFee,
   netPayout,
   sellerFeeRate = 0,
   isPro = false,
   variants,
   onVariantsChange,
+  hasOriginalPrice = false,
 }) => {
+  const [showPromo, setShowPromo] = useState(hasOriginalPrice);
+  const [showVariants, setShowVariants] = useState(variants.length > 0);
+  const hasPrice = !Number.isNaN(priceNum) && priceNum >= 300;
+
   return (
     <div className="space-y-4">
-      {/* ── 2-COLUMN PRICE GRID ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {/* Prix de vente */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5 pl-1">
-            <label className="text-xs font-bold text-gray-800">
-              Prix de vente <span className="text-red-500">*</span>
-            </label>
-            {!isNaN(priceNum) && priceNum > 0 && (
-              <span className="text-xs font-black text-orange-600 bg-orange-50 px-2 py-0.5 rounded-lg border border-orange-100">
-                {formatPrice(priceNum)}
-              </span>
-            )}
-          </div>
-          <div className="relative">
-            <input
-              type="number"
-              {...register('price', { required: 'Le prix est requis', min: { value: 300, message: 'Minimum 300 FCFA' } })}
-              placeholder="0"
-              className="w-full h-11 pl-3.5 pr-14 rounded-2xl border border-gray-200 bg-orange-50/20 text-base font-extrabold placeholder:text-gray-400 placeholder:font-normal focus:bg-white focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all text-gray-900 shadow-2xs"
-            />
-            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-black text-orange-600">FCFA</span>
-          </div>
-          {errors.price && <p className="text-xs text-red-500 mt-1 ml-1 font-semibold">{errors.price.message}</p>}
+      <div>
+        <label className="mb-1.5 block text-sm font-semibold text-gray-900">Prix</label>
+        <div className="relative">
+          <input
+            type="number"
+            inputMode="numeric"
+            {...register('price', { required: 'Le prix est requis', min: { value: 300, message: 'Minimum 300 F' } })}
+            placeholder="0"
+            className="h-14 w-full rounded-2xl border border-gray-200 bg-white pl-4 pr-16 text-2xl font-extrabold tabular-nums text-gray-900 placeholder:text-gray-300 focus:border-[#FF9800] focus:outline-none focus:ring-4 focus:ring-[#FF9800]/15"
+          />
+          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">F CFA</span>
         </div>
-
-        {/* Prix d'origine (Promo) */}
-        <div>
-          <div className="flex items-center justify-between mb-1.5 pl-1">
-            <label className="text-xs font-bold text-gray-800">
-              Prix d'origine <span className="text-[10px] text-gray-400 font-normal">(Optionnel)</span>
-            </label>
-            {discountPercent > 0 && (
-              <span className="bg-red-100 text-red-600 text-[10px] font-extrabold px-2 py-0.5 rounded-lg flex items-center gap-0.5 animate-pulse">
-                <Percent className="w-2.5 h-2.5" />
-                -{discountPercent}%
-              </span>
+        {errors.price && <p className="ml-1 mt-1 text-xs font-semibold text-red-500">{errors.price.message}</p>}
+        {hasPrice && (
+          <p className="mt-2 text-[13px] text-gray-600">
+            Vous recevez <span className="font-bold tabular-nums text-emerald-700">{formatPrice(netPayout)}</span>
+            {sellerFeeRate > 0 ? ` (commission ${pct(sellerFeeRate)} seulement si ça se vend)` : ' (sans commission)'}
+            {!isPro && sellerFeeRate > PRO_SELLER_FEE_RATE && priceNum >= 2000 && (
+              <> · Pro : {formatPrice(priceNum - Math.round(priceNum * PRO_SELLER_FEE_RATE))}</>
             )}
-          </div>
-          <div className="relative">
-            <input
-              type="number"
-              {...register('original_price', { min: { value: 0, message: 'Minimum 0 FCFA' } })}
-              placeholder="Ex: 15 000"
-              className="w-full h-11 pl-3.5 pr-14 rounded-2xl border border-gray-200 bg-gray-50/70 text-sm font-medium placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all text-gray-900 shadow-2xs"
-            />
-            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">FCFA</span>
-          </div>
-          {errors.original_price && <p className="text-xs text-red-500 mt-1 ml-1 font-semibold">{errors.original_price.message}</p>}
-        </div>
+          </p>
+        )}
       </div>
 
-      {/* ── SIMULATEUR DE GAIN VENDEUR EN DIRECT (TOUJOURS VISIBLE DÈS SAISIE) ── */}
-      {!isNaN(priceNum) && priceNum >= 300 && (
-        <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50/90 via-teal-50/60 to-white border border-emerald-200/80 text-xs space-y-2 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 font-extrabold text-emerald-900">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              Simulation de votre revenu en direct
-            </span>
-            {isPro ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">
-                <Crown className="w-3 h-3" /> Tarif PRO (2,5%)
-              </span>
-            ) : (
-              <span className="text-[10px] font-bold text-emerald-700">
-                Paiement Mobile Money garanti
+      {showPromo ? (
+        <div>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label className="text-sm font-semibold text-gray-900">
+              Prix avant promo <span className="font-normal text-gray-500">(barré sur l’annonce)</span>
+            </label>
+            {discountPercent > 0 && (
+              <span className="inline-flex items-center gap-0.5 rounded-lg bg-red-50 px-2 py-0.5 text-xs font-bold text-red-600">
+                <Percent className="h-3 w-3" />-{discountPercent} %
               </span>
             )}
           </div>
-
-          <div className="flex justify-between items-center text-gray-600 font-medium pt-1">
-            <span>Prix affiché à l'acheteur</span>
-            <span className="font-bold text-gray-900 tabular-nums">{formatPrice(priceNum)}</span>
-          </div>
-
-          <div className="flex justify-between items-center text-gray-600 font-medium">
-            <span>
-              Commission DaloaMarket ({(sellerFeeRate * 100).toFixed(1).replace('.0', '')}%)
-            </span>
-            <span className="text-red-500 font-bold tabular-nums">
-              {sellerFee > 0 ? `-${formatPrice(sellerFee)}` : '0 FCFA (Offert)'}
-            </span>
-          </div>
-
-          <div className="flex justify-between items-center text-gray-900 font-bold pt-2 border-t border-emerald-200/70">
-            <span className="text-xs font-extrabold text-emerald-950">
-              💰 Ce que vous touchez réellement
-            </span>
-            <span className="text-emerald-700 font-black text-base tabular-nums">
-              {formatPrice(netPayout)}
-            </span>
-          </div>
-
-          {!isPro && sellerFeeRate > 0.025 && priceNum >= 2000 && (
-            <p className="text-[11px] text-amber-800 bg-amber-50/90 border border-amber-200/60 rounded-xl px-2.5 py-1.5 font-semibold">
-              💡 Avec le <strong>Pack Vendeur PRO</strong> (commission réduite à 2,5%), vous toucheriez{' '}
-              <strong className="tabular-nums">{formatPrice(priceNum - Math.round(priceNum * 0.025))}</strong> sur cette vente.
-            </p>
-          )}
+          <input
+            type="number"
+            inputMode="numeric"
+            {...register('original_price', { min: { value: 0, message: 'Minimum 0 F' } })}
+            placeholder="Ex : 15 000"
+            className="h-12 w-full rounded-2xl border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-900 placeholder:text-gray-400 focus:border-[#FF9800] focus:outline-none focus:ring-4 focus:ring-[#FF9800]/15"
+          />
+          {errors.original_price && <p className="ml-1 mt-1 text-xs font-semibold text-red-500">{errors.original_price.message}</p>}
         </div>
+      ) : (
+        <button type="button" onClick={() => setShowPromo(true)} className="min-h-[44px] text-sm font-semibold text-[#E65100]">
+          + Ajouter un prix barré (promo)
+        </button>
       )}
 
-      {/* ── QUANTITÉ / STOCK (SI PAS DE VARIANTES) ── */}
-      {variants.length === 0 && (
-        <div>
-          <label className="block text-xs font-bold text-gray-800 mb-1.5 pl-1">
-            Quantité en stock <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <input
-              type="number"
-              {...register('stock', { required: 'La quantité est requise', min: { value: 1, message: 'Minimum 1' } })}
-              placeholder="1"
-              className="w-full h-11 pl-3.5 pr-16 rounded-2xl border border-gray-200 bg-gray-50/70 text-sm font-semibold placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all text-gray-900 shadow-2xs"
-            />
-            <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">unités</span>
+      <div className="rounded-2xl border border-gray-200">
+        <button
+          type="button"
+          onClick={() => setShowVariants((v) => !v)}
+          aria-expanded={showVariants}
+          className="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 text-left"
+        >
+          <span className="text-[15px] font-semibold text-gray-900">
+            Plusieurs tailles ou couleurs
+            {variants.length > 0 && <span className="ml-1.5 text-sm font-normal text-gray-500">· {variants.length}</span>}
+          </span>
+          <ChevronDown className={cn('h-4 w-4 text-gray-400 transition-transform', showVariants && 'rotate-180')} />
+        </button>
+        {showVariants && (
+          <div className="border-t border-gray-100 p-2">
+            <ListingVariantsSection variants={variants} category={category} onChange={onVariantsChange} />
           </div>
-          {errors.stock && <p className="text-xs text-red-500 mt-1 ml-1 font-semibold">{errors.stock.message}</p>}
-        </div>
-      )}
-
-      {/* ── VARIANTS COMPONENT (COULEURS, TAILLES, POINTURES) ── */}
-      <ListingVariantsSection variants={variants} category={category} onChange={onVariantsChange} />
+        )}
+      </div>
     </div>
   );
 };
