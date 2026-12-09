@@ -23,6 +23,7 @@ import FilterSheet from '../components/search/FilterSheet';
 import type { FilterValues } from '../components/search/FilterSheet';
 import FilterPanel from '../components/search/FilterPanel';
 import { SearchAlertCard } from '../components/search/SearchAlertCard';
+import { useDistrict } from '../lib/district';
 import type { ListingFull } from '../types/listing';
 import { userBehaviorService } from '../services/userBehaviorService';
 import { expandSmartSearch } from '../lib/smartSearchEngine';
@@ -249,6 +250,31 @@ const SearchPage: React.FC<SearchPageProps> = ({ defaultCategory, categoryLabel 
     activeFilterChips.push({ key: 'district', label: filters.district });
   }
 
+  // Raccourcis de la maquette Explorer : ils remplissent les mêmes filtres que le panneau.
+  const myDistrict = useDistrict();
+  const quickChips: { key: keyof FilterValues; label: string; on: boolean; toggle: () => void }[] = [
+    {
+      key: 'priceMax',
+      label: 'Moins de 20 000 F',
+      on: filters.priceMax === '20000',
+      toggle: () => setFilters((p) => ({ ...p, priceMax: p.priceMax === '20000' ? '' : '20000' })),
+    },
+    ...(myDistrict
+      ? [{
+          key: 'district' as const,
+          label: myDistrict,
+          on: filters.district === myDistrict,
+          toggle: () => setFilters((p) => ({ ...p, district: p.district === myDistrict ? '' : myDistrict })),
+        }]
+      : []),
+    {
+      key: 'condition',
+      label: 'Neuf',
+      on: filters.condition === 'new',
+      toggle: () => setFilters((p) => ({ ...p, condition: p.condition === 'new' ? '' : 'new' })),
+    },
+  ];
+
   // Fin de liste « Pas trouvé ? » : alerte sur la recherche (maquette Explorer).
   const alertCard = (
     <SearchAlertCard
@@ -260,57 +286,55 @@ const SearchPage: React.FC<SearchPageProps> = ({ defaultCategory, categoryLabel 
   );
 
   return (
-    <div className="min-h-screen bg-gray-50/70">
-      {/* STICKY HEADER */}
-      <div className="sticky top-0 z-30 bg-gradient-to-br from-orange-500 to-amber-600 px-4 pt-4 pb-5 shadow-lg rounded-b-[32px]">
-        <div className="mb-3">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-100">Explorer Daloa</p>
-          <h1 className="text-xl font-extrabold tracking-tight text-white">Que recherchez-vous ?</h1>
-        </div>
+    <div className="min-h-screen bg-[#F8F9FA]">
+      {/* En-tête clair (maquette Explorer) : recherche, Filtres, puis des raccourcis */}
+      <div className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 px-4 pb-3 pt-4 backdrop-blur lg:top-[72px]">
+        <h1 className="mb-2.5 text-2xl font-extrabold text-gray-900 lg:hidden">Explorer</h1>
         <div className="flex items-center gap-2.5">
           <div className="flex-1">
-            <SearchBar
-              value={query}
-              onChange={setQuery}
-              placeholder="Rechercher un article..."
-            />
+            <SearchBar value={query} onChange={setQuery} placeholder="Chercher un article, une boutique" />
           </div>
           <button
             onClick={() => setFilterOpen(true)}
             className={cn(
-              'lg:hidden relative flex items-center gap-1.5 min-h-[48px] px-3.5 rounded-2xl font-extrabold text-[13px] active:scale-[0.96] transition-all',
-              activeFilterChips.length > 0
-                ? 'bg-gray-900 text-white shadow-lg'
-                : 'bg-white text-orange-600 border border-white/70 shadow-lg hover:bg-orange-50'
+              'lg:hidden relative flex min-h-[48px] items-center gap-1.5 rounded-2xl border px-3.5 text-sm font-semibold',
+              activeFilterChips.length > 0 ? 'border-[#FF9800] bg-[#FFF4E6] text-[#BF360C]' : 'border-gray-200 bg-white text-gray-900'
             )}
             aria-label="Filtres"
           >
             <SlidersHorizontal className="h-4 w-4" />
             <span>Filtres</span>
             {activeFilterChips.length > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 bg-white/25 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FF9800] px-1 text-[10px] font-bold text-white">
                 {activeFilterChips.length}
               </span>
             )}
           </button>
         </div>
 
-        {/* Active filter chips */}
-        {activeFilterChips.length > 0 && (
-          <div className="flex gap-2 mt-3 overflow-x-auto no-scrollbar pb-0.5">
-            {activeFilterChips.map((chip) => (
-              <Chip
-                key={chip.key}
-                selected
-                color="primary"
-                size="sm"
-                onDelete={() => removeFilter(chip.key as keyof FilterValues)}
-              >
+        <div className="no-scrollbar mt-2.5 flex gap-2 overflow-x-auto pb-0.5">
+          {quickChips.map((c) => (
+            <button
+              key={c.label}
+              type="button"
+              onClick={c.toggle}
+              aria-pressed={c.on}
+              className={cn(
+                'h-9 shrink-0 rounded-full border px-3.5 text-[13px] font-semibold',
+                c.on ? 'border-[#FF9800] bg-[#FFF4E6] text-[#BF360C]' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+              )}
+            >
+              {c.label}
+            </button>
+          ))}
+          {activeFilterChips
+            .filter((chip) => !quickChips.some((q) => q.key === chip.key && q.on))
+            .map((chip) => (
+              <Chip key={chip.key} selected color="primary" size="sm" onDelete={() => removeFilter(chip.key as keyof FilterValues)}>
                 {chip.label}
               </Chip>
             ))}
-          </div>
-        )}
+        </div>
       </div>
 
       {/* MOBILE FILTER SHEET */}
@@ -332,15 +356,15 @@ const SearchPage: React.FC<SearchPageProps> = ({ defaultCategory, categoryLabel 
         {/* RESULTS */}
         <div className="flex-1 min-w-0 px-4 py-5">
           {/* Sort + count bar */}
-          <div className="flex items-center justify-between mb-5 bg-white rounded-3xl px-4 py-3 shadow-lg shadow-gray-200/50 border border-gray-100">
-            <p className="text-sm font-extrabold text-gray-900">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <p className="text-[13px] text-gray-600">
               {loading ? (
                 <span className="inline-block w-32 h-4 bg-gray-200 rounded animate-pulse" />
               ) : !error ? (
-                `${totalCount} annonce${totalCount !== 1 ? 's' : ''} trouvee${totalCount !== 1 ? 's' : ''}`
+                `${totalCount.toLocaleString('fr-FR')} résultat${totalCount !== 1 ? 's' : ''} à Daloa`
               ) : null}
             </p>
-            <div className="flex items-center gap-1.5 rounded-2xl bg-gray-50 px-2.5 py-2">
+            <div className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5">
               <ArrowUpDown className="h-4 w-4 text-[var(--color-on-surface-variant)]" />
               <select
                 value={sort}
@@ -395,8 +419,8 @@ const SearchPage: React.FC<SearchPageProps> = ({ defaultCategory, categoryLabel 
           {!loading && !error && listings.length === 0 && (
             <EmptyState
               icon={<SearchX className="w-16 h-16 opacity-40" />}
-              title="Aucun résultat"
-              description="Essayez d'autres filtres ou termes de recherche."
+              title="Rien pour cette recherche"
+              description="Essayez un autre mot ou retirez un filtre."
             />
           )}
           {!loading && !error && listings.length === 0 && alertCard}
