@@ -10,9 +10,11 @@ interface OrderTrackingHeaderProps {
   order: Order;
   /** Dernière position reçue en direct ; à défaut, celle chargée avec la commande. */
   liveDriverPosition?: [number, number] | null;
+  /** Hauteur de la carte : 200px sur téléphone, toute la colonne gauche sur ordinateur. */
+  mapHeight?: string;
 }
 
-export const OrderTrackingHeader: React.FC<OrderTrackingHeaderProps> = ({ order, liveDriverPosition }) => {
+export const OrderTrackingHeader: React.FC<OrderTrackingHeaderProps> = ({ order, liveDriverPosition, mapHeight = '200px' }) => {
   const navigate = useNavigate();
   const statusInfo = getStatusInfo(order);
   const isPickup = order.delivery_mode === 'pickup' || order.delivery_mode === 'pickup_point';
@@ -26,13 +28,13 @@ export const OrderTrackingHeader: React.FC<OrderTrackingHeaderProps> = ({ order,
 
   if (hasMap) {
     return (
-      <div className="relative">
+      <div className="relative overflow-hidden lg:rounded-2xl lg:border lg:border-gray-200">
         <DaloaMap
           variant="compact"
           sellerPosition={[order.seller_lat!, order.seller_lng!]}
           buyerPosition={(!isPickup && order.delivery_lat != null && order.delivery_lng != null) ? [order.delivery_lat, order.delivery_lng] : undefined}
           deliveryPersonPosition={!isPickup ? (liveDriverPosition || order.delivery_person_location || undefined) : undefined}
-          height="200px"
+          height={mapHeight}
         />
         <button
           onClick={() => navigate(-1)}

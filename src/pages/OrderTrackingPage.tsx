@@ -1,3 +1,4 @@
+import { useIsDesktop } from '../hooks/useIsDesktop';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -87,6 +88,7 @@ export function getStatusInfo(order: Order): { label: string; color: string; bgC
 /* ─────────────── MAIN PAGE ─────────────── */
 
 const OrderTrackingPage: React.FC = () => {
+  const isDesktop = useIsDesktop();
   usePageTitle('Suivi de commande');
   const navigate = useNavigate();
   const { orderId } = useParams<{ orderId: string }>();
@@ -229,14 +231,34 @@ const OrderTrackingPage: React.FC = () => {
   const deliveredAt = deliveryAssignment?.delivered_at || deliveryAssignment?.buyer_confirmed_at;
   const journeySummary = `${isPickup ? 4 : 5} étapes${deliveredAt ? ` · terminé le ${formatDate(deliveredAt)}` : ''}`;
   const hasMap = order.seller_lat != null && order.seller_lng != null;
+  // Même règle que la carte d'en-tête : seulement pour une commande en cours.
+  const desktopMap = isDesktop && hasMap && !isCancelledOrDisputed && !isDone;
   const productPhoto = order.listing_photos?.[0];
 
   return (
-    <div className="w-full max-w-2xl lg:max-w-none mx-auto pb-12 lg:px-6">
-      {/* ── IMMERSIVE HEADER ── */}
-      <OrderTrackingHeader order={order} liveDriverPosition={liveDriverPos} />
+    <div
+      className={cn(
+        'w-full max-w-2xl lg:max-w-none mx-auto pb-12 lg:px-6',
+        // Maquette WebSuivi : sur ordinateur, la carte occupe la gauche et tout le reste tient à droite.
+        desktopMap && 'lg:mx-auto lg:grid lg:max-w-[1440px] lg:grid-cols-[minmax(0,1fr)_460px] lg:items-start lg:gap-6 lg:pt-6'
+      )}
+    >
+      <div className={cn(desktopMap && 'lg:sticky lg:top-[96px]')}>
+        <OrderTrackingHeader
+          order={order}
+          liveDriverPosition={liveDriverPos}
+          mapHeight={desktopMap ? 'calc(100vh - 140px)' : '200px'}
+        />
+      </div>
 
-      <div className={cn('px-4 lg:px-0 space-y-3.5 pt-3.5 lg:grid lg:grid-cols-[1fr_380px] lg:gap-6 lg:space-y-0 lg:items-start max-w-2xl lg:max-w-5xl mx-auto')}>
+      <div
+        className={cn(
+          'px-4 lg:px-0 space-y-3.5 pt-3.5 max-w-2xl mx-auto',
+          desktopMap
+            ? 'lg:max-w-none lg:pt-0 lg:space-y-4'
+            : 'lg:grid lg:grid-cols-[1fr_380px] lg:gap-6 lg:space-y-0 lg:items-start lg:max-w-5xl'
+        )}
+      >
         <div className="space-y-3.5">
           <OrderStatusHero order={order} role={userRole} userId={user?.id} />
 
@@ -285,7 +307,7 @@ const OrderTrackingPage: React.FC = () => {
           )}
         </div>
 
-        <div className="space-y-4 lg:sticky lg:top-20">
+        <div className={cn('space-y-4', !desktopMap && 'lg:sticky lg:top-20')}>
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
