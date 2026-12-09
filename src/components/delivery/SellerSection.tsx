@@ -44,7 +44,7 @@ export const SellerSection: React.FC<{ order: Order; onChanged: () => void }> = 
   const showDisputeBtn = !isCashAtShop && !['cancelled', 'completed', 'disputed'].includes(order.status) && delivery?.status !== 'disputed' && delivery?.status !== 'cancelled';
 
   const handleVerifyShopOtp = async () => {
-    if (!enteredBuyerOtp || enteredBuyerOtp.trim().length < 4) {
+    if (!enteredBuyerOtp || enteredBuyerOtp.trim().length !== 6) {
       toast.error('Veuillez renseigner le code communiqué par le client.');
       return;
     }
@@ -238,7 +238,7 @@ export const SellerSection: React.FC<{ order: Order; onChanged: () => void }> = 
               <label className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Code secret du client (6 chiffres)</label>
               <div className="flex gap-2">
                 <input type="text" inputMode="numeric" maxLength={6} placeholder="Ex: 482910" value={enteredBuyerOtp} onChange={(e) => setEnteredBuyerOtp(e.target.value.replace(/\D/g, ''))} className="flex-1 h-11 px-3.5 text-center text-[16px] font-mono font-bold tracking-widest bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-hidden transition-all" />
-                <button onClick={handleVerifyShopOtp} disabled={loading || enteredBuyerOtp.trim().length < 4} className="h-11 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-[13px] flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-sm disabled:opacity-40">
+                <button onClick={handleVerifyShopOtp} disabled={loading || enteredBuyerOtp.trim().length !== 6} className="h-11 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-[13px] flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-sm disabled:opacity-40">
                   {loading ? <LoadingSpinner size="sm" /> : <CheckCircle className="w-4 h-4" />} Valider & Libérer
                 </button>
               </div>
