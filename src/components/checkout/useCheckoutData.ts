@@ -70,7 +70,9 @@ export function useCheckoutData({
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('delivery');
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>(() => {
     if (onlineDisabled) return 'cod';
-    return phaseConfig?.default_payment_method === 'cod' ? 'cod' : 'online';
+    // Maquette Commander : « Espèces à la livraison » pré-sélectionné (« Le plus simple »).
+    // Si le vendeur ne l'accepte pas, l'effet plus bas repasse en Mobile Money.
+    return phaseConfig?.default_payment_method === 'online' ? 'online' : 'cod';
   });
   const [step, setStep] = useState<CheckoutStep>(1);
   const [appliedPromo, setAppliedPromo] = useState<AppliedPromoCode | null>(null);

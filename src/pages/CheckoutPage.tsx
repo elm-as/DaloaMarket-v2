@@ -1,6 +1,7 @@
 import React from 'react';
 import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { MapPin, Store, Truck } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { useSupabase } from '../hooks/useSupabase';
 import { useSystemSettings } from '../hooks/useSystemSettings';
@@ -14,6 +15,26 @@ import { CheckoutStepHeader } from '../components/checkout/CheckoutStepHeader';
 import { CheckoutStepMode } from '../components/checkout/CheckoutStepMode';
 import { CheckoutStepAddress } from '../components/checkout/CheckoutStepAddress';
 import { CheckoutStepPayment } from '../components/checkout/CheckoutStepPayment';
+
+const DoneRow: React.FC<{ icon: React.ReactNode; label: string; value: string; sub?: string; onEdit: () => void }> = ({
+  icon,
+  label,
+  value,
+  sub,
+  onEdit,
+}) => (
+  <div className="flex items-center gap-3 rounded-[18px] border border-gray-200 bg-white p-4">
+    {icon}
+    <div className="min-w-0 flex-1">
+      <p className="text-xs text-gray-500">{label}</p>
+      <p className="truncate text-[15px] font-bold text-gray-900">{value}</p>
+      {sub && <p className="text-[13px] text-gray-600">{sub}</p>}
+    </div>
+    <button type="button" onClick={onEdit} className="min-h-[44px] px-2 text-sm font-semibold text-[#E65100]">
+      Modifier
+    </button>
+  </div>
+);
 
 const CheckoutPage: React.FC = () => {
   const { listingId } = useParams<{ listingId: string }>();
@@ -117,13 +138,13 @@ const CheckoutPage: React.FC = () => {
 
   return (
     <motion.div
-      className="min-h-screen bg-stone-50 pb-28 pb-safe"
+      className="min-h-screen bg-[#F8F9FA] pb-28 pb-safe"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.25 }}
     >
       <CheckoutStepHeader
-        title={data.isCartMode ? 'Finaliser votre commande' : 'Finaliser votre achat'}
+        title="Commander"
         step={data.step}
         deliveryMode={data.deliveryMode}
         onBack={data.handleHeaderBack}
@@ -131,6 +152,25 @@ const CheckoutPage: React.FC = () => {
       />
 
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-5">
+        {/* Une seule page (maquette Commander) : les choix déjà faits restent visibles, avec « Modifier ». */}
+        {data.step > 1 && !data.isDigital && (
+          <DoneRow
+            icon={data.deliveryMode === 'pickup' ? <Store className="h-5 w-5 text-[#E65100]" /> : <Truck className="h-5 w-5 text-[#E65100]" />}
+            label="Mode"
+            value={data.deliveryMode === 'pickup' ? 'Retrait en boutique' : 'Livraison chez vous'}
+            onEdit={() => data.setStep(1)}
+          />
+        )}
+        {data.step === 3 && data.deliveryMode !== 'pickup' && !data.isDigital && (
+          <DoneRow
+            icon={<MapPin className="h-5 w-5 text-[#E65100]" />}
+            label="Livrer à"
+            value={[data.deliveryDistrict, data.deliveryAddress].filter(Boolean).join(', ') || 'Adresse à préciser'}
+            sub={(userProfile as { phone?: string } | null)?.phone || undefined}
+            onEdit={() => data.setStep(2)}
+          />
+        )}
+
         {data.step === 1 && (
           <CheckoutStepMode
             context={{

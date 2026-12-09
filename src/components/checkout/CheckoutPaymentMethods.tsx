@@ -62,7 +62,7 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-bold text-red-900">
                 <Banknote className="h-4 w-4 shrink-0 text-red-600" />
-                <span>Paiement à la livraison</span>
+                <span>Espèces à la livraison</span>
               </span>
               <span className="rounded bg-red-200 px-2 py-0.5 text-[10px] font-bold uppercase text-red-800">
                 Suspendu
@@ -79,14 +79,14 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
             type="button"
             onClick={() => onSelect('cod')}
             className={cn(
-              'flex flex-col justify-between rounded-xl border-2 p-4 text-left transition-colors',
+              'flex min-h-[88px] flex-col justify-between rounded-[14px] border-2 p-4 text-left transition-colors',
               paymentMethod === 'cod'
-                ? 'border-[var(--color-primary)] bg-orange-50/40 text-stone-900'
+                ? 'border-[var(--color-primary)] bg-[#FFF4E6] text-stone-900'
                 : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
             )}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold">
+              <span className="flex items-center gap-1.5 text-sm font-bold">
                 <Banknote className="h-4 w-4 shrink-0 text-emerald-600" />
                 <span>Paiement à la livraison</span>
               </span>
@@ -101,12 +101,8 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
                 {paymentMethod === 'cod' && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
               </div>
             </div>
-            <span className="mt-2 text-[11px] font-medium text-stone-600">
-              Espèces ou Mobile Money au livreur
-            </span>
-            <span className="mt-1 text-[11px] font-semibold text-emerald-700">
-              0 FCFA de frais en ligne
-            </span>
+            <span className="mt-1 text-[13px] font-semibold text-emerald-700">Le plus simple</span>
+            <span className="text-[13px] text-stone-600">Aucun frais en plus</span>
           </button>
         )}
 
@@ -115,14 +111,14 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
             type="button"
             onClick={() => onSelect('cash_at_shop')}
             className={cn(
-              'flex flex-col justify-between rounded-xl border-2 p-4 text-left transition-colors',
+              'flex min-h-[88px] flex-col justify-between rounded-[14px] border-2 p-4 text-left transition-colors',
               paymentMethod === 'cash_at_shop'
-                ? 'border-[var(--color-primary)] bg-orange-50/40 text-stone-900'
+                ? 'border-[var(--color-primary)] bg-[#FFF4E6] text-stone-900'
                 : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
             )}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-xs font-bold">
+              <span className="flex items-center gap-1.5 text-sm font-bold">
                 <Store className="h-4 w-4 shrink-0 text-amber-600" />
                 <span>Espèces au magasin</span>
               </span>
@@ -137,12 +133,8 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
                 {paymentMethod === 'cash_at_shop' && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
               </div>
             </div>
-            <span className="mt-2 text-[11px] font-medium text-stone-600">
-              Payer directement au vendeur sur place
-            </span>
-            <span className="mt-1 text-[11px] font-semibold text-emerald-700">
-              0 FCFA de frais en ligne
-            </span>
+            <span className="mt-1 text-[13px] text-stone-600">Vous payez le vendeur sur place</span>
+            <span className="text-[13px] font-semibold text-emerald-700">Aucun frais en plus</span>
           </button>
         )}
 
@@ -151,23 +143,23 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
           disabled={onlineDisabled}
           onClick={() => !onlineDisabled && onSelect('online')}
           className={cn(
-            'flex flex-col justify-between rounded-xl border-2 p-4 text-left transition-colors',
+            'flex min-h-[88px] flex-col justify-between rounded-[14px] border-2 p-4 text-left transition-colors',
             onlineDisabled
               ? 'cursor-not-allowed border-stone-200 bg-stone-50 text-stone-400 opacity-60'
               : paymentMethod === 'online'
-                ? 'border-[var(--color-primary)] bg-orange-50/40 text-stone-900'
+                ? 'border-[var(--color-primary)] bg-[#FFF4E6] text-stone-900'
                 : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
           )}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-xs font-bold">
+            <span className="flex items-center gap-1.5 text-sm font-bold">
               <CreditCard
                 className={cn(
                   'h-4 w-4 shrink-0',
                   onlineDisabled ? 'text-stone-400' : 'text-[var(--color-primary)]'
                 )}
               />
-              <span>Mobile Money en ligne</span>
+              <span>Mobile Money</span>
               {onlineDisabled && (
                 <span className="ml-1 rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-bold uppercase text-stone-700">
                   Indisponible
@@ -187,13 +179,13 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
               )}
             </div>
           </div>
-          <span className="mt-2 text-[11px] font-medium text-stone-500">
+          <span className="mt-1 text-[13px] text-stone-600">
             {onlineDisabled && paymentNotice
               ? paymentNotice
-              : 'Wave, Orange Money, MTN MoMo, Moov'}
+              : 'Wave, Orange, MTN, Moov'}
           </span>
           {!onlineDisabled && (
-            <span className="mt-1 text-[11px] font-semibold tabular-nums text-stone-700">
+            <span className="text-[13px] font-semibold tabular-nums text-stone-700">
               {onlineFeeHint}
             </span>
           )}
@@ -204,7 +196,7 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
         <div className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-stone-700">
           <p className="flex items-start gap-1.5">
             <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-primary)]" />
-            <span>Remettez le montant au livreur après vérification de votre colis.</span>
+            <span>Vous payez le livreur après avoir vérifié le colis.</span>
           </p>
         </div>
       )}
