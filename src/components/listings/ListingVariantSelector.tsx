@@ -69,7 +69,7 @@ export const ListingVariantSelector: React.FC<ListingVariantSelectorProps> = ({
                 className={cn(
                   'min-h-[42px] px-3.5 py-2 rounded-2xl border text-xs font-extrabold transition-all flex items-center gap-2 active:scale-95 shadow-2xs',
                   isSelected
-                    ? 'border-orange-500 bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-md shadow-orange-500/25 ring-2 ring-orange-500/20'
+                    ? 'border-orange-500 bg-[#FF9800] text-white shadow-md ring-2 ring-orange-500/20'
                     : 'border-orange-200/80 bg-white text-gray-800 hover:border-orange-400 hover:text-orange-600'
                 )}
               >

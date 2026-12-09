@@ -115,29 +115,29 @@ export default function BecomeProPage() {
   return (
     <div className="min-h-screen bg-gray-50/70 pb-28">
       {/* ── HERO BANNER ── */}
-      <header className="relative overflow-hidden bg-gradient-to-br from-orange-500 via-amber-500 to-amber-600 px-5 pt-6 pb-16 rounded-b-[36px] shadow-lg">
-        <div className="absolute -top-12 -right-10 w-40 h-40 rounded-full bg-white/10" />
-        <div className="absolute -bottom-14 -left-8 w-36 h-36 rounded-full bg-white/10" />
+      <header className="relative overflow-hidden bg-[#FFF4E6] border-b border-[#FFE0B2] px-5 pt-6 pb-16 rounded-b-[36px]">
+        <div className="absolute -top-12 -right-10 w-40 h-40 rounded-full bg-white hidden" />
+        <div className="absolute -bottom-14 -left-8 w-36 h-36 rounded-full bg-white hidden" />
         <div className="relative max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-10 h-10 inline-flex items-center justify-center rounded-2xl bg-white/15 text-white hover:bg-white/25 active:scale-95 transition-all"
+              className="w-10 h-10 inline-flex items-center justify-center rounded-2xl bg-white text-gray-900 hover:bg-white active:scale-95 transition-all"
               aria-label="Retour"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-100">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#E65100]">
                 Abonnement & Avantages Vendeur
               </p>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900">
                 Pass Vendeur Pro
               </h1>
             </div>
           </div>
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-extrabold border border-white/20">
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white backdrop-blur-md text-gray-900 text-xs font-extrabold border border-[#FFE0B2]">
             <Star size={13} className="fill-amber-300 text-amber-300" />
             Statut Vérifié
           </span>
@@ -161,7 +161,7 @@ export default function BecomeProPage() {
                 className={cn(
                   "py-3 px-3 rounded-2xl text-xs font-extrabold transition-all flex flex-col items-center justify-center active:scale-[0.98]",
                   selectedPlan === 'monthly'
-                    ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-md shadow-orange-500/20"
+                    ? "bg-[#FF9800] text-white shadow-md"
                     : "text-gray-600 hover:text-gray-900 bg-gray-50/70"
                 )}
               >
@@ -177,7 +177,7 @@ export default function BecomeProPage() {
                 className={cn(
                   "py-3 px-3 rounded-2xl text-xs font-extrabold transition-all flex flex-col items-center justify-center relative active:scale-[0.98]",
                   selectedPlan === 'yearly'
-                    ? "bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-md shadow-orange-500/20"
+                    ? "bg-[#FF9800] text-white shadow-md"
                     : "text-gray-600 hover:text-gray-900 bg-gray-50/70"
                 )}
               >
@@ -258,7 +258,7 @@ export default function BecomeProPage() {
                 fullWidth
                 loading={loading}
                 disabled={loading}
-                className="rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 font-extrabold text-sm py-4 active:scale-[0.98] shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2"
+                className="rounded-2xl bg-[#FF9800] font-extrabold text-sm py-4 active:scale-[0.98] shadow-lg flex items-center justify-center gap-2"
               >
                 <span>Activer le Pass Pro ({formatPrice(planPrice)})</span>
                 <ArrowRight size={18} />

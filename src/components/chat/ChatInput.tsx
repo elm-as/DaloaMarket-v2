@@ -90,7 +90,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled = false }) => {
           className={cn(
             "w-10 h-10 rounded-full flex items-center justify-center text-white active:scale-90 transition-all duration-200 shrink-0 shadow-md",
             text.trim()
-              ? "bg-gradient-to-br from-orange-500 to-amber-600 shadow-orange-500/25 cursor-pointer scale-100"
+              ? "bg-[#FF9800] cursor-pointer scale-100"
               : "bg-gray-200 text-gray-400 shadow-none cursor-not-allowed opacity-70"
           )}
           aria-label="Envoyer"

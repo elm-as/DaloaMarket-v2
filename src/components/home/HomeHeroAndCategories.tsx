@@ -41,7 +41,7 @@ interface HomeLocationWarningProps {
 export const HomeLocationWarning: React.FC<HomeLocationWarningProps> = ({ show, onConfigure }) => (
   <>
     {show && (
-      <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-2xl border border-orange-100 bg-white px-4 py-3 shadow-sm shadow-orange-100/60">
+      <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-2xl border border-orange-100 bg-white px-4 py-3 shadow-sm">
         <div className="flex min-w-0 items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-orange-500" />
           <div className="min-w-0">
@@ -56,7 +56,7 @@ export const HomeLocationWarning: React.FC<HomeLocationWarningProps> = ({ show, 
           color="primary"
           variant="filled"
           onClick={onConfigure}
-          className="flex-shrink-0 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-xs font-extrabold"
+          className="flex-shrink-0 rounded-xl bg-[#FF9800] text-xs font-extrabold"
         >
           Configurer
         </Button>
@@ -160,7 +160,7 @@ export const HomeBottomBanners: React.FC = () => (
       <div className="max-w-[1376px] mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <Link
           to="/express"
-          className="flex items-center justify-between gap-2.5 px-4 py-3 bg-gradient-to-r from-orange-500 to-amber-600 text-white rounded-2xl shadow-xs no-underline active:scale-[0.99] hover:opacity-95 transition-all group"
+          className="flex items-center justify-between gap-2.5 px-4 py-3 bg-[#FF9800] text-white rounded-2xl shadow-xs no-underline active:scale-[0.99] hover:opacity-95 transition-all group"
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center flex-shrink-0">
@@ -194,7 +194,7 @@ export const HomeBottomBanners: React.FC = () => (
 
     <section className="px-4 pb-12">
       <div className="max-w-[1376px] mx-auto">
-        <div className="rounded-3xl bg-gradient-to-br from-primary via-orange-600 to-amber-600 p-6 sm:p-8 text-center text-white shadow-xl shadow-orange-500/20">
+        <div className="rounded-3xl bg-gradient-to-br from-primary via-orange-600 to-amber-600 p-6 sm:p-8 text-center text-white shadow-xl">
           <h2 className="text-lg sm:text-2xl font-black mb-2 tracking-tight">
             Vous avez un article à vendre ?
           </h2>

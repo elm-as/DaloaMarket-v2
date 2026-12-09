@@ -19,12 +19,12 @@ export default function DeleteAccountPage() {
   return (
     <div className="min-h-screen bg-gray-50/70 px-4 py-5 pb-28 sm:px-6 sm:py-8">
       <Card className="mx-auto max-w-2xl rounded-3xl border border-gray-100 p-5 shadow-lg shadow-gray-200/50 sm:p-8">
-        <div className="mb-6 rounded-3xl bg-gradient-to-br from-orange-500 to-amber-600 px-5 py-6 text-center text-white">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20">
+        <div className="mb-6 rounded-3xl bg-[#FFF4E6] px-5 py-6 text-center text-gray-900">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white">
             <Trash2 className="h-6 w-6" />
           </div>
           <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Supprimer mon compte DaloaMarket</h1>
-          <p className="mx-auto mt-2 max-w-md text-xs text-orange-100 sm:text-sm">
+          <p className="mx-auto mt-2 max-w-md text-xs text-gray-700 sm:text-sm">
             Valable pour l'application DaloaMarket, l'application DaloaDelivery et le site daloamarket.com (un seul compte).
           </p>
         </div>

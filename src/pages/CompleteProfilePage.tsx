@@ -112,26 +112,26 @@ export default function CompleteProfilePage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
       {/* App-like Header Background */}
-      <div className="bg-gradient-to-br from-orange-500 to-amber-600 px-4 pt-12 pb-24 rounded-b-[40px] shadow-sm relative overflow-hidden flex-shrink-0">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3" />
-        <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
+      <div className="bg-[#FFF4E6] border-b border-[#FFE0B2] px-4 pt-12 pb-24 rounded-b-[40px] relative overflow-hidden flex-shrink-0">
+        <div className="absolute top-0 right-0 w-40 h-40 bg-white rounded-full -translate-y-1/2 translate-x-1/3 hidden" />
+        <div className="absolute bottom-0 left-0 w-24 h-24 bg-white rounded-full translate-y-1/2 -translate-x-1/2 hidden" />
 
         <div className="relative z-10 flex flex-col items-center text-center">
           {googleMeta?.avatar_url || googleMeta?.picture ? (
             <img
               src={googleMeta.avatar_url || googleMeta.picture}
               alt="Photo de profil"
-              className="w-20 h-20 rounded-full mb-4 border-4 border-white/30 object-cover shadow-lg"
+              className="w-20 h-20 rounded-full mb-4 border-4 border-[#FFE0B2] object-cover shadow-lg"
             />
           ) : (
             <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-lg -rotate-3">
               <UserCheck className="w-8 h-8 text-orange-500" />
             </div>
           )}
-          <h1 className="text-2xl font-bold text-white mb-1">
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">
             {nameFromGoogle ? `Bienvenue ${prefillName.split(' ')[0]} !` : 'Compléter mon profil'}
           </h1>
-          <p className="text-orange-100 text-sm">
+          <p className="text-gray-700 text-sm">
             {nameFromGoogle
               ? 'Plus que quelques infos pour finaliser'
               : 'Ces informations sont nécessaires pour continuer'}

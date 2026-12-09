@@ -379,7 +379,7 @@ export const ProfileCarouselTab: React.FC<{ user: any; userProfile: any }> = ({ 
         <button
           type="submit"
           disabled={creating || uploading || loading}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 text-xs sm:text-sm font-black text-white shadow-md shadow-orange-600/20 transition-all hover:bg-orange-700 active:scale-[0.99] disabled:opacity-50"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 text-xs sm:text-sm font-black text-white shadow-md transition-all hover:bg-orange-700 active:scale-[0.99] disabled:opacity-50"
         >
           {creating ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
           <span>Diffuser {activePack.days} jours · {formatPrice(activePack.price)}</span>

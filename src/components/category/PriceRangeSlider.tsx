@@ -100,7 +100,7 @@ const PriceRangeSlider: React.FC<PriceRangeSliderProps> = ({
       <div className="relative h-6">
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-gray-200" />
         <div
-          className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-600"
+          className="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-[#FF9800]"
           style={{ left: `${leftPct}%`, right: `${100 - rightPct}%` }}
         />
         <input

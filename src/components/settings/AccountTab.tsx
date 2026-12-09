@@ -131,7 +131,7 @@ export const AccountTab: React.FC = () => {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-gradient-to-r from-orange-500 to-amber-600 text-white flex items-center justify-center shadow-md active:scale-95 transition-all"
+              className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#FF9800] text-white flex items-center justify-center shadow-md active:scale-95 transition-all"
               aria-label="Changer la photo"
             >
               {uploading ? (
@@ -263,7 +263,7 @@ export const AccountTab: React.FC = () => {
       <button
         type="submit"
         disabled={saving}
-        className="w-full h-12 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 text-white text-xs sm:text-sm font-black shadow-lg shadow-orange-500/20 active:scale-95 transition-all flex items-center justify-center gap-2"
+        className="w-full h-12 rounded-2xl bg-[#FF9800] text-white text-xs sm:text-sm font-black shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2"
       >
         {saving ? <LoadingSpinner size="sm" className="text-white" /> : <Save className="w-4 h-4" />}
         <span>{saving ? 'Enregistrement...' : 'Enregistrer les modifications'}</span>

@@ -118,7 +118,7 @@ const CategoryTree: React.FC<CategoryTreeProps> = ({
                   className={cn(
                     'group flex items-center justify-between gap-2 px-2.5 py-2 rounded-2xl transition-colors',
                     isCurrent
-                      ? 'bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-md shadow-orange-200/60'
+                      ? 'bg-[#FF9800] text-white shadow-md'
                       : count === 0
                         ? 'text-gray-400 hover:bg-gray-50'
                         : 'text-gray-700 hover:bg-gray-50',

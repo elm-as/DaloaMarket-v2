@@ -98,7 +98,7 @@ export const AddToCartSection: React.FC<AddToCartSectionProps> = ({
             <button
               onClick={() => existingItem && updateQuantity(existingItem.id, currentCartQty + 1, maxQty)}
               disabled={currentCartQty >= maxQty}
-              className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg bg-gradient-to-r from-orange-500 to-amber-600 text-white disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 transition-all shadow-xs"
+              className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg bg-[#FF9800] text-white disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 transition-all shadow-xs"
               aria-label="Augmenter la quantité"
             >
               <Plus className="h-4 w-4" />

@@ -311,7 +311,7 @@ export default function DaloaMap({
         {routeInfo && (
           <div className="absolute left-3 bottom-3 right-3 z-[400] flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/95 backdrop-blur-md border border-gray-100 shadow-xl shadow-gray-900/10">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold shadow-md shadow-orange-500/30 flex-shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center font-bold shadow-md flex-shrink-0">
                 <Navigation className="w-4 h-4" />
               </div>
               <div>

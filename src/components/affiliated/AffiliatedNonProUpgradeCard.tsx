@@ -9,23 +9,23 @@ export const AffiliatedNonProUpgradeCard: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50/70 pb-20">
       {/* Header */}
-      <header className="relative overflow-hidden bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-5 pt-6 pb-14 rounded-b-[36px] shadow-lg shadow-orange-500/15">
-        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white/10 pointer-events-none" />
+      <header className="relative overflow-hidden bg-[#FFF4E6] border-b border-[#FFE0B2] px-5 pt-6 pb-14 rounded-b-[36px]">
+        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white pointer-events-none hidden" />
         <div className="relative max-w-3xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-10 h-10 inline-flex items-center justify-center rounded-2xl bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white active:scale-95 transition-all shadow-xs"
+              className="w-10 h-10 inline-flex items-center justify-center rounded-2xl bg-white hover:bg-white backdrop-blur-sm text-gray-900 active:scale-95 transition-all shadow-xs"
               aria-label="Retour"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-orange-100">
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#E65100]">
                 Espace Vendeur · Logistique
               </p>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900">
                 Livreurs Affiliés
               </h1>
             </div>
@@ -35,7 +35,7 @@ export const AffiliatedNonProUpgradeCard: React.FC = () => {
 
       <div className="relative z-10 -mt-7 max-w-xl mx-auto px-4">
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-amber-100 shadow-xl shadow-gray-200/50 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-orange-500/25 text-white">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center mx-auto mb-4 shadow-lg text-white">
             <Sparkles className="w-8 h-8" />
           </div>
 
@@ -72,7 +72,7 @@ export const AffiliatedNonProUpgradeCard: React.FC = () => {
             color="primary"
             size="lg"
             onClick={() => navigate('/devenir-pro')}
-            className="w-full rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 font-black shadow-lg shadow-orange-500/25 active:scale-[0.98]"
+            className="w-full rounded-2xl bg-[#FF9800] font-black shadow-lg active:scale-[0.98]"
           >
             Devenir Vendeur Pro ➔
           </Button>

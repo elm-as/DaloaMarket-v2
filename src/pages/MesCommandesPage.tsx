@@ -124,22 +124,22 @@ const MesCommandesPage: React.FC = () => {
   ).length;
 
   const renderHeader = () => (
-    <div className="relative z-20 bg-gradient-to-br from-orange-500 to-amber-600 rounded-b-[32px] shadow-lg overflow-hidden">
-      <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white/10" />
-      <div className="absolute -bottom-14 -left-10 w-32 h-32 rounded-full bg-white/10" />
+    <div className="relative z-20 bg-[#FFF4E6] border-b border-[#FFE0B2] rounded-b-[32px] overflow-hidden">
+      <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white hidden" />
+      <div className="absolute -bottom-14 -left-10 w-32 h-32 rounded-full bg-white hidden" />
       
       <div className="relative px-4 pt-5 pb-11 max-w-2xl lg:max-w-4xl mx-auto">
         <div className="flex items-center gap-3">
           <Link
             to="/"
-            className="w-10 h-10 inline-flex items-center justify-center rounded-2xl bg-white/15 hover:bg-white/25 active:scale-95 transition-all text-white"
+            className="w-10 h-10 inline-flex items-center justify-center rounded-2xl bg-white hover:bg-white active:scale-95 transition-all text-gray-900"
             aria-label="Retour"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div className="flex-1">
-            <h1 className="text-xl font-extrabold tracking-tight text-white leading-tight">Mes commandes</h1>
-            <p className="text-xs font-medium text-orange-100">Suivi en direct de vos achats & ventes à Daloa</p>
+            <h1 className="text-xl font-extrabold tracking-tight text-gray-900 leading-tight">Mes commandes</h1>
+            <p className="text-xs font-medium text-gray-700">Suivi en direct de vos achats & ventes à Daloa</p>
           </div>
         </div>
       </div>
@@ -158,7 +158,7 @@ const MesCommandesPage: React.FC = () => {
                   className={cn(
                     'flex-1 flex items-center justify-center gap-2 h-10 rounded-xl text-xs font-bold transition-all duration-200 active:scale-95',
                     isActive
-                      ? 'bg-gradient-to-r from-orange-500 to-amber-600 text-white font-extrabold shadow-sm'
+                      ? 'bg-[#FF9800] text-white font-extrabold shadow-sm'
                       : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
                   )}
                 >

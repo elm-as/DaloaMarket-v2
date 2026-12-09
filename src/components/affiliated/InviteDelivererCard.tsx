@@ -19,7 +19,7 @@ export const InviteDelivererCard: React.FC<InviteDelivererCardProps> = ({
     <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/50 p-5 sm:p-6 space-y-3.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center shadow-md shadow-orange-500/20">
+          <div className="w-9 h-9 rounded-2xl bg-[#FF9800] text-white flex items-center justify-center shadow-md">
             <Plus className="w-5 h-5" />
           </div>
           <div>
@@ -54,7 +54,7 @@ export const InviteDelivererCard: React.FC<InviteDelivererCardProps> = ({
             loading={inviting}
             disabled={inviting}
             icon={<Plus size={16} />}
-            className="rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 font-black shadow-md shadow-orange-500/25 active:scale-[0.98] whitespace-nowrap px-6 py-3"
+            className="rounded-2xl bg-[#FF9800] font-black shadow-md active:scale-[0.98] whitespace-nowrap px-6 py-3"
           >
             Inviter
           </Button>

@@ -416,17 +416,17 @@ const ChatPage: React.FC = () => {
     <div className="flex flex-col h-[100dvh] bg-[#f8f9fa] lg:bg-gray-100 overflow-hidden w-full">
       <div className="flex flex-col flex-1 min-h-0 lg:max-w-4xl lg:w-full lg:mx-auto lg:bg-[#f8f9fa] shadow-2xl shadow-gray-200/50">
         {/* Compact Modern Header */}
-        <header className="relative overflow-hidden flex items-center justify-between gap-3 px-3.5 pt-3 pb-3.5 bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 flex-shrink-0 shadow-md rounded-b-[24px] z-10">
-          <div className="absolute -top-10 -right-8 w-28 h-28 rounded-full bg-white/10 pointer-events-none" />
+        <header className="relative overflow-hidden flex items-center justify-between gap-3 px-3.5 pt-3 pb-3.5 bg-[#FFF4E6] border-b border-[#FFE0B2] flex-shrink-0 rounded-b-[24px] z-10">
+          <div className="absolute -top-10 -right-8 w-28 h-28 rounded-full bg-white pointer-events-none hidden" />
           
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 transition-all shrink-0"
+              className="w-9 h-9 flex items-center justify-center rounded-xl bg-white hover:bg-white active:scale-95 transition-all shrink-0"
               aria-label="Retour"
             >
-              <ArrowLeft className="w-4.5 h-4.5 text-white" />
+              <ArrowLeft className="w-4.5 h-4.5 text-gray-900" />
             </button>
 
             {otherUser && (
@@ -439,21 +439,21 @@ const ChatPage: React.FC = () => {
                     src={otherUser.avatar_url}
                     name={otherUser.shop_name?.trim() || otherUser.full_name}
                     size="sm"
-                    className="ring-2 ring-white/80 shadow-xs w-9 h-9 rounded-full object-cover"
+                    className="ring-2 ring-[#FFE0B2] shadow-xs w-9 h-9 rounded-full object-cover"
                   />
                   <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border-2 border-white rounded-full" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-black text-white truncate leading-tight">
+                  <p className="text-sm font-black text-gray-900 truncate leading-tight">
                     {otherUser.shop_name?.trim() || otherUser.full_name || 'Utilisateur'}
                   </p>
                   {listingTitle ? (
-                    <p className="text-[11px] font-semibold text-orange-100/90 truncate flex items-center gap-1">
+                    <p className="text-[11px] font-semibold text-gray-700 truncate flex items-center gap-1">
                       {!isSupport && <span>Re :</span>}
                       <span className="truncate">{listingTitle}</span>
                     </p>
                   ) : (
-                    <p className="text-[10px] font-bold text-orange-100/80">En ligne</p>
+                    <p className="text-[10px] font-bold text-gray-700">En ligne</p>
                   )}
                 </div>
               </Link>
@@ -463,7 +463,7 @@ const ChatPage: React.FC = () => {
           {!isSupport && listingId && (
             <Link
               to={`/listings/${listingId}`}
-              className="shrink-0 text-[11px] font-black text-orange-700 bg-white/90 hover:bg-white px-2.5 py-1.5 rounded-xl shadow-xs border border-white/40 transition-all active:scale-95 flex items-center gap-1"
+              className="shrink-0 text-[11px] font-black text-orange-700 bg-white hover:bg-white px-2.5 py-1.5 rounded-xl shadow-xs border border-[#FFE0B2] transition-all active:scale-95 flex items-center gap-1"
             >
               <span className="hidden sm:inline">Voir l'</span>annonce
             </Link>

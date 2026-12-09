@@ -62,7 +62,7 @@ export const LocationConfirmModal: React.FC<LocationConfirmModalProps> = ({
             className={`mx-auto w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg mb-4 text-white ${
               isBlocked
                 ? 'bg-gradient-to-tr from-red-500 to-rose-600 shadow-red-500/25'
-                : 'bg-gradient-to-tr from-orange-500 to-amber-500 shadow-orange-500/25'
+                : 'bg-gradient-to-tr from-orange-500 to-amber-500'
             }`}
           >
             {isBlocked ? (
@@ -157,7 +157,7 @@ export const LocationConfirmModal: React.FC<LocationConfirmModalProps> = ({
               <button
                 type="button"
                 onClick={onConfirm}
-                className="w-full h-11 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 text-white font-extrabold text-xs shadow-md shadow-orange-500/25 flex items-center justify-center gap-2 active:scale-95 transition-all"
+                className="w-full h-11 rounded-2xl bg-[#FF9800] text-white font-extrabold text-xs shadow-md flex items-center justify-center gap-2 active:scale-95 transition-all"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>

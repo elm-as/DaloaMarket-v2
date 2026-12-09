@@ -156,10 +156,10 @@ export default function FAQPage() {
 
   return (
     <div className="min-h-screen bg-gray-50/70 px-4 py-5 pb-28 sm:px-6 sm:py-8 lg:px-6">
-      <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl bg-gradient-to-br from-orange-500 to-amber-600 px-5 py-6 text-center text-white shadow-lg shadow-orange-200/50">
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-100">Centre d'aide</p>
+      <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl bg-[#FFF4E6] px-5 py-6 text-center text-gray-900">
+        <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#E65100]">Centre d'aide</p>
         <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Questions fréquentes</h1>
-        <p className="mt-2 text-sm text-orange-100">Les réponses utiles, en un seul endroit.</p>
+        <p className="mt-2 text-sm text-gray-700">Les réponses utiles, en un seul endroit.</p>
       </div>
       <Card className="mx-auto mt-4 max-w-3xl p-3 sm:p-5 rounded-3xl border border-gray-100 shadow-lg shadow-gray-200/50">
         {FAQ_ITEMS.map((item, index) => (

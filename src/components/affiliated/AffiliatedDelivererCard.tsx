@@ -46,7 +46,7 @@ export const AffiliatedDelivererCard: React.FC<AffiliatedDelivererCardProps> = (
                 className="w-11 h-11 rounded-2xl object-cover border border-gray-200"
               />
             ) : (
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 text-white font-black flex items-center justify-center text-sm shadow-xs">
+              <div className="w-11 h-11 rounded-2xl bg-[#FF9800] text-white font-black flex items-center justify-center text-sm shadow-xs">
                 {driverName.charAt(0).toUpperCase()}
               </div>
             )}

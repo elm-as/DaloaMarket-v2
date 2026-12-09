@@ -43,7 +43,7 @@ const BottomNavBar: React.FC = () => {
                 className="relative flex flex-col items-center justify-center -mt-3.5 group select-none"
                 aria-label="Vendre un article"
               >
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 text-white flex items-center justify-center shadow-lg shadow-orange-500/35 ring-4 ring-white active:scale-90 transition-all duration-150 group-hover:shadow-orange-500/50">
+                <div className="w-12 h-12 rounded-2xl bg-[#FF9800] text-white flex items-center justify-center shadow-lg ring-4 ring-white active:scale-90 transition-all duration-150 group-hover:shadow-orange-500/50">
                   <Plus className="w-6 h-6 stroke-[2.8]" />
                 </div>
                 <span className="text-[9px] font-black text-orange-600 tracking-tight mt-0.5">

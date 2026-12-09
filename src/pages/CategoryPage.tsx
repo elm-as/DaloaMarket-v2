@@ -164,18 +164,18 @@ const CategoryPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50/70">
       {/* EN-TÊTE CATÉGORIE */}
-      <header className="bg-gradient-to-br from-orange-500 to-amber-600 px-4 pt-4 pb-5 shadow-lg rounded-b-[32px] lg:rounded-none lg:px-6">
-        <nav aria-label="Fil d'Ariane" className="flex items-center gap-1 text-[11px] font-bold text-orange-100">
-          <Link to="/" className="hover:text-white transition-colors">
+      <header className="bg-[#FFF4E6] border-b border-[#FFE0B2] px-4 pt-4 pb-5 rounded-b-[32px] lg:rounded-none lg:px-6">
+        <nav aria-label="Fil d'Ariane" className="flex items-center gap-1 text-[11px] font-bold text-gray-700">
+          <Link to="/" className="hover:text-gray-900 transition-colors">
             Accueil
           </Link>
           <ChevronRight className="h-3 w-3 opacity-70" />
-          <span className="text-white">{category.short}</span>
+          <span className="text-gray-900">{category.short}</span>
         </nav>
-        <h1 className="mt-1 text-xl lg:text-2xl font-extrabold tracking-tight text-white">
+        <h1 className="mt-1 text-xl lg:text-2xl font-extrabold tracking-tight text-gray-900">
           {category.label}
         </h1>
-        <p className="mt-0.5 text-[12.5px] font-semibold text-orange-50/90 max-w-2xl">
+        <p className="mt-0.5 text-[12.5px] font-semibold text-gray-700 max-w-2xl">
           {category.description}
         </p>
       </header>

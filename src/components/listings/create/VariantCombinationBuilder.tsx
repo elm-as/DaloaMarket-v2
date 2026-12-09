@@ -105,7 +105,7 @@ export const VariantCombinationBuilder: React.FC<VariantCombinationBuilderProps>
               onClick={() => handleSizeKindChange('clothing')}
               className={cn(
                 'px-2.5 py-1 rounded-md transition-colors',
-                sizeKind === 'clothing' ? 'bg-gray-900 text-white' : 'text-gray-600'
+                sizeKind === 'clothing' ? 'bg-[#FFF4E6] text-[#BF360C] ring-1 ring-[#FF9800]' : 'text-gray-600'
               )}
             >
               Tailles
@@ -115,7 +115,7 @@ export const VariantCombinationBuilder: React.FC<VariantCombinationBuilderProps>
               onClick={() => handleSizeKindChange('shoe')}
               className={cn(
                 'px-2.5 py-1 rounded-md transition-colors',
-                sizeKind === 'shoe' ? 'bg-gray-900 text-white' : 'text-gray-600'
+                sizeKind === 'shoe' ? 'bg-[#FFF4E6] text-[#BF360C] ring-1 ring-[#FF9800]' : 'text-gray-600'
               )}
             >
               Pointures

@@ -98,7 +98,7 @@ export const WelcomeScreenModal: React.FC = () => {
 
             {/* Header */}
             <div className="text-center">
-              <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 text-white shadow-lg shadow-orange-500/30">
+              <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF9800] text-white shadow-lg">
                 <Sparkles className="h-7 w-7" />
               </div>
 
@@ -172,7 +172,7 @@ export const WelcomeScreenModal: React.FC = () => {
             <div className="space-y-2.5">
               <button
                 onClick={handleExplore}
-                className="w-full flex h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 px-5 text-sm font-black text-white shadow-lg shadow-orange-500/25 hover:from-orange-600 hover:to-amber-700 active:scale-[0.98] transition-all"
+                className="w-full flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#FF9800] px-5 text-sm font-black text-white shadow-lg hover:bg-[#FB8C00] active:scale-[0.98] transition-all"
               >
                 <span>Commencer mon shopping</span>
                 <ArrowRight className="h-4 w-4" />

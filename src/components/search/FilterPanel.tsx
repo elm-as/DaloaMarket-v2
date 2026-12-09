@@ -19,7 +19,7 @@ const Chip: React.FC<{
     className={cn(
       'px-3 py-2 rounded-2xl text-xs font-bold transition-all active:scale-[0.97] border',
       selected
-        ? 'bg-gradient-to-r from-orange-500 to-amber-600 text-white border-transparent shadow-md'
+        ? 'bg-[#FF9800] text-white border-transparent shadow-md'
         : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
     )}
   >
@@ -156,7 +156,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filters, onApply }) => {
       {/* Apply button */}
       <button
         onClick={handleApply}
-        className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 text-white font-extrabold active:scale-[0.97] transition-all shadow-lg shadow-orange-200/60"
+        className="w-full py-3.5 rounded-2xl bg-[#FF9800] text-white font-extrabold active:scale-[0.97] transition-all shadow-lg"
       >
         Appliquer les filtres
       </button>

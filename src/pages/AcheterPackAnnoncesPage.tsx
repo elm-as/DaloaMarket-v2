@@ -117,23 +117,23 @@ export default function AcheterPackAnnoncesPage() {
   return (
     <div className="min-h-screen bg-gray-50/60 pb-20">
       {/* ── HEADER ── */}
-      <header className="bg-gradient-to-br from-orange-500 via-orange-600 to-amber-600 px-4 pt-6 pb-12 text-white">
+      <header className="bg-[#FFF4E6] px-4 pt-6 pb-12 text-gray-900">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 text-white transition-colors hover:bg-white/25"
+              className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-gray-900 transition-colors hover:bg-white"
               aria-label="Retour"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-wider text-orange-200">Visibilité Accrue</p>
+              <p className="text-[10px] font-black uppercase tracking-wider text-[#E65100]">Visibilité Accrue</p>
               <h1 className="text-xl font-black sm:text-2xl">Packs de Crédits Boost</h1>
             </div>
           </div>
-          <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-black/20 px-3 py-1.5 text-xs font-black backdrop-blur-md">
+          <div className="flex items-center gap-1.5 rounded-full border border-[#FFE0B2] bg-black/20 px-3 py-1.5 text-xs font-black backdrop-blur-md">
             <Zap className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
             <span className="tabular-nums">{currentBalance}</span> crédit{currentBalance > 1 ? 's' : ''}
           </div>
@@ -165,7 +165,7 @@ export default function AcheterPackAnnoncesPage() {
                   className={cn(
                     'relative flex flex-col justify-between rounded-3xl p-4 text-left transition-all',
                     isSelected
-                      ? 'border-2 border-orange-500 bg-orange-50/60 shadow-lg shadow-orange-500/10 ring-2 ring-orange-500/20'
+                      ? 'border-2 border-orange-500 bg-orange-50/60 shadow-lg ring-2 ring-orange-500/20'
                       : 'border border-gray-200 bg-white hover:border-gray-300'
                   )}
                 >
@@ -280,7 +280,7 @@ export default function AcheterPackAnnoncesPage() {
               <button
                 type="submit"
                 disabled={loading || !boostsEnabled}
-                className="w-full rounded-2xl bg-orange-600 py-3 px-6 text-sm font-black text-white shadow-lg shadow-orange-600/25 transition-transform hover:bg-orange-700 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
+                className="w-full rounded-2xl bg-orange-600 py-3 px-6 text-sm font-black text-white shadow-lg transition-transform hover:bg-orange-700 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
               >
                 {loading ? 'Traitement en cours…' : `Payer ${Number(selectedPack.price).toLocaleString('fr-FR')} FCFA`}
               </button>

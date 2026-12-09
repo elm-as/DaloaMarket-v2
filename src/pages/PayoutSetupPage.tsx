@@ -82,24 +82,24 @@ const PayoutSetupPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50/70 pb-32">
       {/* ── HERO BANNER ── */}
-      <header className="relative overflow-hidden bg-gradient-to-br from-orange-500 to-amber-600 px-5 pt-6 pb-14 rounded-b-[36px] shadow-lg">
-        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white/10" />
-        <div className="absolute -bottom-14 -left-8 w-32 h-32 rounded-full bg-white/10" />
+      <header className="relative overflow-hidden bg-[#FFF4E6] border-b border-[#FFE0B2] px-5 pt-6 pb-14 rounded-b-[36px]">
+        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white hidden" />
+        <div className="absolute -bottom-14 -left-8 w-32 h-32 rounded-full bg-white hidden" />
         <div className="relative max-w-xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-10 h-10 inline-flex items-center justify-center rounded-2xl bg-white/15 text-white hover:bg-white/25 active:scale-95 transition-all"
+              className="w-10 h-10 inline-flex items-center justify-center rounded-2xl bg-white text-gray-900 hover:bg-white active:scale-95 transition-all"
               aria-label="Retour"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-100">
+              <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#E65100]">
                 Paiements & Retraits
               </p>
-              <h1 className="text-2xl font-extrabold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">
                 Coordonnées de retrait
               </h1>
             </div>
@@ -199,7 +199,7 @@ const PayoutSetupPage: React.FC = () => {
             fullWidth
             loading={saving}
             disabled={saving}
-            className="rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 font-extrabold shadow-lg shadow-orange-500/25 active:scale-[0.98]"
+            className="rounded-2xl bg-[#FF9800] font-extrabold shadow-lg active:scale-[0.98]"
             icon={<Save size={18} />}
           >
             Enregistrer mes coordonnées

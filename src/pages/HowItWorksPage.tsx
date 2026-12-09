@@ -63,14 +63,14 @@ export default function HowItWorksPage() {
 
   return (
     <div className="min-h-screen bg-gray-50/70 px-4 py-5 pb-28 lg:px-6">
-      <div className="mx-auto mb-8 max-w-4xl rounded-3xl bg-gradient-to-br from-orange-500 to-amber-600 px-5 py-7 text-center text-white shadow-lg shadow-orange-200/50">
+      <div className="mx-auto mb-8 max-w-4xl rounded-3xl bg-[#FFF4E6] px-5 py-7 text-center text-gray-900">
         <div className="w-14 h-14 flex items-center justify-center mx-auto mb-3 bg-white shadow-lg rounded-2xl p-2">
           <img src="/logo.png" alt="DaloaMarket" className="w-full h-full object-contain" />
         </div>
         <h1 className="text-2xl font-extrabold tracking-tight mb-2">
           Comment ça marche
         </h1>
-        <p className="text-sm text-orange-100">
+        <p className="text-sm text-gray-700">
           Vendre sur DaloaMarket en 4 étapes simples
         </p>
       </div>

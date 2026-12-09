@@ -183,33 +183,33 @@ export default function AffiliatedDeliverersPage() {
   return (
     <div className="min-h-screen bg-gray-50/70 pb-28">
       {/* ── HERO BANNER ── */}
-      <header className="relative overflow-hidden bg-gradient-to-br from-orange-500 via-orange-500 to-amber-600 px-4 sm:px-6 pt-6 pb-14 rounded-b-[36px] shadow-lg shadow-orange-500/15">
-        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white/10 pointer-events-none" />
-        <div className="absolute -bottom-14 -left-8 w-32 h-32 rounded-full bg-white/10 pointer-events-none" />
+      <header className="relative overflow-hidden bg-[#FFF4E6] border-b border-[#FFE0B2] px-4 sm:px-6 pt-6 pb-14 rounded-b-[36px]">
+        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white pointer-events-none hidden" />
+        <div className="absolute -bottom-14 -left-8 w-32 h-32 rounded-full bg-white pointer-events-none hidden" />
         <div className="relative max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-10 h-10 inline-flex items-center justify-center rounded-2xl bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white active:scale-95 transition-all shadow-xs"
+              className="w-10 h-10 inline-flex items-center justify-center rounded-2xl bg-white hover:bg-white backdrop-blur-sm text-gray-900 active:scale-95 transition-all shadow-xs"
               aria-label="Retour"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-orange-100">
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-[#E65100]">
                 Logistique & Expédition
               </p>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-gray-900">
                 Mes Livreurs Affiliés
               </h1>
             </div>
           </div>
 
           {isPro ? (
-            <ProBadge size="md" label="VENDEUR PRO" className="ring-2 ring-white/40" />
+            <ProBadge size="md" label="VENDEUR PRO" className="ring-2 ring-[#FFE0B2]" />
           ) : (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-black border border-white/25 shadow-2xs">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white backdrop-blur-md text-gray-900 text-xs font-black border border-[#FFE0B2] shadow-2xs">
               <Sparkles className="w-3.5 h-3.5 fill-emerald-300 text-emerald-300" /> Phase de Lancement
             </span>
           )}

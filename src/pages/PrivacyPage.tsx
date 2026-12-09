@@ -14,14 +14,14 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-gray-50/70 px-4 py-5 pb-28 sm:px-6 sm:py-8 lg:px-6">
       <Card className="mx-auto max-w-3xl p-5 sm:p-7 lg:p-10 rounded-3xl border border-gray-100 shadow-lg shadow-gray-200/50">
         {/* Header */}
-        <div className="rounded-3xl bg-gradient-to-br from-orange-500 to-amber-600 px-5 py-6 text-center text-white mb-6">
+        <div className="rounded-3xl bg-[#FFF4E6] px-5 py-6 text-center text-gray-900 mb-6">
           <div className="w-12 h-12 flex items-center justify-center mx-auto mb-3 bg-white rounded-2xl p-2 shadow-lg">
             <img src="/logo.png" alt="DaloaMarket" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight mb-2">
             Politique de Confidentialité
           </h1>
-          <p className="text-xs sm:text-sm text-orange-100 max-w-lg mx-auto">
+          <p className="text-xs sm:text-sm text-gray-700 max-w-lg mx-auto">
             Dernière mise à jour : {LEGAL_LAST_UPDATED}. DaloaMarket s'engage à protéger vos données personnelles.
           </p>
         </div>

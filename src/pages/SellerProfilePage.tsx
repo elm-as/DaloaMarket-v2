@@ -382,7 +382,7 @@ const SellerProfilePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50/70 pb-32">
       {/* ── 1. IMMERSIVE HERO BANNER ── */}
-      <div className="relative w-full h-44 sm:h-56 md:h-64 overflow-hidden bg-gray-900">
+      <div className="relative w-full h-44 sm:h-56 md:h-64 overflow-hidden bg-[#FFF4E6]">
         {seller.shop_banner_url ? (
           <img
             src={seller.shop_banner_url}

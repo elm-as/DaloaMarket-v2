@@ -44,12 +44,12 @@ export default function HelpPage() {
 
   return (
     <div className="min-h-screen bg-gray-50/70 px-4 py-5 pb-28 sm:px-6 sm:py-8 lg:px-6">
-      <div className="mx-auto mb-5 max-w-3xl rounded-3xl bg-gradient-to-br from-orange-500 to-amber-600 px-5 py-6 text-center text-white shadow-lg shadow-orange-200/50">
+      <div className="mx-auto mb-5 max-w-3xl rounded-3xl bg-[#FFF4E6] px-5 py-6 text-center text-gray-900">
         <div className="w-12 h-12 flex items-center justify-center mx-auto mb-3 bg-white rounded-2xl p-2 shadow-lg">
           <img src="/logo.png" alt="DaloaMarket" className="w-full h-full object-contain" />
         </div>
         <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">Aide & Support</h1>
-        <p className="mt-1 text-sm text-orange-100">
+        <p className="mt-1 text-sm text-gray-700">
           Une question ? Notre équipe est là pour vous aider.
         </p>
       </div>

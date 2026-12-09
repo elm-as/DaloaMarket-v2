@@ -302,22 +302,22 @@ const MesTransactionsPage: React.FC = () => {
   ];
 
   const renderHeader = () => (
-    <div className="relative z-20 bg-gradient-to-br from-orange-500 to-amber-600 rounded-b-[32px] shadow-lg overflow-hidden">
-      <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white/10" />
-      <div className="absolute -bottom-14 -left-10 w-32 h-32 rounded-full bg-white/10" />
+    <div className="relative z-20 bg-[#FFF4E6] border-b border-[#FFE0B2] rounded-b-[32px] overflow-hidden">
+      <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white hidden" />
+      <div className="absolute -bottom-14 -left-10 w-32 h-32 rounded-full bg-white hidden" />
       
       <div className="relative px-4 pt-5 pb-12">
         <div className="flex items-center gap-3 max-w-2xl mx-auto">
           <button
             onClick={() => navigate(-1)}
-            className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded-2xl bg-white/15 hover:bg-white/25 active:scale-[0.97] transition-all text-white"
+            className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded-2xl bg-white hover:bg-white active:scale-[0.97] transition-all text-gray-900"
             aria-label="Retour"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-white">Mes paiements</h1>
-            <p className="text-xs font-medium text-orange-100">Historique des badges, packs et boosts</p>
+            <h1 className="text-xl font-extrabold tracking-tight text-gray-900">Mes paiements</h1>
+            <p className="text-xs font-medium text-gray-700">Historique des badges, packs et boosts</p>
           </div>
         </div>
       </div>
@@ -332,7 +332,7 @@ const MesTransactionsPage: React.FC = () => {
                 className={cn(
                   'flex-1 flex items-center justify-center gap-1.5 h-11 rounded-2xl text-[13px] font-bold transition-all duration-200',
                   activeTab === tab.key
-                    ? 'bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-md'
+                    ? 'bg-[#FF9800] text-white shadow-md'
                     : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                 )}
               >
@@ -501,7 +501,7 @@ const MesTransactionsPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={e => handleResume(tx, e)}
-                              className="h-8 px-3.5 bg-gradient-to-r from-orange-500 to-amber-600 text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 active:scale-95 transition-all"
+                              className="h-8 px-3.5 bg-[#FF9800] text-white rounded-xl text-xs font-bold shadow-xs flex items-center gap-1.5 active:scale-95 transition-all"
                             >
                               <CreditCard className="w-3.5 h-3.5" />
                               <span>Payer</span>
@@ -608,7 +608,7 @@ const MesTransactionsPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleResume(selectedTx)}
-                      className="flex-1 h-10 px-3 bg-gradient-to-r from-orange-500 to-amber-600 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+                      className="flex-1 h-10 px-3 bg-[#FF9800] text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors"
                     >
                       <CreditCard className="w-3.5 h-3.5" />
                       <span>Finaliser l'achat</span>

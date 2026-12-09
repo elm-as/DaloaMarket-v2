@@ -45,9 +45,9 @@ export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen bg-gray-50/70 pb-20">
       {/* ── HERO BANNER ── */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-orange-500 to-amber-600 px-5 pt-8 pb-16 text-white rounded-b-[36px] shadow-lg text-center">
-        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white/10" />
-        <div className="absolute -bottom-14 -left-8 w-32 h-32 rounded-full bg-white/10" />
+      <div className="relative overflow-hidden bg-[#FFF4E6] border-b border-[#FFE0B2] px-5 pt-8 pb-16 text-gray-900 rounded-b-[36px] text-center">
+        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white hidden" />
+        <div className="absolute -bottom-14 -left-8 w-32 h-32 rounded-full bg-white hidden" />
 
         <div className="relative z-10 max-w-sm mx-auto">
           <div className="w-14 h-14 bg-white p-2.5 rounded-3xl shadow-xl mx-auto mb-3 flex items-center justify-center">
@@ -56,7 +56,7 @@ export default function ResetPasswordPage() {
           <h1 className="text-2xl font-extrabold tracking-tight">
             Mot de passe oublié
           </h1>
-          <p className="text-xs text-orange-100 mt-1 font-medium">
+          <p className="text-xs text-gray-700 mt-1 font-medium">
             Récupérez l'accès à votre compte DaloaMarket
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function ResetPasswordPage() {
                 fullWidth
                 loading={loading}
                 disabled={loading}
-                className="rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 font-extrabold text-white shadow-lg shadow-orange-500/25 active:scale-[0.98] mt-2"
+                className="rounded-2xl bg-[#FF9800] font-extrabold text-white shadow-lg active:scale-[0.98] mt-2"
                 icon={<Mail size={18} />}
               >
                 Envoyer le lien de récupération

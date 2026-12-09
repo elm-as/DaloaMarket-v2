@@ -40,7 +40,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
           'max-w-[85%] sm:max-w-[75%] transition-all duration-200 shadow-sm',
           isImage ? 'p-1' : 'px-3.5 py-2.5',
           isSent
-            ? 'rounded-2xl rounded-tr-xs bg-gradient-to-br from-orange-500 to-amber-600 text-white shadow-orange-500/15'
+            ? 'rounded-2xl rounded-tr-xs bg-[#FF9800] text-white'
             : 'rounded-2xl rounded-tl-xs bg-white text-gray-900 border border-gray-100/90 shadow-gray-100'
         )}
       >

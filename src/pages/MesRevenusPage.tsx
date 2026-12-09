@@ -255,10 +255,10 @@ const MesRevenusPage: React.FC = () => {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
     >
-      <div className="relative overflow-hidden px-5 pt-6 pb-14 bg-gradient-to-br from-orange-500 to-amber-600 rounded-b-[32px] shadow-lg">
-        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white/10" />
-        <p className="relative text-xs font-bold uppercase tracking-[0.18em] text-orange-100">Portefeuille vendeur</p>
-        <h1 className="relative mt-1 text-2xl font-extrabold tracking-tight text-white">Mes revenus</h1>
+      <div className="relative overflow-hidden px-5 pt-6 pb-14 bg-[#FFF4E6] border-b border-[#FFE0B2] rounded-b-[32px]">
+        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white hidden" />
+        <p className="relative text-xs font-bold uppercase tracking-[0.18em] text-[#E65100]">Portefeuille vendeur</p>
+        <h1 className="relative mt-1 text-2xl font-extrabold tracking-tight text-gray-900">Mes revenus</h1>
       </div>
 
       {phoneSetupOpen && (

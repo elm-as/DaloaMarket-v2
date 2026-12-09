@@ -96,20 +96,20 @@ const FilterSheet: React.FC<FilterSheetProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Handle + Header (sticky top) */}
-            <div className="flex-shrink-0 pt-3 pb-3 bg-gradient-to-br from-orange-500 to-amber-600 rounded-t-[32px]">
-              <div className="w-10 h-1 bg-white/50 rounded-full mx-auto mb-3" />
+            <div className="flex-shrink-0 pt-3 pb-3 bg-[#FFF4E6] rounded-t-[32px]">
+              <div className="w-10 h-1 bg-white rounded-full mx-auto mb-3" />
               <div className="flex items-center justify-between px-5 pb-2">
-                <h2 className="text-xl font-extrabold tracking-tight text-white">Filtres</h2>
+                <h2 className="text-xl font-extrabold tracking-tight text-gray-900">Filtres</h2>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleReset}
-                    className="text-sm font-bold text-orange-100 hover:text-white active:scale-[0.97] transition-all"
+                    className="text-sm font-bold text-gray-700 hover:text-gray-900 active:scale-[0.97] transition-all"
                   >
                     Réinitialiser
                   </button>
                   <button
                     onClick={onClose}
-                    className="p-1.5 rounded-full bg-white/20 text-white hover:bg-white/30 active:scale-[0.97] transition-all"
+                    className="p-1.5 rounded-full bg-white text-gray-900 hover:bg-white active:scale-[0.97] transition-all"
                     aria-label="Fermer"
                   >
                     <X size={18} />
@@ -219,7 +219,7 @@ const FilterSheet: React.FC<FilterSheetProps> = ({
             <div className="flex-shrink-0 p-4 pb-6 bg-white border-t border-gray-100">
               <button
                 onClick={handleApply}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 text-white font-extrabold active:scale-[0.97] transition-all shadow-lg shadow-orange-200/60"
+                className="w-full py-3.5 rounded-2xl bg-[#FF9800] text-white font-extrabold active:scale-[0.97] transition-all shadow-lg"
               >
                 Appliquer les filtres
               </button>

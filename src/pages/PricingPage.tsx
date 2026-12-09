@@ -166,8 +166,8 @@ export default function PricingPage() {
           </Card>
 
           {/* TIER 2: Phase de Croissance (Vendeur PRO) */}
-          <Card elevation={3} padding="lg" className="rounded-3xl border-2 border-orange-400 bg-white flex flex-col justify-between relative shadow-xl shadow-orange-500/10">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white bg-gradient-to-r from-orange-500 to-amber-600 shadow-md">
+          <Card elevation={3} padding="lg" className="rounded-3xl border-2 border-orange-400 bg-white flex flex-col justify-between relative shadow-xl">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider text-white bg-[#FF9800] shadow-md">
               Phase de Croissance
             </div>
 
@@ -184,7 +184,7 @@ export default function PricingPage() {
               <h3 className="text-xl font-extrabold text-gray-900">Formule Croissance</h3>
               <p className="text-xs text-gray-500 mt-1 mb-4">Pour les vendeurs qui veulent grossir et maximiser leurs profits</p>
 
-              <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-2xl p-4 mb-6 border border-orange-100">
+              <div className="bg-[#FF9800] rounded-2xl p-4 mb-6 border border-orange-100">
                 <div className="flex items-baseline gap-1">
                   <span className="text-3xl font-black text-orange-600">{formatPrice(SELLER_BADGE_PRICE)}</span>
                   <span className="text-xs text-gray-500 font-semibold">/ mois</span>
@@ -222,7 +222,7 @@ export default function PricingPage() {
               variant="filled"
               color="primary"
               fullWidth
-              className="rounded-2xl py-3.5 font-extrabold text-xs bg-gradient-to-r from-orange-500 to-amber-600 shadow-lg shadow-orange-500/25"
+              className="rounded-2xl py-3.5 font-extrabold text-xs bg-[#FF9800] shadow-lg"
               onClick={() => handleBuyPro('monthly')}
             >
               Passer Vendeur PRO ({formatPrice(SELLER_BADGE_PRICE)} / mois)

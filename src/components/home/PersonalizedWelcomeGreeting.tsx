@@ -124,7 +124,7 @@ export const PersonalizedWelcomeGreeting: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8, scale: 0.98 }}
           transition={{ duration: 0.25 }}
-          className="mb-4 relative overflow-hidden rounded-3xl bg-white/95 backdrop-blur-md border border-white/40 p-3.5 sm:p-4 text-left shadow-lg shadow-orange-950/10"
+          className="mb-4 relative overflow-hidden rounded-3xl bg-white/95 backdrop-blur-md border border-white/40 p-3.5 sm:p-4 text-left shadow-lg"
         >
           {/* Subtle Background Glow */}
           <div className="pointer-events-none absolute -top-8 -right-8 w-24 h-24 rounded-full bg-orange-400/10 blur-xl" />
@@ -132,7 +132,7 @@ export const PersonalizedWelcomeGreeting: React.FC = () => {
           <div className="flex items-start justify-between gap-3 relative z-10">
             <div className="flex items-start gap-3 min-w-0 flex-1">
               {/* Animated Avatar / Emoji Badge */}
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center flex-shrink-0 shadow-sm shadow-orange-500/25 text-lg">
+              <div className="w-10 h-10 rounded-2xl bg-[#FF9800] text-white flex items-center justify-center flex-shrink-0 shadow-sm text-lg">
                 <span>{greetingData.emoji}</span>
               </div>
 

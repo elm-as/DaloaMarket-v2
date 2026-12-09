@@ -65,16 +65,16 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row lg:items-center lg:justify-center lg:px-4 lg:py-8">
       {/* MOBILE: App-like Header */}
-      <div className="lg:hidden bg-gradient-to-br from-orange-500 to-amber-600 px-4 pt-12 pb-24 rounded-b-[40px] shadow-sm relative overflow-hidden flex-shrink-0">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3" />
-        <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
+      <div className="lg:hidden bg-[#FFF4E6] border-b border-[#FFE0B2] px-4 pt-12 pb-24 rounded-b-[40px] relative overflow-hidden flex-shrink-0">
+        <div className="absolute top-0 right-0 w-40 h-40 bg-white rounded-full -translate-y-1/2 translate-x-1/3 hidden" />
+        <div className="absolute bottom-0 left-0 w-24 h-24 bg-white rounded-full translate-y-1/2 -translate-x-1/2 hidden" />
         
         <div className="relative z-10 flex flex-col items-center text-center">
           <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-lg -rotate-3 p-2">
             <img src="/logo.png" alt="DaloaMarket" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Bon retour !</h1>
-          <p className="text-orange-100 text-sm">Connectez-vous à DaloaMarket</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Bon retour !</h1>
+          <p className="text-gray-700 text-sm">Connectez-vous à DaloaMarket</p>
         </div>
       </div>
 
@@ -82,48 +82,48 @@ export default function LoginPage() {
       <div className="hidden lg:block w-full max-w-5xl mx-auto">
         <div className="grid grid-cols-2 gap-8 items-center">
           {/* Left Side: Marketing Panel */}
-          <div className="flex flex-col justify-between bg-gradient-to-br from-orange-600 to-amber-700 rounded-3xl p-10 text-white min-h-[520px] relative overflow-hidden shadow-xl">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-black/10 rounded-full translate-y-1/2 -translate-x-1/3 blur-xl" />
+          <div className="flex flex-col justify-between bg-[#FFF4E6] rounded-3xl p-10 text-gray-900 min-h-[520px] relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full -translate-y-1/2 translate-x-1/3 blur-2xl hidden" />
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-black/10 rounded-full translate-y-1/2 -translate-x-1/3 blur-xl hidden" />
 
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-8">
                 <div className="w-12 h-12 bg-white rounded-2xl p-2 shadow-md">
                   <img src="/logo.png" alt="DaloaMarket" className="w-full h-full object-contain" />
                 </div>
-                <span className="text-2xl font-black tracking-tight text-white">DaloaMarket</span>
+                <span className="text-2xl font-black tracking-tight text-gray-900">DaloaMarket</span>
               </div>
 
-              <h2 className="text-3xl font-black leading-tight text-white mb-4">
+              <h2 className="text-3xl font-black leading-tight text-gray-900 mb-4">
                 Achetez & Vendez en toute sérénité à Daloa.
               </h2>
-              <p className="text-orange-100 text-sm leading-relaxed mb-8">
+              <p className="text-gray-700 text-sm leading-relaxed mb-8">
                 Rejoignez la plus grande marketplace locale de Daloa. Transactions sécurisées et livraisons express dans tous les quartiers.
               </p>
 
               <div className="space-y-4">
-                <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                  <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-white">
+                <div className="flex items-center gap-3 bg-white backdrop-blur-md p-3.5 rounded-2xl border border-[#FFE0B2]">
+                  <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-gray-900">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-white">Paiement Escrow Sécurisé</h4>
-                    <p className="text-xs text-orange-100">Votre argent reste protégé jusqu'à la livraison contrôlée par OTP.</p>
+                    <h4 className="font-bold text-sm text-gray-900">Paiement Escrow Sécurisé</h4>
+                    <p className="text-xs text-gray-700">Votre argent reste protégé jusqu'à la livraison contrôlée par OTP.</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/10">
-                  <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-white">
+                <div className="flex items-center gap-3 bg-white backdrop-blur-md p-3.5 rounded-2xl border border-[#FFE0B2]">
+                  <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-gray-900">
                     <Truck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-white">Livraison Express Locale</h4>
-                    <p className="text-xs text-orange-100">Recevez vos colis directement chez vous ou en boutique partenaire.</p>
+                    <h4 className="font-bold text-sm text-gray-900">Livraison Express Locale</h4>
+                    <p className="text-xs text-gray-700">Recevez vos colis directement chez vous ou en boutique partenaire.</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="relative z-10 pt-6 border-t border-white/15 flex items-center justify-between text-xs text-orange-100 font-medium">
+            <div className="relative z-10 pt-6 border-t border-[#FFE0B2] flex items-center justify-between text-xs text-gray-700 font-medium">
               <span>© 2026 DaloaMarket, ElmasCore</span>
               <span>Support: +225 07 00 00 00</span>
             </div>

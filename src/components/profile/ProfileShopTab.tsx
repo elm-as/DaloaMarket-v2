@@ -64,7 +64,7 @@ export const ProfileShopTab: React.FC<{ userProfile: any }> = ({ userProfile }) 
           <button
             type="button"
             onClick={() => navigate('/devenir-pro')}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 text-white font-extrabold text-xs shadow-md shadow-orange-500/25 active:scale-95 transition-all"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-2xl bg-[#FF9800] text-white font-extrabold text-xs shadow-md active:scale-95 transition-all"
           >
             <Sparkles className="w-4 h-4" />
             <span>Devenir Vendeur Pro</span>
@@ -144,7 +144,7 @@ export const ProfileShopTab: React.FC<{ userProfile: any }> = ({ userProfile }) 
             <button
               type="button"
               onClick={handleShareShop}
-              className="flex items-center justify-center gap-2 h-11 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 text-white text-xs font-extrabold shadow-md shadow-orange-500/20 active:scale-95 transition-all"
+              className="flex items-center justify-center gap-2 h-11 rounded-2xl bg-[#FF9800] text-white text-xs font-extrabold shadow-md active:scale-95 transition-all"
             >
               <Share2 className="w-4 h-4" />
               <span>Partager ma boutique</span>
