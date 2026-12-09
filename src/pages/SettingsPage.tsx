@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, User, Store } from 'lucide-react';
+import { ArrowLeft, User, Store, ChevronRight, LogOut } from 'lucide-react';
+import { useSupabase } from '../hooks/useSupabase';
 
 import { usePageTitle } from '../hooks/usePageTitle';
 import { cn } from '../lib/utils';
@@ -20,6 +21,7 @@ const getSettingsTabFromParam = (param: string | null): TabId => {
 const SettingsPage: React.FC = () => {
   usePageTitle('Paramètres');
   const navigate = useNavigate();
+  const { signOut } = useSupabase();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [activeTab, setActiveTab] = useState<TabId>(() => getSettingsTabFromParam(searchParams.get('tab')));
@@ -41,37 +43,33 @@ const SettingsPage: React.FC = () => {
     { id: 'boutique', label: 'Ma boutique', icon: <Store className="w-4 h-4" /> },
   ];
 
+  const row = 'flex min-h-[52px] w-full items-center gap-3 px-4 text-left hover:bg-gray-50';
+
   return (
-    <div className="w-full max-w-2xl lg:max-w-4xl mx-auto pb-32 bg-gray-50/70 min-h-screen">
-      {/* ── Header ── */}
-      <div className="relative overflow-hidden bg-[#FFF4E6] border-b border-[#FFE0B2] px-4 pt-5 pb-14 flex items-center gap-3 rounded-b-[32px]">
-        <div className="absolute -top-12 -right-10 w-36 h-36 rounded-full bg-white hidden" />
-        <div className="absolute -bottom-12 -left-8 w-28 h-28 rounded-full bg-white hidden" />
+    <div className="w-full max-w-2xl lg:max-w-4xl mx-auto pb-32 bg-[#F8F9FA] min-h-screen">
+      {/* Maquette Réglages : titre simple, onglets clairs, puis sécurité et infos */}
+      <div className="flex items-center gap-2 px-4 pt-4">
         <button
           onClick={() => navigate(-1)}
-          className="relative z-10 w-10 h-10 flex items-center justify-center rounded-2xl bg-white text-gray-900 hover:bg-white active:scale-95 transition-all"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-700 lg:hidden"
           aria-label="Retour"
         >
-          <ArrowLeft className="w-5 h-5 text-gray-900" />
+          <ArrowLeft className="h-5 w-5" />
         </button>
-        <div className="relative z-10">
-          <h1 className="text-xl font-extrabold tracking-tight text-gray-900 leading-tight">Paramètres</h1>
-          <p className="text-xs font-medium text-gray-700">Gérez votre compte et votre boutique</p>
-        </div>
+        <h1 className="text-2xl font-extrabold text-gray-900">Réglages</h1>
       </div>
 
-      {/* ── Tab switcher ── */}
-      <div className="relative z-10 px-4 -mt-6 pb-2">
-        <div className="flex bg-white rounded-2xl p-1 gap-1 shadow-md shadow-gray-200/40 border border-gray-100">
+      <div className="px-4 pb-2 pt-3">
+        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1" role="tablist">
           {tabs.map((tab) => (
             <button
               key={tab.id}
+              role="tab"
+              aria-selected={activeTab === tab.id}
               onClick={() => handleTabChange(tab.id)}
               className={cn(
-                'flex-1 flex items-center justify-center gap-1.5 h-10 rounded-xl text-xs font-bold transition-all duration-200 active:scale-95',
-                activeTab === tab.id
-                  ? 'bg-[#FF9800] text-white font-extrabold shadow-sm'
-                  : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
+                'flex h-10 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold',
+                activeTab === tab.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800'
               )}
             >
               {tab.icon}
@@ -95,6 +93,38 @@ const SettingsPage: React.FC = () => {
           {activeTab === 'boutique' && <ShopTab />}
         </motion.div>
       </AnimatePresence>
+
+      <div className="space-y-5 px-4 pt-6">
+        <section>
+          <p className="mb-2 px-1 text-xs font-bold tracking-wide text-gray-500">SÉCURITÉ ET INFOS</p>
+          <div className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+            <button type="button" onClick={() => navigate('/auth/update-password')} className={row}>
+              <span className="flex-1 text-[15px] text-gray-900">Mot de passe</span>
+              <ChevronRight className="h-4 w-4 text-gray-400" />
+            </button>
+            <button type="button" onClick={() => navigate('/terms')} className={row}>
+              <span className="flex-1 text-[15px] text-gray-900">Conditions et confidentialité</span>
+              <ChevronRight className="h-4 w-4 text-gray-400" />
+            </button>
+            <button type="button" onClick={() => navigate('/supprimer-mon-compte')} className={row}>
+              <span className="flex-1 text-[15px] text-red-700">Supprimer mon compte</span>
+              <ChevronRight className="h-4 w-4 text-gray-400" />
+            </button>
+          </div>
+        </section>
+
+        <button
+          type="button"
+          onClick={async () => {
+            await signOut();
+            navigate('/');
+          }}
+          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white text-[15px] font-semibold text-red-700"
+        >
+          <LogOut className="h-4 w-4" /> Se déconnecter
+        </button>
+        <p className="text-center text-xs text-gray-500">Version {__APP_BUILD_ID__}</p>
+      </div>
     </div>
   );
 };
