@@ -107,12 +107,18 @@ const ProfilePage: React.FC = () => {
     navigate('/');
   };
 
-  const tabs: { id: TabId; label: string; count?: number; icon: React.ReactNode }[] = [
-    { id: 'listings', label: 'Annonces', count: profileStats.activeCount, icon: <Package className="w-4 h-4" /> },
-    { id: 'reviews', label: 'Avis', count: profileStats.reviewCount, icon: <Star className="w-4 h-4" /> },
-    { id: 'favorites', label: 'Favoris', icon: <Heart className="w-4 h-4" /> },
-    { id: 'shop', label: 'Boutique', icon: <Store className="w-4 h-4" /> },
-  ];
+  // Une seule entrée par contenu : les tuiles (et le raccourci Vitrine) choisissent ce qui s'affiche en bas.
+  const sectionTitle: Record<TabId, string> = {
+    listings: 'Mes annonces',
+    reviews: 'Avis reçus',
+    favorites: 'Mes favoris',
+    shop: 'Personnaliser ma boutique',
+    carousel: "Mon affiche sur l'accueil",
+  };
+  const openSection = (tabId: TabId, filter?: 'active' | 'sold') => {
+    handleTabChange(tabId, filter);
+    requestAnimationFrame(() => document.getElementById('ma-boutique')?.scrollIntoView({ behavior: 'smooth' }));
+  };
 
   const hasShopLocation = (userProfile as any)?.shop_latitude != null && (userProfile as any)?.shop_longitude != null;
   const showShopLocationWarning = profileStats.activeCount > 0 && !hasShopLocation;
@@ -126,7 +132,7 @@ const ProfilePage: React.FC = () => {
   const showCodWarningBadge = isCodBlocked || codScore < 100;
 
   const shortcuts: { label: string; icon: React.ReactNode; onClick: () => void }[] = [
-    { label: 'Commandes', icon: <Package className="h-5 w-5" />, onClick: () => navigate('/mes-commandes') },
+    { label: 'Personnaliser', icon: <Edit3 className="h-5 w-5" />, onClick: () => openSection('shop') },
     { label: 'Livreurs', icon: <Truck className="h-5 w-5" />, onClick: () => navigate('/mes-livreurs') },
     { label: 'Stats', icon: <BarChart3 className="h-5 w-5" />, onClick: () => navigate('/mes-statistiques') },
     ...(enableBoost ? [{ label: 'Boosts', icon: <Zap className="h-5 w-5" />, onClick: () => navigate('/acheter-pack') }] : []),
@@ -139,17 +145,15 @@ const ProfilePage: React.FC = () => {
   const memberLabel = memberSince
     ? `membre depuis ${new Date(memberSince).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`
     : null;
-  const tiles: { label: string; sub: string; icon: React.ReactNode; onClick: () => void }[] = [
-    { label: 'Commandes', sub: 'Achats et ventes', icon: <Package className="h-5 w-5" />, onClick: () => navigate('/mes-commandes') },
-    { label: 'Favoris', sub: 'Gardés pour plus tard', icon: <Heart className="h-5 w-5" />, onClick: () => handleTabChange('favorites') },
+  const tiles: { label: string; sub: string; icon: React.ReactNode; onClick: () => void; tab?: TabId; phoneOnly?: boolean }[] = [
+    { label: 'Commandes', sub: 'Achats et ventes', icon: <Package className="h-5 w-5" />, phoneOnly: true, onClick: () => navigate('/mes-commandes') },
+    { label: 'Favoris', sub: 'Gardés pour plus tard', icon: <Heart className="h-5 w-5" />, tab: 'favorites', onClick: () => openSection('favorites') },
     {
       label: 'Ma boutique',
       sub: `${profileStats.activeCount} annonce${profileStats.activeCount > 1 ? 's' : ''}`,
       icon: <Store className="h-5 w-5" />,
-      onClick: () => {
-        handleTabChange('listings', 'active');
-        document.getElementById('ma-boutique')?.scrollIntoView({ behavior: 'smooth' });
-      },
+      tab: 'listings',
+      onClick: () => openSection('listings', 'active'),
     },
   ];
 
@@ -164,7 +168,7 @@ const ProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/admin')}
-                className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 px-3 text-sm font-semibold text-purple-700"
+                className="lg:hidden inline-flex h-11 items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 px-3 text-sm font-semibold text-purple-700"
               >
                 <Shield className="h-4 w-4" /> Admin
               </button>
@@ -194,11 +198,11 @@ const ProfilePage: React.FC = () => {
               {[userProfile?.district, memberLabel].filter(Boolean).join(' · ')}
             </p>
             {userProfile?.rating != null && profileStats.reviewCount > 0 && (
-              <p className="mt-0.5 flex items-center gap-1 text-sm text-gray-700">
+              <button type="button" onClick={() => openSection('reviews')} className="mt-0.5 flex min-h-[32px] items-center gap-1 text-sm text-gray-700">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
                 <span className="font-semibold tabular-nums">{userProfile.rating.toFixed(1).replace('.', ',')}</span>
-                <span className="text-gray-500">· {profileStats.reviewCount} avis</span>
-              </p>
+                <span className="text-[#E65100] underline-offset-2 hover:underline">· {profileStats.reviewCount} avis</span>
+              </button>
             )}
             {showCodWarningBadge && (
               <p className={cn('mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold', isCodBlocked ? 'bg-red-50 text-red-700' : 'bg-[#FFFBEB] text-[#B45309]')}>
@@ -209,13 +213,18 @@ const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-2">
           {tiles.map((t) => (
             <button
               key={t.label}
               type="button"
               onClick={t.onClick}
-              className="flex min-h-[92px] flex-col items-start gap-1.5 rounded-2xl border border-gray-200 bg-white p-3 text-left hover:border-[#FFE0B2]"
+              aria-pressed={t.tab ? activeTab === t.tab : undefined}
+              className={cn(
+                'flex min-h-[92px] flex-col items-start gap-1.5 rounded-2xl border bg-white p-3 text-left',
+                t.phoneOnly && 'lg:hidden',
+                t.tab && activeTab === t.tab ? 'border-[#FF9800] ring-1 ring-[#FF9800]' : 'border-gray-200 hover:border-[#FFE0B2]'
+              )}
             >
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF4E6] text-[#E65100]">{t.icon}</span>
               <span className="text-sm font-bold text-gray-900">{t.label}</span>
@@ -282,7 +291,7 @@ const ProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/devenir-pro')}
-            className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-[#FFE0B2] bg-[#FFF4E6] px-4 py-3 text-left text-gray-900-md shadow-orange-500/20 transition-transform active:scale-[0.99]"
+            className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-[#FFE0B2] bg-[#FFF4E6] px-4 py-3 text-left text-gray-900 transition-transform active:scale-[0.99]"
           >
             <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FF9800]"><Sparkles className="h-4 w-4 text-white" /></span>
@@ -296,33 +305,12 @@ const ProfilePage: React.FC = () => {
         ) : null}
       </div>
 
-      <h2 id="ma-boutique" className="mt-6 px-4 text-xs font-bold tracking-wide text-gray-500">MA BOUTIQUE ET MES FAVORIS</h2>
-      <div className="sticky top-14 z-20 mt-1 bg-[#F8F9FA]/95 px-4 py-2.5 backdrop-blur-md lg:top-[72px]">
-        <div className="grid grid-cols-4 gap-1.5">
-          {tabs.map((tab) => {
-            const isSelected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleTabChange(tab.id)}
-                aria-pressed={isSelected}
-                className={cn(
-                  'relative flex h-11 items-center justify-center rounded-xl px-1 text-xs sm:text-[13px] font-semibold transition-colors',
-                  isSelected ? 'bg-[#FFF4E6] text-[#BF360C] ring-2 ring-[#FF9800]' : 'bg-white text-gray-600 ring-1 ring-gray-200 hover:text-gray-900'
-                )}
-              >
-                <span className="truncate">{tab.label}</span>
-                {tab.count !== undefined && tab.count > 0 && (
-                  <span className={cn('absolute -top-1.5 -right-1 min-w-[18px] rounded-full px-1 text-center text-[10px] font-bold leading-[18px] ring-2 ring-gray-50 tabular-nums', isSelected ? 'bg-gray-900 text-white' : 'bg-[var(--color-primary)] text-white')}>
-                    {tab.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <h2 id="ma-boutique" className="mt-6 scroll-mt-20 px-4 text-lg font-extrabold text-gray-900 lg:scroll-mt-24">
+        {sectionTitle[activeTab]}
+        {activeTab === 'listings' && profileStats.activeCount > 0 && (
+          <span className="ml-1.5 text-sm font-semibold text-gray-500">{profileStats.activeCount}</span>
+        )}
+      </h2>
 
       <div className="px-4">
         <AnimatePresence mode="wait">
@@ -343,8 +331,7 @@ const ProfilePage: React.FC = () => {
             title: 'AU QUOTIDIEN',
             rows: [
               { label: 'Envoyer un colis', value: 'Express', to: '/express' },
-              { label: 'Mon quartier', value: userProfile?.district || 'À choisir', to: '/settings' },
-              { label: 'Paramètres', to: '/settings' },
+              { label: 'Mon quartier', value: userProfile?.district || 'À choisir', to: '/settings?tab=boutique' },
               { label: 'Devenir livreur', value: 'DaloaDelivery', href: 'https://delivery.daloamarket.com/devenir-livreur' },
             ],
           },
