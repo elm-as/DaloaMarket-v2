@@ -1,7 +1,7 @@
 // Service Worker de base pour PWA DaloaMarket (network-first pour HTML)
 // Important: ne JAMAIS mettre en cache les requêtes API cross-origin (ex: Supabase)
 // sinon on peut “figer” une réponse vide et faire disparaître les données au refresh.
-const CACHE_NAME = 'daloamarket-cache-v11'; // bump pour invalider anciens caches
+const CACHE_NAME = 'daloamarket-cache-v12'; // bump pour invalider anciens caches
 const urlsToCache = [
   '/',
   '/logo.png',
@@ -61,6 +61,11 @@ self.addEventListener('fetch', (event) => {
       return; // laisser Vite gérer toutes les requêtes en dev
     }
   } catch {
+    return;
+  }
+
+  // version.json sert à détecter une nouvelle version : toujours aller au réseau.
+  if (request.url.includes('/version.json')) {
     return;
   }
 

@@ -10,6 +10,7 @@ import './styles/flutter.css';
 import { Toaster } from 'react-hot-toast';
 import { captureReferralCode } from './services/referralService';
 import { ConfirmDialogHost } from './components/ui/ConfirmDialog';
+import StatusPill from './components/app/StatusPill';
 
 // Handle Vite dynamic import chunk load errors (automatically reload page after a deployment update)
 if (typeof window !== 'undefined') {
@@ -35,6 +36,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         <SupabaseProvider>
           <App />
           <ConfirmDialogHost />
+          <StatusPill />
           <Toaster
             position="top-center"
             toastOptions={{

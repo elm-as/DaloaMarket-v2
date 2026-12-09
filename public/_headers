@@ -21,6 +21,8 @@
   Cache-Control: public, max-age=0, must-revalidate
 /service-worker.js
   Cache-Control: public, max-age=0, must-revalidate
+/version.json
+  Cache-Control: no-store
 /manifest.json
   Cache-Control: public, max-age=86400
 
