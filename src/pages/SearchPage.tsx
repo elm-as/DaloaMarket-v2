@@ -22,6 +22,7 @@ import { SearchBar } from '../components/search/SearchBar';
 import FilterSheet from '../components/search/FilterSheet';
 import type { FilterValues } from '../components/search/FilterSheet';
 import FilterPanel from '../components/search/FilterPanel';
+import { SearchAlertCard } from '../components/search/SearchAlertCard';
 import type { ListingFull } from '../types/listing';
 import { userBehaviorService } from '../services/userBehaviorService';
 import { expandSmartSearch } from '../lib/smartSearchEngine';
@@ -248,6 +249,16 @@ const SearchPage: React.FC<SearchPageProps> = ({ defaultCategory, categoryLabel 
     activeFilterChips.push({ key: 'district', label: filters.district });
   }
 
+  // Fin de liste « Pas trouvé ? » : alerte sur la recherche (maquette Explorer).
+  const alertCard = (
+    <SearchAlertCard
+      query={debouncedQuery}
+      category={filters.category || null}
+      district={filters.district || null}
+      maxPrice={filters.priceMax ? Number(filters.priceMax) : null}
+    />
+  );
+
   return (
     <div className="min-h-screen bg-gray-50/70">
       {/* STICKY HEADER */}
@@ -388,6 +399,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ defaultCategory, categoryLabel 
               description="Essayez d'autres filtres ou termes de recherche."
             />
           )}
+          {!loading && !error && listings.length === 0 && alertCard}
 
           {/* Results grid */}
           {!loading && !error && listings.length > 0 && (
@@ -405,12 +417,8 @@ const SearchPage: React.FC<SearchPageProps> = ({ defaultCategory, categoryLabel 
               {/* Infinite scroll trigger */}
               <div ref={loadMoreRef} className="py-8 flex justify-center">
                 {loadingMore && <LoadingSpinner size="md" />}
-                {!hasMore && listings.length > 0 && (
-                  <p className="text-sm font-medium text-[var(--color-on-surface-variant)]">
-                    Fin des résultats
-                  </p>
-                )}
               </div>
+              {!hasMore && !loadingMore && alertCard}
             </>
           )}
         </div>
