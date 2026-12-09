@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Send, Smile } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { haptic } from '../../lib/haptics';
 
 interface ChatInputProps {
   onSend: (text: string) => void;
@@ -16,6 +17,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled = false }) => {
   const handleSend = () => {
     const trimmed = text.trim();
     if (!trimmed || disabled) return;
+    haptic('light');
     onSend(trimmed);
     setText('');
     setShowEmojiPicker(false);

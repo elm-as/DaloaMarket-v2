@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { useCart } from '../../contexts/CartContext';
 import { Button } from '../ui/Button';
 import type { ListingFull, ListingVariant } from '../../types/listing';
+import { haptic } from '../../lib/haptics';
 
 
 interface AddToCartSectionProps {
@@ -46,7 +47,8 @@ export const AddToCartSection: React.FC<AddToCartSectionProps> = ({
     setAdding(true);
     try {
       if (maxQty <= 0) {
-        toast.error('Rupture de stock');
+        haptic('error');
+      toast.error('Rupture de stock');
         return;
       }
       await addToCart({
@@ -58,9 +60,11 @@ export const AddToCartSection: React.FC<AddToCartSectionProps> = ({
         qty,
         variant: selectedVariant ? { id: selectedVariant.id, label: selectedVariant.label } : undefined,
       });
+      haptic('success');
       toast.success(`Ajouté au panier (x${qty})`);
       setQty(1);
     } catch (err: unknown) {
+      haptic('error');
       toast.error(err instanceof Error ? err.message : "Erreur lors de l'ajout");
     } finally {
       setAdding(false);

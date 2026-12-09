@@ -3,6 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ShoppingBag, Truck, Info } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { haptic } from '../lib/haptics';
+import { undoToast } from '../lib/undoToast';
 import { useCart, type CartItem } from '../contexts/CartContext';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { supabase } from '../lib/supabase';
@@ -33,7 +35,7 @@ function buildRemovalReason(listing: ListingRow | undefined, availableStock: num
 
 const PanierPage: React.FC = () => {
   const navigate = useNavigate();
-  const { items: cartItems, updateQuantity, removeFromCart } = useCart();
+  const { items: cartItems, updateQuantity, removeFromCart, restoreItem } = useCart();
   usePageTitle('Mon panier');
 
   const [removingId, setRemovingId] = useState<string | null>(null);
@@ -103,7 +105,7 @@ const PanierPage: React.FC = () => {
     const item = cartItems.find((i) => i.id === itemId);
     if (!item) return;
     if (newQty < 1) {
-      removeFromCart(itemId);
+      handleRemove(itemId);
       return;
     }
     const max = getItemMaxQty(item);
@@ -120,14 +122,18 @@ const PanierPage: React.FC = () => {
     updateQuantity(itemId, newQty, max);
   };
 
-  const handleRemove = (itemId: string) => {
+  function handleRemove(itemId: string) {
+    const index = cartItems.findIndex((i) => i.id === itemId);
+    const removed = cartItems[index];
+    if (!removed) return;
+    haptic('medium');
     setRemovingId(itemId);
     setTimeout(() => {
       removeFromCart(itemId);
       setRemovingId(null);
-      toast.success('Article supprimé du panier');
+      undoToast('Article retiré du panier', () => restoreItem(removed, index));
     }, 200);
-  };
+  }
 
   if (cartItems.length === 0) {
     return (

@@ -27,6 +27,8 @@ interface CartContextType {
   items: CartItem[];
   addToCart: (payload: AddToCartPayload) => Promise<void>;
   removeFromCart: (cartItemId: string) => Promise<void>;
+  /** Remet un article retiré à sa place (bouton « Annuler »). */
+  restoreItem: (item: CartItem, index: number) => void;
   updateQuantity: (cartItemId: string, qty: number, maxQty?: number) => Promise<void>;
   clearCart: () => Promise<void>;
   itemCount: number;
@@ -121,6 +123,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setItems((prev) => prev.filter((item) => item.id !== cartItemId));
   }, []);
 
+  const restoreItem = useCallback((item: CartItem, index: number) => {
+    setItems((prev) => {
+      if (prev.some((i) => i.id === item.id)) return prev;
+      const next = [...prev];
+      next.splice(Math.min(Math.max(index, 0), next.length), 0, item);
+      return next;
+    });
+  }, []);
+
   const updateQuantity = useCallback(async (cartItemId: string, qty: number, maxQty?: number) => {
     const effectiveMax = Math.min(Math.max(1, maxQty ?? MAX_QUANTITY), MAX_QUANTITY);
     const cappedQty = Math.max(1, Math.min(qty, effectiveMax));
@@ -151,12 +162,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       items,
       addToCart,
       removeFromCart,
+      restoreItem,
       updateQuantity,
       clearCart,
       itemCount,
       cartTotal,
     }),
-    [items, addToCart, removeFromCart, updateQuantity, clearCart, itemCount, cartTotal]
+    [items, addToCart, removeFromCart, restoreItem, updateQuantity, clearCart, itemCount, cartTotal]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

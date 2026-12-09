@@ -13,6 +13,7 @@ import toast from 'react-hot-toast';
 import { getListingStartingPrice } from '../../types/listing';
 import type { ListingVariant } from '../../types/listing';
 import { getListingStock, getUnavailabilityReason, resolveListingPhoto } from '../../lib/availability';
+import { haptic } from '../../lib/haptics';
 
 export interface ListingCardData {
   id: string;
@@ -67,6 +68,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, index = 0 }) => {
       return;
     }
     if (maxQty <= 0) {
+      haptic('error');
       toast.error('Rupture de stock');
       return;
     }
@@ -80,8 +82,10 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, index = 0 }) => {
         maxQty,
         qty: 1,
       });
+      haptic('success');
       toast.success('Ajouté au panier');
     } catch (err: unknown) {
+      haptic('error');
       toast.error(err instanceof Error ? err.message : "Erreur lors de l'ajout");
     }
   };
