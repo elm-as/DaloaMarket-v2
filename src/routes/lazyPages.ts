@@ -2,6 +2,7 @@ import React from 'react';
 
 export const ListingCreatePage = React.lazy(() => import('../pages/ListingCreatePage'));
 export const MessagesPage = React.lazy(() => import('../pages/MessagesPage'));
+export const NotificationsPage = React.lazy(() => import('../pages/NotificationsPage'));
 export const ChatPage = React.lazy(() => import('../pages/ChatPage'));
 export const ProfilePage = React.lazy(() => import('../pages/ProfilePage'));
 export const SellerProfilePage = React.lazy(() => import('../pages/SellerProfilePage'));

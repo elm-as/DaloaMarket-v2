@@ -10,8 +10,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
-  Star, Heart, Package, Store, LogOut, BarChart3,
-  CreditCard, AlertTriangle, Share2, Edit3, Shield, Truck,
+  Star, Heart, Store, Bell, LogOut, BarChart3,
+  CreditCard, AlertTriangle, Share2, Edit3, Truck,
   ChevronRight, MessageSquare, Sparkles, ShieldCheck, Zap,
 } from 'lucide-react';
 
@@ -20,6 +20,7 @@ import { ProfileReviewsTab } from '../components/profile/ProfileReviewsTab';
 import { ProfileFavoritesTab } from '../components/profile/ProfileFavoritesTab';
 import { ProfileShopTab } from '../components/profile/ProfileShopTab';
 import { ProfileCarouselTab } from '../components/profile/ProfileCarouselTab';
+import { useNotifications } from '../hooks/useNotifications';
 import { SellerDashboard } from '../components/profile/SellerDashboard';
 import { FeedbackForm } from '../components/profile/FeedbackForm';
 import { Modal } from '../components/ui/Modal';
@@ -40,7 +41,8 @@ const ProfilePage: React.FC = () => {
   usePageTitle('Mon profil');
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, userProfile, isAdmin, signOut } = useSupabase();
+  const { user, userProfile, signOut } = useSupabase();
+  const { unread: unreadNotifications } = useNotifications(user?.id);
   const { showMonetisation, enableBoost, enableSellerBadge } = usePhase();
 
   const [activeTab, setActiveTab] = useState<TabId>(() => getTabFromParam(searchParams.get('tab')));
@@ -146,8 +148,7 @@ const ProfilePage: React.FC = () => {
   const memberLabel = memberSince
     ? `membre depuis ${new Date(memberSince).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`
     : null;
-  const tiles: { label: string; sub: string; icon: React.ReactNode; onClick: () => void; tab?: TabId; phoneOnly?: boolean }[] = [
-    { label: 'Commandes', sub: 'Achats et ventes', icon: <Package className="h-5 w-5" />, phoneOnly: true, onClick: () => navigate('/mes-commandes') },
+  const tiles: { label: string; sub: string; icon: React.ReactNode; onClick: () => void; tab?: TabId }[] = [
     { label: 'Favoris', sub: 'Gardés pour plus tard', icon: <Heart className="h-5 w-5" />, tab: 'favorites', onClick: () => openSection('favorites') },
     {
       label: 'Ma boutique',
@@ -155,6 +156,12 @@ const ProfilePage: React.FC = () => {
       icon: <Store className="h-5 w-5" />,
       tab: 'listings',
       onClick: () => openSection('listings', 'active'),
+    },
+    {
+      label: 'Notifications',
+      sub: unreadNotifications > 0 ? `${unreadNotifications} non lue${unreadNotifications > 1 ? 's' : ''}` : 'Tout est lu',
+      icon: <Bell className="h-5 w-5" />,
+      onClick: () => navigate('/notifications'),
     },
   ];
 
@@ -165,15 +172,6 @@ const ProfilePage: React.FC = () => {
         <div className="flex items-center justify-between">
           <h1 className="text-2xl font-extrabold text-gray-900">Moi</h1>
           <div className="flex items-center gap-2">
-            {isAdmin && (
-              <button
-                type="button"
-                onClick={() => navigate('/admin')}
-                className="lg:hidden inline-flex h-11 items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 px-3 text-sm font-semibold text-purple-700"
-              >
-                <Shield className="h-4 w-4" /> Admin
-              </button>
-            )}
             <button
               type="button"
               onClick={() => navigate('/settings')}
@@ -214,7 +212,7 @@ const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-2">
+        <div className="mt-3 grid grid-cols-3 gap-2">
           {tiles.map((t) => (
             <button
               key={t.label}
@@ -223,7 +221,6 @@ const ProfilePage: React.FC = () => {
               aria-pressed={t.tab ? activeTab === t.tab : undefined}
               className={cn(
                 'flex min-h-[92px] flex-col items-start gap-1.5 rounded-2xl border bg-white p-3 text-left',
-                t.phoneOnly && 'lg:hidden',
                 t.tab && activeTab === t.tab ? 'border-[#FF9800] ring-1 ring-[#FF9800]' : 'border-gray-200 hover:border-[#FFE0B2]'
               )}
             >
