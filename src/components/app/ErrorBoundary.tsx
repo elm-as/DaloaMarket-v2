@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { supportWhatsAppUrl } from '../../lib/support';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -48,22 +49,30 @@ export class ErrorBoundary extends React.Component<
       return (
         <div className="min-h-screen flex items-center justify-center px-4 bg-[var(--color-background)]">
           <div className="text-center max-w-sm">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 mb-4">
-              <AlertTriangle className="h-8 w-8 text-red-600" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-orange-50 mb-4">
+              <AlertTriangle className="h-8 w-8 text-orange-500" />
             </div>
             <h1 className="text-xl font-bold text-[var(--color-on-surface)] mb-2">
-              Oups, quelque chose a mal tourne
+              Cette page a eu un souci
             </h1>
             <p className="text-[var(--color-on-surface-variant)] text-sm mb-6">
-              Actualisez la page ou réessayez plus tard.
+              Votre panier et vos commandes sont en sécurité. Rechargez la page pour continuer.
             </p>
             <button
               onClick={this.handleReset}
               className="inline-flex items-center justify-center px-6 py-2.5 rounded-xl text-white font-semibold text-sm active:scale-[0.97] transition-transform shadow-md"
               style={{ background: 'var(--color-primary)' }}
             >
-              Actualiser
+              Recharger
             </button>
+            <a
+              href={supportWhatsAppUrl("Bonjour, une page de DaloaMarket ne s'affiche pas.")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 block text-sm text-[var(--color-on-surface-variant)] underline underline-offset-2"
+            >
+              Le problème continue ? Écrire au support
+            </a>
           </div>
         </div>
       );

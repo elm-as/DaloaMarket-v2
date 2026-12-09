@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { XCircle, ArrowLeft } from 'lucide-react';
+import { XCircle, ArrowLeft, Check, MessageCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useSupabase } from '../hooks/useSupabase';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -11,6 +11,7 @@ import { checkPaymentStatus, type PaymentStatusResponse } from '../lib/payment';
 import { useCart } from '../contexts/CartContext';
 import { supabase } from '../lib/supabase';
 import { fetchContactPhones } from '../lib/contacts';
+import { supportWhatsAppUrl } from '../lib/support';
 import { PaymentReceiptA4 } from '../components/payment/PaymentReceiptA4';
 import { PaymentSuccessMobile } from '../components/payment/PaymentSuccessMobile';
 import type { Order } from '../types/order';
@@ -156,31 +157,62 @@ export default function PaymentReturnPage() {
   }
 
   if (status === 'error') {
+    const supportMessage = transactionId
+      ? `Bonjour, mon paiement DaloaMarket n'a pas été confirmé. Référence : ${transactionId}`
+      : "Bonjour, mon paiement DaloaMarket n'a pas été confirmé.";
     return (
       <div className="min-h-screen flex items-center justify-center px-4 bg-gray-50 py-12">
-        <Card className="max-w-md w-full p-8 rounded-3xl shadow-sm text-center bg-white border border-gray-200">
+        <Card className="max-w-md w-full p-7 rounded-3xl shadow-sm bg-white border border-gray-200">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-            className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4"
+            className="w-14 h-14 rounded-full bg-red-50 flex items-center justify-center mx-auto mb-4"
           >
-            <XCircle size={36} className="text-red-600" />
+            <XCircle size={30} className="text-red-500" />
           </motion.div>
-          <h1 className="text-xl font-bold text-gray-900 mb-2">
+          <h1 className="text-xl font-bold text-gray-900 mb-1.5 text-center">
             Paiement non confirmé
           </h1>
-          <p className="text-xs text-gray-600 mb-6 leading-relaxed">
-            {errorMessage || 'Une erreur est survenue lors de la validation du paiement.'}
+          <p className="text-sm text-gray-600 mb-5 text-center leading-relaxed">
+            {errorMessage || 'Nous n’avons pas reçu la confirmation de votre opérateur.'}
           </p>
-          <div className="flex flex-col gap-3">
-            <Button onClick={() => verifyPayment(0)} color="primary" fullWidth>
-              Réessayer la vérification
-            </Button>
-            <Button onClick={() => navigate('/')} variant="outlined" fullWidth>
-              Retour à l'accueil
-            </Button>
+
+          <div className="rounded-2xl bg-gray-50 px-4 py-3.5 mb-5">
+            <p className="text-[13px] font-semibold text-gray-800 mb-2">À vérifier</p>
+            <ul className="space-y-1.5 text-[13px] text-gray-600">
+              <li className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-gray-400" />Votre solde Mobile Money couvre le montant</li>
+              <li className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-gray-400" />Vous avez validé avec votre code secret</li>
+              <li className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-gray-400" />Le SMS de votre opérateur (débit ou échec)</li>
+            </ul>
           </div>
+
+          <div className="flex flex-col gap-2.5">
+            <Button onClick={() => verifyPayment(0)} color="primary" fullWidth>
+              Vérifier à nouveau
+            </Button>
+            <a
+              href={supportWhatsAppUrl(supportMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-800 active:scale-[0.98] transition-transform"
+            >
+              <MessageCircle size={16} className="text-emerald-600" />
+              Débité ? Écrire au support
+            </a>
+            <button
+              onClick={() => navigate(type === 'order' || !type ? '/panier' : '/')}
+              className="py-2 text-sm text-gray-500 hover:text-gray-800"
+            >
+              {type === 'order' || !type ? 'Retour au panier' : 'Retour à l’accueil'}
+            </button>
+          </div>
+
+          {transactionId && (
+            <p className="mt-4 text-center text-[11px] text-gray-400">
+              Référence : <span className="font-mono">{transactionId}</span>
+            </p>
+          )}
         </Card>
       </div>
     );
