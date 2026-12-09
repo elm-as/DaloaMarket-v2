@@ -20,6 +20,7 @@ import { ProfileReviewsTab } from '../components/profile/ProfileReviewsTab';
 import { ProfileFavoritesTab } from '../components/profile/ProfileFavoritesTab';
 import { ProfileShopTab } from '../components/profile/ProfileShopTab';
 import { ProfileCarouselTab } from '../components/profile/ProfileCarouselTab';
+import { SellerDashboard } from '../components/profile/SellerDashboard';
 import { FeedbackForm } from '../components/profile/FeedbackForm';
 import { Modal } from '../components/ui/Modal';
 
@@ -109,7 +110,7 @@ const ProfilePage: React.FC = () => {
 
   // Une seule entrée par contenu : les tuiles (et le raccourci Vitrine) choisissent ce qui s'affiche en bas.
   const sectionTitle: Record<TabId, string> = {
-    listings: 'Mes annonces',
+    listings: 'Ma boutique',
     reviews: 'Avis reçus',
     favorites: 'Mes favoris',
     shop: 'Personnaliser ma boutique',
@@ -316,7 +317,14 @@ const ProfilePage: React.FC = () => {
         <AnimatePresence mode="wait">
           <motion.div key={activeTab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }} className="mt-2">
             {activeTab === 'listings' && (
-              <ProfileListingsTab userId={currentUserId!} activeCount={profileStats.activeCount} initialFilter={listingsFilter} />
+              <>
+                {(profileStats.activeCount > 0 || profileStats.soldCount > 0) && (
+                  <SellerDashboard userId={currentUserId!} rating={userProfile?.rating} soldCount={profileStats.soldCount} />
+                )}
+                <div className="mt-3">
+                  <ProfileListingsTab userId={currentUserId!} activeCount={profileStats.activeCount} initialFilter={listingsFilter} />
+                </div>
+              </>
             )}
             {activeTab === 'reviews' && <ProfileReviewsTab userId={currentUserId!} />}
             {activeTab === 'favorites' && <ProfileFavoritesTab userId={currentUserId!} />}

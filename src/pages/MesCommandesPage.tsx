@@ -61,7 +61,10 @@ const MesCommandesPage: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<TabKey>('achats');
+  // ?tab=ventes ouvre directement les ventes (depuis « Ma boutique »).
+  const [activeTab, setActiveTab] = useState<TabKey>(() =>
+    new URLSearchParams(window.location.search).get('tab') === 'ventes' ? 'ventes' : 'achats'
+  );
 
   const fetchOrders = useCallback(async () => {
     if (!user) return;
