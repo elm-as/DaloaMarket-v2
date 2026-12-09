@@ -29,7 +29,50 @@ export function getClosedCopy(order: Order, userId?: string | null): ClosedCopy 
   const isCod = order.payment_method === 'cod';
   const cancelReasonRaw = (order as any).cancel_reason as string | undefined;
   const isSellerUnavailable = cancelReasonRaw === 'unavailable' || cancelReasonRaw === 'seller_unavailable';
-  const isCodRefusal = cancelReasonRaw?.startsWith('cod_refused_');
+  const isCodRefusal = cancelReasonRaw?.startsWith('cod_refused_') || cancelReasonRaw?.startsWith('cod_refusal:');
+  const reason = String(cancelReasonRaw || '');
+  const disputeReason = String(delivery?.dispute_reason || '');
+  const isOnline = !isCod && !isCashAtShop;
+  const rest = (order as any).delivery_group_id ? ' Le reste de votre commande suit son cours.' : '';
+
+  // Tournée multi-boutiques : une boutique n'a pas pu être collectée.
+  if (isCancelled && reason.startsWith('pickup_failed:')) {
+    const why: Record<string, string> = {
+      shop_closed: 'Le livreur a trouvé la boutique fermée.',
+      item_missing: 'L’article n’était pas prêt au passage du livreur.',
+      seller_unreachable: 'Le livreur n’a pas pu joindre le vendeur.',
+      item_damaged: 'L’article était abîmé au moment de la collecte.',
+    };
+    const text = why[reason.slice('pickup_failed:'.length)] || 'Le livreur n’a pas pu récupérer l’article.';
+    return isSeller
+      ? { kind: 'cancelled', title: 'Collecte manquée', message: `${text} La commande est annulée.`, money: 'Aucun versement pour cette commande' }
+      : {
+          kind: 'cancelled',
+          title: 'Cette boutique n’a pas pu livrer',
+          message: text + rest,
+          money: isOnline ? `Remboursement de ${formatPrice(order.total_amount)} en cours vers votre Mobile Money` : 'Vous ne payez pas cet article',
+        };
+  }
+
+  // Article refusé à la porte, une partie de la commande seulement.
+  if (reason.startsWith('refused_at_door:') || disputeReason.startsWith('refused_at_door')) {
+    const motive = (reason.split(':')[1] || disputeReason.split(': ')[1] || '').trim();
+    const why = motive ? `Motif : ${motive}.` : '';
+    if (isSeller) {
+      return {
+        kind: isDisputed ? 'dispute' : 'cancelled',
+        title: 'Article refusé par le client',
+        message: `${why} Le livreur vous le rapporte.`.trim(),
+        money: isDisputed ? 'Paiement bloqué le temps que l’équipe vérifie' : 'Aucun paiement',
+      };
+    }
+    return {
+      kind: isDisputed ? 'dispute' : 'cancelled',
+      title: 'Article refusé à la livraison',
+      message: `${why}${rest}`.trim() || 'Le livreur le rapporte à la boutique.',
+      money: isDisputed ? 'Votre argent reste bloqué chez DaloaMarket le temps de vérifier' : 'Vous ne payez pas cet article',
+    };
+  }
 
   if (isCancelled && cancelReasonRaw?.startsWith('admin_refund')) {
     const partial = cancelReasonRaw === 'admin_refund_partial';

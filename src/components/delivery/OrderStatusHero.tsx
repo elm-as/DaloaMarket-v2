@@ -18,6 +18,44 @@ import type { Order } from '../../types/order';
 import { getTimelineProgress, type UserRole } from './OrderStatusTimeline';
 import { getClosedCopy } from './orderClosedCopy';
 import { InlineSellerRating } from './InlineSellerRating';
+import { supabase } from '../../lib/supabase';
+import toast from 'react-hot-toast';
+
+/** Article refusé ou non remis : le livreur le rapporte, le vendeur confirme l'avoir récupéré. */
+function ReturnToSellerBox({ orderId, confirmedAt }: { orderId: string; confirmedAt?: string | null }) {
+  const [done, setDone] = React.useState(Boolean(confirmedAt));
+  const [busy, setBusy] = React.useState(false);
+  if (done) {
+    return (
+      <p className="mt-3 flex items-center gap-2 rounded-2xl bg-emerald-50 px-3.5 py-2.5 text-[13px] font-semibold text-emerald-700">
+        <CheckCircle2 className="h-4 w-4" /> Article récupéré
+      </p>
+    );
+  }
+  return (
+    <div className="mt-3 flex items-center gap-3 rounded-2xl bg-gray-50 px-3.5 py-2.5">
+      <Truck className="h-4 w-4 shrink-0 text-gray-600" />
+      <p className="flex-1 text-[13px] text-gray-700">Le livreur vous rapporte l’article. Vérifiez-le à son arrivée.</p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          const { data, error } = await (supabase as any).rpc('confirm_item_returned', { p_order_id: orderId });
+          setBusy(false);
+          if (error || !data?.success) {
+            toast.error('Impossible d’enregistrer le retour. Réessayez.');
+            return;
+          }
+          setDone(true);
+        }}
+        className="min-h-[44px] shrink-0 rounded-xl border border-gray-200 bg-white px-3 text-[13px] font-semibold text-gray-900 hover:bg-gray-50 disabled:opacity-50"
+      >
+        {busy ? '...' : 'Je l’ai récupéré'}
+      </button>
+    </div>
+  );
+}
 
 interface OrderStatusHeroProps {
   order: Order;
@@ -54,6 +92,7 @@ export const OrderStatusHero: React.FC<OrderStatusHeroProps> = ({ order, role, u
   const isPickup = order.delivery_mode === 'pickup' || order.delivery_mode === 'pickup_point';
   const isDelivered = order.status === 'delivered' || order.status === 'completed';
   const closed = getClosedCopy(order, userId);
+  const returnAssignment = Array.isArray(order.delivery_assignment) ? order.delivery_assignment[0] : (order.delivery_assignment as any);
 
   /* ── Annulée / litige / litige réglé ── */
   if (closed) {
@@ -72,6 +111,9 @@ export const OrderStatusHero: React.FC<OrderStatusHeroProps> = ({ order, role, u
         <p className="mt-4 rounded-2xl bg-gray-50 px-3.5 py-2.5 text-[13px] font-semibold text-gray-700">
           {closed.money}
         </p>
+        {userId === order.seller_id && returnAssignment?.return_to_seller && (
+          <ReturnToSellerBox orderId={order.id} confirmedAt={returnAssignment.return_confirmed_at} />
+        )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <button
             onClick={() => navigate(closed.kind === 'cancelled' ? '/' : '/mes-commandes')}

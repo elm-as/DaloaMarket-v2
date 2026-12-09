@@ -230,7 +230,11 @@ export const BuyerSection: React.FC<{ order: Order; onChanged: () => void }> = (
                   {isPickup ? 'Code secret de retrait' : 'Code de livraison'}
                 </p>
                 <p className="text-[11px] text-gray-500">
-                  {isPickup ? 'À communiquer au vendeur après vérification de votre article' : "À donner au livreur à l'arrivée"}
+                  {isPickup
+                    ? 'Valable seulement dans cette boutique, après vérification de votre article'
+                    : (order as any).delivery_group_id
+                      ? 'Un seul code pour toutes les boutiques. À donner une fois tout en main.'
+                      : "À donner au livreur à l'arrivée"}
                 </p>
               </div>
               <button

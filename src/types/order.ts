@@ -39,6 +39,9 @@ export interface Order {
     delivery_otp_attempts: number;
     delivered_at: string | null;
     buyer_confirmed_at: string | null;
+    dispute_reason?: string | null;
+    return_to_seller?: boolean;
+    return_confirmed_at?: string | null;
   }[];
   delivery_person?: { name: string; phone: string; } | null;
   delivery_person_location?: [number, number] | null;
