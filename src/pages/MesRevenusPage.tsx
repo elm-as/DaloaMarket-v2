@@ -55,6 +55,7 @@ const MesRevenusPage: React.FC = () => {
 
   const [mobileMoneyPhone, setMobileMoneyPhone] = useState('');
   const [savingPhone, setSavingPhone] = useState(false);
+  const [month, setMonth] = useState<{ earned: number; previous: number; sales: number; cash: number; prevMonth: string } | null>(null);
   const [phoneSetupOpen, setPhoneSetupOpen] = useState(false);
 
   const fetchRevenues = useCallback(async () => {
@@ -71,6 +72,8 @@ const MesRevenusPage: React.FC = () => {
           id,
           total_amount,
           product_amount,
+          platform_commission,
+          payment_method,
           variant_label,
           quantity,
           status,
@@ -83,6 +86,24 @@ const MesRevenusPage: React.FC = () => {
         .order('created_at', { ascending: false });
 
       if (ordersErr) throw ordersErr;
+
+      // Ce mois : ventes conclues sur les commandes passées ce mois-ci, nettes de commission.
+      {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth(), 1);
+        const prevStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const done = (ordersData || []).filter((o: any) => o.status === 'delivered' || o.status === 'completed');
+        const net = (o: any) => Math.max(0, Number(o.product_amount || 0) - Number(o.platform_commission || 0));
+        const cur = done.filter((o: any) => new Date(o.created_at) >= start);
+        const prev = done.filter((o: any) => new Date(o.created_at) >= prevStart && new Date(o.created_at) < start);
+        setMonth({
+          earned: cur.reduce((sum: number, o: any) => sum + net(o), 0),
+          previous: prev.reduce((sum: number, o: any) => sum + net(o), 0),
+          sales: cur.length,
+          cash: cur.filter((o: any) => o.payment_method === 'cod' || o.payment_method === 'cash_at_shop').length,
+          prevMonth: prevStart.toLocaleDateString('fr-FR', { month: 'long' }),
+        });
+      }
 
       // 2. Fetch Direct Payouts if available
       const { data: payoutsData } = await (supabase as any)
@@ -347,6 +368,28 @@ const MesRevenusPage: React.FC = () => {
           </Card>
         </div>
       </div>
+
+      {month && (
+        <div className="mb-6 grid grid-cols-2 gap-3 px-4">
+          <div className="rounded-2xl border border-gray-200 bg-white p-3.5">
+            <p className="text-xs text-gray-500">Ce mois</p>
+            <p className="text-[22px] font-extrabold tabular-nums text-gray-900">{formatPrice(month.earned)}</p>
+            {month.previous > 0 && (() => {
+              const t = Math.round(((month.earned - month.previous) / month.previous) * 100);
+              return (
+                <p className={`text-xs ${t >= 0 ? 'text-emerald-700' : 'text-gray-500'}`}>
+                  {t >= 0 ? '+' : ''}{t} % vs {month.prevMonth}
+                </p>
+              );
+            })()}
+          </div>
+          <div className="rounded-2xl border border-gray-200 bg-white p-3.5">
+            <p className="text-xs text-gray-500">Ventes</p>
+            <p className="text-[22px] font-extrabold tabular-nums text-gray-900">{month.sales}</p>
+            {month.cash > 0 && <p className="text-xs text-gray-500">dont {month.cash} en espèces</p>}
+          </div>
+        </div>
+      )}
 
       <div className="px-4">
         <h2 className="text-sm font-extrabold text-[var(--color-on-surface)] mb-3">
