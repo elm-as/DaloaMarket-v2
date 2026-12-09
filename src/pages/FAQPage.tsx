@@ -148,7 +148,13 @@ export default function FAQPage() {
     canonical: 'https://daloamarket.com/faq',
     jsonLd: faqSchema,
   });
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  // ?q=<question> (depuis la page Aide) ouvre directement la bonne réponse.
+  const [openIndex, setOpenIndex] = useState<number | null>(() => {
+    const q = new URLSearchParams(window.location.search).get('q');
+    if (!q) return null;
+    const i = FAQ_ITEMS.findIndex((item) => item.question === q);
+    return i >= 0 ? i : null;
+  });
 
   const toggle = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
