@@ -133,7 +133,7 @@ export const OrderStatusHero: React.FC<OrderStatusHeroProps> = ({ order, role, u
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-gray-900 hover:bg-gray-50"
           >
-            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" /> Aide WhatsApp
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-600" /> {closed.contest ? 'Contester avec le support' : 'Aide WhatsApp'}
           </a>
         </div>
       </Shell>

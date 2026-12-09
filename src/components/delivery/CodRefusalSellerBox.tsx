@@ -12,10 +12,10 @@ interface CodRefusalSellerBoxProps {
 }
 
 const REFUSAL_REASONS = [
-  { id: 'buyer_unreachable', label: 'Client injoignable (téléphone éteint / ne répond pas)' },
-  { id: 'buyer_refused_no_money', label: "Client n'a pas l'argent à l'arrivée du livreur" },
-  { id: 'buyer_refused_changed_mind', label: "Client a changé d'avis sans prévenir" },
-  { id: 'buyer_fake_location', label: 'Adresse ou numéro introuvable (fausse commande)' },
+  { id: 'buyer_unreachable', label: 'Le client ne répond pas' },
+  { id: 'buyer_refused_no_money', label: 'Le client n’a pas l’argent' },
+  { id: 'buyer_refused_changed_mind', label: 'Le client a changé d’avis' },
+  { id: 'buyer_fake_location', label: 'Adresse introuvable' },
 ] as const;
 
 interface BuyerCodStats {
@@ -108,14 +108,14 @@ export const CodRefusalSellerBox: React.FC<CodRefusalSellerBoxProps> = ({
               <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
             )}
             <span className="font-bold">
-              Indice Anti-Lapin :{' '}
+              Fiabilité du client :{' '}
               {stats.cod_orders_count <= 1 && stats.cod_refused_count === 0
-                ? 'Nouvel acheteur COD'
+                ? 'premier achat en espèces'
                 : `${stats.cod_reliability_score}% fiable`}
             </span>
           </div>
           <span className="font-mono text-[11px] font-extrabold tabular-nums">
-            {stats.cod_delivered_count} liv. · {stats.cod_refused_count} lapin(s)
+            {stats.cod_delivered_count} reçue(s) · {stats.cod_refused_count} refusée(s)
           </span>
         </div>
       )}
@@ -127,12 +127,12 @@ export const CodRefusalSellerBox: React.FC<CodRefusalSellerBoxProps> = ({
           className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50/70 py-2.5 px-3 text-xs font-extrabold text-red-700 hover:bg-red-100 transition-colors"
         >
           <AlertTriangle className="h-3.5 w-3.5" />
-          <span>Signaler un refus / client injoignable (Anti-Lapin)</span>
+          <span>Le client ne répond pas ou refuse</span>
         </button>
       ) : (
         <div className="rounded-2xl border border-red-200 bg-red-50/50 p-3.5 space-y-3">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-black text-red-900">Signaler une livraison non honorée</p>
+            <p className="text-xs font-black text-red-900">Le client ne prend pas la commande</p>
             <button
               type="button"
               onClick={() => setOpenModal(false)}
@@ -142,7 +142,7 @@ export const CodRefusalSellerBox: React.FC<CodRefusalSellerBoxProps> = ({
             </button>
           </div>
           <p className="text-[11px] text-red-800 leading-snug">
-            Cette action annule la commande, remet votre article en stock et sanctionne l'Indice Anti-Lapin du client.
+            La commande est annulée et l’article revient en vente. Le refus compte dans la note de fiabilité du client.
           </p>
           <div className="space-y-1.5">
             {REFUSAL_REASONS.map((r) => (
@@ -171,7 +171,7 @@ export const CodRefusalSellerBox: React.FC<CodRefusalSellerBoxProps> = ({
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Précision facultative..."
+            placeholder="Un détail à ajouter ? (facultatif)"
             className="w-full h-9 rounded-xl border border-gray-200 bg-white px-3 text-xs"
           />
           <div className="flex gap-2">
@@ -182,7 +182,7 @@ export const CodRefusalSellerBox: React.FC<CodRefusalSellerBoxProps> = ({
               className="flex-1 h-9 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               {submitting ? <LoadingSpinner size="sm" /> : null}
-              <span>Confirmer le refus</span>
+              <span>Annuler la commande</span>
             </button>
             <button
               type="button"

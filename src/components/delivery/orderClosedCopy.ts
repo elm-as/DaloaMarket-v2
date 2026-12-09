@@ -7,6 +7,8 @@ export interface ClosedCopy {
   message: string;
   /** Où en est l'argent : la question que tout le monde se pose après une annulation. */
   money: string;
+  /** Le vendeur peut contester : le bouton support dit « Contester avec le support ». */
+  contest?: boolean;
 }
 
 /**
@@ -126,12 +128,23 @@ export function getClosedCopy(order: Order, userId?: string | null): ClosedCopy 
   }
 
   if (isCodRefusal) {
+    const COD_REASON_TEXT: Record<string, string> = {
+      buyer_unreachable: 'Client injoignable',
+      buyer_refused_no_money: 'Pas l’argent sur lui',
+      buyer_refused_changed_mind: 'A changé d’avis',
+      buyer_fake_location: 'Adresse introuvable',
+    };
+    const said = COD_REASON_TEXT[reason.replace(/^cod_refus(al:|ed_)/, '')];
+    const back = delivery?.return_to_seller
+      ? 'Le livreur vous ramène l’article, rien n’est perdu.'
+      : 'L’article est remis en vente.';
     return isSeller
       ? {
           kind: 'cancelled',
-          title: 'Refus à la livraison enregistré',
-          message: 'L’article a été remis en stock et le refus a été comptabilisé sur le profil de l’acheteur.',
+          title: 'L’acheteur a refusé le colis',
+          message: `${said ? `Raison donnée : « ${said} ». ` : ''}${back} Le refus compte dans la note de fiabilité de l’acheteur.`,
           money: 'Aucun paiement',
+          contest: true,
         }
       : {
           kind: 'cancelled',
