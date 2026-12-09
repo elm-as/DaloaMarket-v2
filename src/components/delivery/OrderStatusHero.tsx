@@ -176,7 +176,13 @@ export const OrderStatusHero: React.FC<OrderStatusHeroProps> = ({ order, role, u
         <ProgressBar done={1} total={1} tone="success" />
         {role === 'buyer' && userId && order.listing_id && (
           <div className="mt-4 border-t border-gray-100 pt-3.5 text-gray-900">
-            <InlineSellerRating userId={userId} sellerId={order.seller_id} listingId={order.listing_id} />
+            <InlineSellerRating
+              userId={userId}
+              sellerId={order.seller_id}
+              listingId={order.listing_id}
+              isPickup={isPickup}
+              driverId={isPickup ? null : delivery?.delivery_person_id ?? null}
+            />
           </div>
         )}
       </Shell>
