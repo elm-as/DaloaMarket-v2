@@ -7,6 +7,7 @@ import { useMessageRead } from '../../contexts/MessageReadContext';
 import { useOrderCount } from '../../contexts/OrderCountContext';
 import { useCart } from '../../contexts/CartContext';
 import Avatar from '../profile/Avatar';
+import FestiveLogoAccent from './FestiveLogoAccent';
 
 const AppBar: React.FC = () => {
   const location = useLocation();
@@ -46,7 +47,7 @@ const AppBar: React.FC = () => {
         {/* Logo icon only - no text */}
         <Link
           to="/"
-          className="flex items-center justify-center flex-shrink-0 active:scale-[0.92] transition-transform"
+          className="relative flex items-center justify-center flex-shrink-0 active:scale-[0.92] transition-transform"
           aria-label="Accueil"
           style={{ width: 38, height: 38 }}
         >
@@ -59,6 +60,7 @@ const AppBar: React.FC = () => {
           >
             <img src="/logo.png" alt="DaloaMarket" className="w-full h-full object-contain" />
           </div>
+          <FestiveLogoAccent />
         </Link>
 
         {/* Search trigger */}
@@ -176,13 +178,14 @@ const AppBar: React.FC = () => {
         {/* Logo + name */}
         <Link to="/" className="flex items-center gap-2.5 flex-shrink-0 mr-6">
           <div
-            className="flex items-center justify-center overflow-hidden"
+            className="relative flex items-center justify-center"
             style={{
               width: 36,
               height: 36,
             }}
           >
             <img src="/logo.png" alt="DaloaMarket" className="w-full h-full object-contain" />
+            <FestiveLogoAccent />
           </div>
           <span
             className="text-lg font-bold hidden xl:inline tracking-tight"

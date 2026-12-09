@@ -200,15 +200,16 @@ export function useCheckoutSubmit(params: CheckoutSubmitParams) {
     if (isCartMode) clearCart();
     const orderCount = result.order_ids?.length || 1;
     const firstOrderId = result.order_ids?.[0];
-    toast.success(
-      isShopPickup
-        ? orderCount > 1
-          ? 'Vos réservations en boutique ont été enregistrées ! Vous réglerez directement sur place.'
-          : 'Réservation enregistrée ! Vous réglerez le vendeur directement à sa boutique.'
-        : orderCount > 1
-          ? 'Vos commandes (Paiement à la livraison) ont été enregistrées ! Les vendeurs vont confirmer la disponibilité.'
-          : 'Commande enregistrée (Paiement à la livraison) ! Le vendeur va confirmer la disponibilité.'
-    );
+    // La page de confirmation explique déjà la suite : pas de toast en double.
+    // On garde un message seulement s'il y a plusieurs commandes (la page n'en montre qu'une).
+    if (orderCount > 1 || !firstOrderId) {
+      const what = isShopPickup ? 'réservation' : 'commande';
+      toast.success(
+        orderCount > 1
+          ? `${orderCount} ${what}s enregistrées. Retrouvez-les dans Mes commandes.`
+          : `${what[0].toUpperCase()}${what.slice(1)} enregistrée.`
+      );
+    }
     navigate(firstOrderId ? `/commande-confirmee/${firstOrderId}` : '/mes-commandes');
   };
 

@@ -7,6 +7,10 @@ import { usePageTitle } from '../hooks/usePageTitle';
 import { formatPrice, formatDate } from '../lib/utils';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { Button } from '../components/ui/Button';
+import { motion } from 'framer-motion';
+import { ConfettiBurst } from '../components/ui/ConfettiBurst';
+import { haptic } from '../lib/haptics';
+import { isFestiveSeason, festiveGreeting } from '../lib/season';
 
 interface ConfirmedOrderRow {
   id: string;
@@ -73,6 +77,11 @@ const OrderConfirmedPage: React.FC = () => {
     };
   }, [orderId, user?.id]);
 
+  // Petit moment de célébration, une seule fois, quand la page s'affiche.
+  useEffect(() => {
+    if (!loading) haptic('success');
+  }, [loading]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50/70">
@@ -91,8 +100,16 @@ const OrderConfirmedPage: React.FC = () => {
       <div className="mx-auto max-w-xl space-y-4">
         <div className="rounded-2xl border border-gray-200/80 bg-white p-6 shadow-xs">
           <div className="flex items-start gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <CheckCircle2 className="h-6 w-6" />
+            <div className="relative shrink-0">
+              <ConfettiBurst />
+              <motion.div
+                initial={{ scale: 0, rotate: -20 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+                className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200"
+              >
+                <CheckCircle2 className="h-6 w-6" />
+              </motion.div>
             </div>
             <div className="min-w-0 flex-1">
               <span className="inline-block rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
@@ -101,6 +118,11 @@ const OrderConfirmedPage: React.FC = () => {
               <h1 className="mt-1 text-lg font-bold text-gray-900">
                 Merci pour votre commande
               </h1>
+              {isFestiveSeason() && (
+                <p className="mt-0.5 text-xs font-medium text-orange-700">
+                  {festiveGreeting()} de la part de toute l’équipe DaloaMarket 🎄
+                </p>
+              )}
               <p className="mt-0.5 text-xs text-gray-600">
                 Référence :{' '}
                 <span className="font-mono font-bold text-gray-900 tabular-nums">
