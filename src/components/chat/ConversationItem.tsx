@@ -31,50 +31,32 @@ const ConversationItem: React.FC<ConversationItemProps> = ({ conversation }) => 
   const isSupport = listing_id === 'support' || !listing_id;
   const targetUrl = isSupport ? `/messages/support/${other_user.id}` : `/messages/${listing_id}/${other_user.id}`;
 
+  // Maquette Messages : nom et heure, l'article en petit, puis le dernier message.
   return (
-    <Link
-      to={targetUrl}
-      className={`flex items-center gap-3 px-4 py-4 bg-white rounded-3xl border active:scale-[0.98] transition-all shadow-lg shadow-gray-200/50 ${
-        unread_count > 0 ? 'border-orange-200 bg-orange-50/40' : 'border-gray-100 hover:bg-gray-50'
-      }`}
-    >
-      {/* Avatar avec point vert si non-lu */}
-      <div className="relative flex-shrink-0">
-        <Avatar
-          src={other_user.avatar}
-          name={other_user.full_name}
-          size="md"
-        />
-        {unread_count > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-orange-500 rounded-full border-2 border-white" />
-        )}
+    <Link to={targetUrl} className="flex min-h-[72px] items-center gap-3 px-4 py-3 hover:bg-gray-50">
+      <div className="flex-shrink-0">
+        <Avatar src={other_user.avatar} name={other_user.full_name} size="md" />
       </div>
 
-      {/* Content */}
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <h3 className={`text-sm truncate ${unread_count > 0 ? 'font-extrabold text-gray-900' : 'font-bold text-gray-800'}`}>
+          <h3 className={`truncate text-[15px] text-gray-900 ${unread_count > 0 ? 'font-bold' : 'font-semibold'}`}>
             {other_user.full_name}
           </h3>
-          <span className="text-[11px] text-gray-400 flex-shrink-0">
-            {timeAgo}
-          </span>
+          <span className={`flex-shrink-0 text-xs ${unread_count > 0 ? 'font-semibold text-[#E65100]' : 'text-gray-500'}`}>{timeAgo}</span>
         </div>
-        <p className="text-xs text-gray-500 truncate mt-0.5">
-          <span className="text-orange-600 font-bold">
-            {isSupport ? listing_title : `Re: ${listing_title}`}
-          </span>
-          {' · '}
-          {last_message}
-        </p>
+        <p className="truncate text-xs text-gray-500">{listing_title}</p>
+        <div className="flex items-center gap-2">
+          <p className={`min-w-0 flex-1 truncate text-[13px] ${unread_count > 0 ? 'font-semibold text-gray-900' : 'text-gray-600'}`}>
+            {last_message}
+          </p>
+          {unread_count > 0 && (
+            <span className="flex h-5 min-w-[20px] flex-shrink-0 items-center justify-center rounded-full bg-[#FF9800] px-1.5 text-[11px] font-bold text-white">
+              {unread_count > 99 ? '99+' : unread_count}
+            </span>
+          )}
+        </div>
       </div>
-
-      {/* Unread badge */}
-      {unread_count > 0 && (
-        <span className="min-w-[24px] h-[24px] bg-gradient-to-r from-orange-500 to-amber-600 text-white text-[11px] font-extrabold rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
-          {unread_count > 99 ? '99+' : unread_count}
-        </span>
-      )}
     </Link>
   );
 };

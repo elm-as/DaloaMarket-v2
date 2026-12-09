@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { Skeleton } from '../ui/Skeleton';
@@ -7,6 +8,7 @@ import { EmptyState } from '../ui/EmptyState';
 import ListingCard, { type ListingCardData } from '../listings/ListingCard';
 
 export const ProfileFavoritesTab: React.FC<{ userId: string }> = ({ userId }) => {
+  const navigate = useNavigate();
   const [favorites, setFavorites] = useState<ListingCardData[]>([]);
   const [favoritesLoading, setFavoritesLoading] = useState(true);
   const [favoritesError, setFavoritesError] = useState<string | null>(null);
@@ -87,8 +89,9 @@ export const ProfileFavoritesTab: React.FC<{ userId: string }> = ({ userId }) =>
       ) : favorites.length === 0 ? (
         <EmptyState
           icon={<Heart className="w-16 h-16 opacity-40" />}
-          title="Aucun favori"
-          description="Ajoutez des annonces à vos favoris pour les retrouver facilement."
+          title="Rien de gardé pour l'instant"
+          description="Touchez le cœur sur une annonce pour la retrouver ici."
+          action={{ label: 'Voir les nouveautés du jour', onClick: () => navigate('/search') }}
         />
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
