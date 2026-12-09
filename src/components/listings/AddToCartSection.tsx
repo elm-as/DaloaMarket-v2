@@ -122,21 +122,23 @@ export const AddToCartSection: React.FC<AddToCartSectionProps> = ({
       ) : (
         /* Pas encore dans le panier → sélecteur quantité + bouton ajouter */
         <div className="flex items-center gap-2">
-          <div className="flex items-center bg-gray-50 rounded-2xl overflow-hidden">
+          <div className="flex items-center rounded-2xl border border-gray-200 bg-white overflow-hidden">
             <button
               onClick={() => setQty(Math.max(1, qty - 1))}
               disabled={qty <= 1}
-              className="w-10 h-11 flex items-center justify-center text-lg font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-30 transition-colors"
+              aria-label="Une de moins"
+              className="w-11 h-[54px] flex items-center justify-center text-lg font-bold text-gray-700 hover:bg-gray-100 disabled:opacity-30 transition-colors"
             >
               −
             </button>
-            <span className="w-10 h-11 flex items-center justify-center text-[15px] font-extrabold text-gray-900">
+            <span className="w-8 h-[54px] flex items-center justify-center text-[15px] font-bold text-gray-900 tabular-nums">
               {qty}
             </span>
             <button
               onClick={() => setQty(Math.min(maxQty, qty + 1))}
               disabled={qty >= maxQty}
-              className="w-10 h-11 flex items-center justify-center text-lg font-bold text-orange-600 hover:bg-orange-50 disabled:opacity-30 transition-colors"
+              aria-label="Une de plus"
+              className="w-11 h-[54px] flex items-center justify-center text-lg font-bold text-[#E65100] hover:bg-[#FFF4E6] disabled:opacity-30 transition-colors"
             >
               +
             </button>
@@ -149,7 +151,7 @@ export const AddToCartSection: React.FC<AddToCartSectionProps> = ({
             loading={adding}
             disabled={isOutOfStock}
             onClick={handleAddToCart}
-            className="flex-1 h-11 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-600 font-extrabold shadow-lg shadow-orange-200/60"
+            className="flex-1 h-[54px] rounded-2xl bg-[#FF9800] text-base font-bold shadow-none"
           >
             {hasVariants && !selectedVariant ? 'Choisir une option' : 'Ajouter au panier'}
           </Button>
@@ -172,10 +174,10 @@ export const AddToCartSection: React.FC<AddToCartSectionProps> = ({
               state: { variantId: selectedVariant?.id },
             });
           }}
-          className="w-full h-11 rounded-2xl border-2 border-orange-500 bg-white hover:bg-orange-50/50 disabled:opacity-50 text-orange-600 font-extrabold text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98] shadow-xs"
+          className="w-full h-12 rounded-2xl border border-gray-200 bg-white hover:bg-gray-50 disabled:opacity-50 text-gray-900 font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
         >
           <CreditCard className="h-4 w-4" />
-          <span>Commander directement (Paiement sécurisé)</span>
+          <span>Commander tout de suite</span>
         </button>
       )}
 
@@ -183,7 +185,7 @@ export const AddToCartSection: React.FC<AddToCartSectionProps> = ({
       {itemCount > 0 && (
         <Link
           to="/panier"
-          className="group w-full h-11 px-4 rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50 to-orange-50 border border-orange-200/90 text-orange-900 font-extrabold text-xs flex items-center justify-between shadow-sm hover:shadow hover:border-orange-300 active:scale-[0.98] transition-all"
+          className="group w-full h-12 px-4 rounded-2xl bg-[#FFF4E6] border border-[#FFE0B2] text-gray-900 font-semibold text-sm flex items-center justify-between hover:border-[#FF9800] active:scale-[0.98] transition-all"
         >
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-xl bg-orange-500 text-white flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
@@ -203,7 +205,7 @@ export const AddToCartSection: React.FC<AddToCartSectionProps> = ({
                 <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
               </svg>
             </div>
-            <span className="text-gray-900 tracking-tight">Accéder à mon panier</span>
+            <span className="text-gray-900">Voir mon panier</span>
           </div>
 
           <div className="flex items-center gap-1.5">

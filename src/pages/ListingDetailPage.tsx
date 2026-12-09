@@ -157,9 +157,9 @@ const ListingDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/70 pb-32 lg:pb-8 relative">
+    <div className="min-h-screen bg-[#F8F9FA] pb-32 lg:pb-8 relative">
 
-      <div className="lg:px-6 lg:pt-6 lg:grid lg:grid-cols-[1fr_420px] lg:gap-8 lg:items-start">
+      <div className="mx-auto max-w-[1440px] lg:px-8 lg:pt-6 lg:grid lg:grid-cols-[1fr_420px] lg:gap-7 lg:items-start">
         <ListingGallery
           listing={listing}
           isOwner={!!isOwner}
@@ -171,7 +171,7 @@ const ListingDetailPage: React.FC = () => {
           unavailableReason={unavailableReason}
         />
 
-        <div className="relative z-10 px-4 lg:px-0 -mt-8 lg:mt-0 py-4 space-y-5">
+        <div className="relative z-10 px-4 lg:px-0 -mt-6 lg:mt-0 py-4 lg:pt-7 space-y-4">
           {/* Un seul signal, discret : l'ancien écran noir plein écran « VENDU »
               bloquait la page et doublonnait ce bandeau. */}
           {isSold && (
@@ -205,7 +205,7 @@ const ListingDetailPage: React.FC = () => {
 
           {/* CTA Achat / Panier visible sur grand écran (StickyBuyBar est lg:hidden) */}
           {!isSold && listing.user_id !== user?.id && (
-            <div className="hidden lg:block bg-white rounded-3xl p-4 shadow-lg shadow-gray-200/50 border border-gray-100">
+            <div className="hidden lg:block">
               <AddToCartSection
                 listing={listing}
                 selectedVariant={selectedVariant}

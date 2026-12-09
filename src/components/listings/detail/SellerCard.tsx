@@ -35,14 +35,14 @@ const SellerCard: React.FC<SellerCardProps> = ({ listing, isPro, currentUserId, 
     });
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-xl shadow-gray-200/50 border border-gray-100/90 space-y-4">
+    <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4">
       <Link to={sellerPath} className="flex items-center gap-3.5 no-underline group">
         <div className="relative flex-shrink-0">
           <Avatar
             src={isPro && listing.users?.shop_logo_url ? listing.users.shop_logo_url : listing.users?.avatar_url}
             name={shopName}
             size="lg"
-            className="ring-2 ring-orange-500/30 shadow-md"
+            className=""
           />
           {isPro && (
             <ProBadge iconOnly size="sm" className="absolute -bottom-1 -right-1" />
@@ -51,7 +51,7 @@ const SellerCard: React.FC<SellerCardProps> = ({ listing, isPro, currentUserId, 
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="font-black text-sm sm:text-base text-gray-900 truncate group-hover:text-orange-600 transition-colors">
+            <span className="text-[15px] font-bold text-gray-900 truncate group-hover:text-[#E65100] transition-colors">
               {shopName}
             </span>
             {isPro && <ProBadge size="xs" className="flex-shrink-0" />}
@@ -73,11 +73,11 @@ const SellerCard: React.FC<SellerCardProps> = ({ listing, isPro, currentUserId, 
         </div>
       </Link>
 
-      <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+      <div className="flex items-center gap-2">
         {!isOwnListing && (
           <button
             type="button"
-            className="flex-1 h-9 rounded-xl bg-gray-100/90 hover:bg-gray-200/80 text-gray-800 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all"
+            className="flex-1 h-11 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-900 font-semibold text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all"
             onClick={() => {
               if (!currentUserId) {
                 navigate('/login', { state: { from: `/listings/${listing.id}` } });
@@ -87,8 +87,8 @@ const SellerCard: React.FC<SellerCardProps> = ({ listing, isPro, currentUserId, 
               navigate(`/messages/${listing.id}/${listing.user_id}`);
             }}
           >
-            <MessageCircle className="h-3.5 w-3.5 text-gray-600" />
-            <span>Message</span>
+            <MessageCircle className="h-4 w-4 text-gray-700" />
+            <span>Écrire</span>
           </button>
         )}
 
@@ -101,7 +101,7 @@ const SellerCard: React.FC<SellerCardProps> = ({ listing, isPro, currentUserId, 
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackContact('whatsapp')}
-            className="w-9 h-9 flex-shrink-0 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center active:scale-[0.98] transition-all shadow-xs"
+            className="w-11 h-11 flex-shrink-0 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center active:scale-[0.98] transition-all shadow-xs"
             title="Contacter sur WhatsApp"
             aria-label="Contacter sur WhatsApp"
           >
@@ -112,10 +112,10 @@ const SellerCard: React.FC<SellerCardProps> = ({ listing, isPro, currentUserId, 
         <Link to={sellerPath} className="flex-1">
           <button
             type="button"
-            className="w-full h-9 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all border border-orange-200/60"
+            className="w-full h-11 rounded-xl bg-[#FFF4E6] hover:bg-[#FFE0B2]/60 text-[#E65100] font-semibold text-sm flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all border border-[#FFE0B2]"
           >
-            <Store className="h-3.5 w-3.5 text-orange-600" />
-            <span>Visiter la vitrine</span>
+            <Store className="h-4 w-4" />
+            <span>Voir la boutique</span>
           </button>
         </Link>
       </div>
