@@ -246,7 +246,7 @@ export const PromoBannersCarousel: React.FC = () => {
       aria-roledescription="carousel"
       aria-label="Affiches et offres DaloaMarket"
     >
-      <div className="mx-auto max-w-2xl lg:max-w-5xl">
+      <div className="mx-auto max-w-2xl lg:max-w-[1376px]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div className="lg:col-span-8 relative">
             {banners.length > 1 && (

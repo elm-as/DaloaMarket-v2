@@ -28,7 +28,7 @@ export const HomeForYouSection: React.FC<HomeForYouSectionProps> = ({ recommenda
 
   return (
     <section className="pt-3 pb-4" aria-labelledby="for-you-title">
-      <div className="max-w-5xl mx-auto lg:px-8">
+      <div className="max-w-[1440px] mx-auto lg:px-8">
         <div className="flex items-baseline justify-between gap-2 px-4 lg:px-1 mb-2.5">
           <div>
             <h2 id="for-you-title" className="text-base sm:text-lg font-bold tracking-tight text-gray-900">

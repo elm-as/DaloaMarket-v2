@@ -17,19 +17,20 @@ import {
   Tag,
   UtensilsCrossed,
   Zap,
+  Send,
 } from 'lucide-react';
 import { CATEGORIES, cn } from '../../lib/utils';
 import { Button } from '../ui/Button';
 
 export const CATEGORY_STYLE: Record<string, { icon: React.ReactNode; bg: string; border: string }> = {
-  fashion: { icon: <Shirt className="h-4 w-4" />, bg: 'bg-pink-50 text-pink-600', border: 'border-pink-200' },
-  electronics: { icon: <Monitor className="h-4 w-4" />, bg: 'bg-blue-50 text-blue-600', border: 'border-blue-200' },
-  home: { icon: <Home className="h-4 w-4" />, bg: 'bg-amber-50 text-amber-600', border: 'border-amber-200' },
-  vehicles: { icon: <Car className="h-4 w-4" />, bg: 'bg-red-50 text-red-600', border: 'border-red-200' },
-  beauty: { icon: <Sparkles className="h-4 w-4" />, bg: 'bg-fuchsia-50 text-fuchsia-600', border: 'border-fuchsia-200' },
-  sports: { icon: <Dumbbell className="h-4 w-4" />, bg: 'bg-emerald-50 text-emerald-600', border: 'border-emerald-200' },
-  books: { icon: <BookOpen className="h-4 w-4" />, bg: 'bg-cyan-50 text-cyan-600', border: 'border-cyan-200' },
-  food: { icon: <UtensilsCrossed className="h-4 w-4" />, bg: 'bg-orange-50 text-orange-600', border: 'border-orange-200' },
+  fashion: { icon: <Shirt className="h-[18px] w-[18px]" />, bg: 'bg-pink-50 text-pink-600', border: 'border-pink-200' },
+  electronics: { icon: <Monitor className="h-[18px] w-[18px]" />, bg: 'bg-blue-50 text-blue-600', border: 'border-blue-200' },
+  home: { icon: <Home className="h-[18px] w-[18px]" />, bg: 'bg-amber-50 text-amber-600', border: 'border-amber-200' },
+  vehicles: { icon: <Car className="h-[18px] w-[18px]" />, bg: 'bg-red-50 text-red-600', border: 'border-red-200' },
+  beauty: { icon: <Sparkles className="h-[18px] w-[18px]" />, bg: 'bg-fuchsia-50 text-fuchsia-600', border: 'border-fuchsia-200' },
+  sports: { icon: <Dumbbell className="h-[18px] w-[18px]" />, bg: 'bg-emerald-50 text-emerald-600', border: 'border-emerald-200' },
+  books: { icon: <BookOpen className="h-[18px] w-[18px]" />, bg: 'bg-cyan-50 text-cyan-600', border: 'border-cyan-200' },
+  food: { icon: <UtensilsCrossed className="h-[18px] w-[18px]" />, bg: 'bg-orange-50 text-orange-600', border: 'border-orange-200' },
 };
 
 interface HomeLocationWarningProps {
@@ -73,7 +74,7 @@ export const HomeSearchBar: React.FC = () => (
         aria-label="Rechercher une annonce"
       >
         <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-orange-50 text-orange-600 flex-shrink-0">
-          <Search className="h-4 w-4" />
+          <Search className="h-[18px] w-[18px]" />
         </div>
         <span className="flex-1 truncate text-xs sm:text-sm font-semibold text-gray-400">
           Rechercher un produit, un quartier...
@@ -89,57 +90,66 @@ interface HomeCategoryStripProps {
   onSelectCategory: (category: string) => void;
 }
 
+const SHORT_LABEL: Record<string, string> = {
+  fashion: 'Mode',
+  electronics: 'Électronique',
+  home: 'Maison',
+  vehicles: 'Véhicules',
+  beauty: 'Beauté',
+  sports: 'Sports',
+  books: 'Livres',
+  food: 'Alimentation',
+  digital: 'Numérique',
+};
+
+const chip =
+  'flex h-[52px] shrink-0 items-center gap-2.5 rounded-[14px] border px-3.5 text-sm font-semibold transition-colors active:scale-[0.98] whitespace-nowrap';
+const chipOff = 'border-gray-200 bg-white text-gray-900 hover:border-[#FFE0B2]';
+const chipOn = 'border-[#FF9800] bg-[#FFF4E6] text-[#BF360C]';
+
+/** Catégories (maquettes Accueil et Web) : défilement sur téléphone, grille sur ordinateur, plus « Envoyer un colis ». */
 export const HomeCategoryStrip: React.FC<HomeCategoryStripProps> = ({
   selectedCategory,
   onSelectCategory,
 }) => (
   <section className="pt-3 pb-1">
-    <div className="px-4 lg:px-8 max-w-5xl mx-auto">
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1.5 pt-0.5 -mx-4 px-4 sm:mx-0 sm:px-0">
-        <button
-          type="button"
-          onClick={() => onSelectCategory('all')}
-          aria-pressed={selectedCategory === 'all'}
-          className={cn(
-            'flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-all active:scale-95 whitespace-nowrap shadow-2xs',
-            selectedCategory === 'all'
-              ? 'bg-gradient-to-r from-orange-500 via-primary to-amber-600 text-white shadow-xs font-black'
-              : 'border border-gray-200/80 bg-white text-gray-700 hover:border-orange-300 hover:text-primary'
-          )}
-        >
-          <Search className={cn('h-3.5 w-3.5', selectedCategory === 'all' ? 'text-white' : 'text-primary')} />
-          <span>Toutes</span>
-        </button>
+    <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(160px,1fr))] lg:gap-2.5 lg:overflow-visible lg:px-0">
+      <button
+        type="button"
+        onClick={() => onSelectCategory('all')}
+        aria-pressed={selectedCategory === 'all'}
+        className={cn(chip, selectedCategory === 'all' ? chipOn : chipOff)}
+      >
+        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-gray-100 text-gray-700">
+          <Search className="h-[18px] w-[18px]" />
+        </span>
+        Tout
+      </button>
 
-        {CATEGORIES.map((cat) => {
-          const isSelected = selectedCategory === cat.id;
-          const style = CATEGORY_STYLE[cat.id] || {
-            icon: <Tag className="h-3.5 w-3.5" />,
-            bg: 'text-primary',
-            border: 'border-orange-100',
-          };
+      {CATEGORIES.map((cat) => {
+        const isSelected = selectedCategory === cat.id;
+        const style = CATEGORY_STYLE[cat.id] || { icon: <Tag className="h-[18px] w-[18px]" />, bg: 'bg-orange-50 text-primary', border: 'border-orange-100' };
+        return (
+          <button
+            key={cat.id}
+            type="button"
+            onClick={() => onSelectCategory(cat.id)}
+            aria-pressed={isSelected}
+            title={cat.label}
+            className={cn(chip, isSelected ? chipOn : chipOff)}
+          >
+            <span className={cn('flex h-8 w-8 items-center justify-center rounded-[10px]', style.bg)}>{style.icon}</span>
+            {SHORT_LABEL[cat.id] || cat.label}
+          </button>
+        );
+      })}
 
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => onSelectCategory(cat.id)}
-              aria-pressed={isSelected}
-              className={cn(
-                'flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-all active:scale-95 whitespace-nowrap shadow-2xs',
-                isSelected
-                  ? 'bg-gradient-to-r from-orange-500 via-primary to-amber-600 text-white shadow-xs font-black'
-                  : 'border border-gray-200/80 bg-white text-gray-700 hover:border-orange-300 hover:text-primary'
-              )}
-            >
-              <span className={cn('flex items-center justify-center', isSelected ? 'text-white' : style.bg)}>
-                {style.icon}
-              </span>
-              <span>{cat.label}</span>
-            </button>
-          );
-        })}
-      </div>
+      <Link to="/express" className={cn(chip, chipOff, 'no-underline')}>
+        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#E5F0FF] text-[#0066CC]">
+          <Send className="h-[18px] w-[18px]" />
+        </span>
+        Envoyer un colis
+      </Link>
     </div>
   </section>
 );
@@ -147,7 +157,7 @@ export const HomeCategoryStrip: React.FC<HomeCategoryStripProps> = ({
 export const HomeBottomBanners: React.FC = () => (
   <>
     <section className="px-4 pb-6">
-      <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className="max-w-[1376px] mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <Link
           to="/express"
           className="flex items-center justify-between gap-2.5 px-4 py-3 bg-gradient-to-r from-orange-500 to-amber-600 text-white rounded-2xl shadow-xs no-underline active:scale-[0.99] hover:opacity-95 transition-all group"
@@ -183,7 +193,7 @@ export const HomeBottomBanners: React.FC = () => (
     </section>
 
     <section className="px-4 pb-12">
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-[1376px] mx-auto">
         <div className="rounded-3xl bg-gradient-to-br from-primary via-orange-600 to-amber-600 p-6 sm:p-8 text-center text-white shadow-xl shadow-orange-500/20">
           <h2 className="text-lg sm:text-2xl font-black mb-2 tracking-tight">
             Vous avez un article à vendre ?

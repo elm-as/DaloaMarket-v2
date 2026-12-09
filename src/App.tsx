@@ -197,7 +197,7 @@ function AppContent() {
         <Route path="/suivi/:orderId" element={wrapPrivate(<OrderTrackingPage />)} />
         <Route path="/commande-confirmee/:orderId" element={wrapPrivate(<OrderConfirmedPage />)} />
         <Route path="/mes-revenus" element={showMonetisation ? wrapPrivate(<MesRevenusPage />) : <Navigate to="/" replace />} />
-        <Route path="/panier" element={wrapPrivate(<PanierPage />)} />
+        <Route path="/panier" element={<AppLayout><PanierPage /></AppLayout>} />
         <Route path="/map-test" element={<AdminRoute><AppLayout><MapTestPage /></AppLayout></AdminRoute>} />
         <Route path="/boutique" element={wrapPrivate(<ShopSettingsPage />)} />
         <Route path="/mes-commandes" element={wrapPrivate(<MesCommandesPage />)} />

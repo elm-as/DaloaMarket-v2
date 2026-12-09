@@ -82,9 +82,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       qty = 1,
       variant,
     }: AddToCartPayload) => {
-      if (!userRef.current) {
-        throw new Error("Veuillez vous connecter pour ajouter des articles au panier");
-      }
+      // Sans compte, le panier vit sur l'appareil (localStorage) : la connexion est demandée au moment de commander.
       setItems((prev) => {
         const existingIndex = prev.findIndex(
           (item) => item.listing_id === listingId && (item.variant_id || null) === (variant?.id || null)

@@ -56,7 +56,7 @@ export const WebFlashDealsSection: React.FC = () => {
 
   return (
     <section id="flash-deals-section" aria-label="Offres promotionnelles" className="px-4 pt-3 pb-1">
-      <div className="mx-auto max-w-2xl lg:max-w-5xl">
+      <div className="mx-auto max-w-2xl lg:max-w-[1376px]">
         <div className="no-scrollbar flex items-stretch gap-3 overflow-x-auto pb-1">
           {deals.map((item) => {
             const photo = item.photos?.[0] || '';

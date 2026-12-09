@@ -1,20 +1,43 @@
-import React, { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Search, MessageSquare, User, Home, Plus, ShoppingCart, Package, Shield } from 'lucide-react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Search, MessageSquare, Plus, ShoppingCart, Package, Shield, MapPin, Store, ChevronDown } from 'lucide-react';
 import { useSupabase } from '../../hooks/useSupabase';
 import { useMessageRead } from '../../contexts/MessageReadContext';
 import { useOrderCount } from '../../contexts/OrderCountContext';
 import { useCart } from '../../contexts/CartContext';
+import { useDistrict } from '../../lib/district';
+import { DistrictSheet } from '../home/DistrictSheet';
 import Avatar from '../profile/Avatar';
 import FestiveLogoAccent from './FestiveLogoAccent';
 
+const Badge: React.FC<{ n: number; tone?: 'orange' | 'red' }> = ({ n, tone = 'orange' }) =>
+  n > 0 ? (
+    <span
+      className={`absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white ${tone === 'red' ? 'bg-[#DC2626]' : 'bg-[#FF9800]'}`}
+    >
+      {n > 9 ? '9+' : n}
+    </span>
+  ) : null;
+
+const iconBtn = 'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-900 transition-colors';
+
+/**
+ * En-tête (maquettes Accueil et Web) :
+ * - téléphone : « Livré à » + commandes + panier, puis la recherche ;
+ * - ordinateur : logo, recherche, quartier, Vendre, messages, commandes, panier, compte.
+ */
 const AppBar: React.FC = () => {
   const location = useLocation();
   const { user, userProfile, isAdmin } = useSupabase();
   const { unreadCount, refreshUnread } = useMessageRead();
   const { activeOrderCount, refreshOrderCount } = useOrderCount();
   const { itemCount } = useCart();
+  const district = useDistrict();
+  const [districtOpen, setDistrictOpen] = useState(false);
+  const navigate = useNavigate();
+  // Compte avec un quartier enregistré : on le change dans les réglages (c'est lui qui fait foi).
+  const changeDistrict = () =>
+    (userProfile as { district?: string | null } | null)?.district ? navigate('/settings?tab=boutique') : setDistrictOpen(true);
 
   useEffect(() => {
     refreshUnread();
@@ -25,347 +48,171 @@ const AppBar: React.FC = () => {
   const isCreateListing = location.pathname === '/create-listing';
   const isListingDetail = /^\/(listings|l)\/[^/]+/.test(location.pathname);
   const isSearchPage = location.pathname === '/search';
+  const isHome = location.pathname === '/';
   const hideOnMobile = isChatPage || isCreateListing || isListingDetail || isSearchPage;
+  const where = district ? `${district}, Daloa` : 'Daloa';
+  const active = (path: string) => (location.pathname === path ? 'bg-[#FFF4E6] text-[#E65100]' : 'bg-gray-100 hover:bg-gray-200');
+
+  const ordersLink = user && (
+    <Link
+      to="/mes-commandes"
+      className={`${iconBtn} ${active('/mes-commandes')}`}
+      aria-label={activeOrderCount > 0 ? `Mes commandes, ${activeOrderCount} en cours` : 'Mes commandes'}
+      title="Mes commandes"
+    >
+      <Package className="h-5 w-5" />
+      <Badge n={activeOrderCount} />
+    </Link>
+  );
+  const cartLink = (
+    <Link
+      to="/panier"
+      className={`${iconBtn} ${active('/panier')}`}
+      aria-label={`Panier, ${itemCount} article${itemCount > 1 ? 's' : ''}`}
+      title="Panier"
+    >
+      <ShoppingCart className="h-5 w-5" />
+      <Badge n={itemCount} />
+    </Link>
+  );
+  const adminLink = user && isAdmin && (
+    <Link
+      to="/admin"
+      className={`${iconBtn} border border-purple-200 bg-purple-50 text-purple-700`}
+      aria-label="Console Administration"
+      title="Admin"
+    >
+      <Shield className="h-5 w-5" />
+    </Link>
+  );
 
   return (
-    <header
-      className={`sticky top-0 z-50 ${hideOnMobile ? 'hidden lg:block' : 'block'}`}
-      style={{
-        paddingTop: 'env(safe-area-inset-top, 0px)',
-      }}
-    >
-      {/* MOBILE BAR - shown on <lg screens */}
-      <div
-        className="lg:hidden flex items-center w-full px-3 gap-2 h-14"
-        style={{
-          background: 'rgba(248,249,250,0.82)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(0,0,0,0.06)',
-        }}
-      >
-        {/* Logo icon only - no text */}
-        <Link
-          to="/"
-          className="relative flex items-center justify-center flex-shrink-0 active:scale-[0.92] transition-transform"
-          aria-label="Accueil"
-          style={{ width: 38, height: 38 }}
-        >
-          <div
-            className="flex items-center justify-center overflow-hidden"
-            style={{
-              width: 34,
-              height: 34,
-            }}
-          >
-            <img src="/logo.png" alt="DaloaMarket" className="w-full h-full object-contain" />
-          </div>
-          <FestiveLogoAccent />
-        </Link>
-
-        {/* Search trigger */}
-        <Link
-          to="/search"
-          className="flex-1 flex items-center h-9 rounded-full px-3 gap-2 active:scale-[0.98] transition-transform max-w-md mx-auto"
-          style={{
-            background: 'rgba(0,0,0,0.04)',
-            border: '1px solid rgba(0,0,0,0.06)',
-          }}
-          aria-label="Rechercher"
-        >
-          <Search style={{ width: 17, height: 17, color: 'var(--color-on-surface-variant)', opacity: 0.55, flexShrink: 0 }} />
-          <span className="text-sm truncate" style={{ color: 'var(--color-on-surface-variant)', opacity: 0.45 }}>
-            Rechercher un produit...
-          </span>
-        </Link>
-
-        {/* Actions mobiles : Panier + Commandes */}
-        <div className="flex items-center gap-0.5 flex-shrink-0">
-          {user && (
-            <Link
-              to="/panier"
-              className="relative flex items-center justify-center rounded-xl active:scale-[0.92] transition-transform"
-              style={{ width: 40, height: 40 }}
-              aria-label={`Panier${itemCount > 0 ? ` (${itemCount} articles)` : ''}`}
+    <header className={`sticky top-0 z-50 ${hideOnMobile ? 'hidden lg:block' : 'block'}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+      {/* TÉLÉPHONE */}
+      <div className="border-b border-gray-100 bg-[#F8F9FA]/95 px-3 pb-2.5 pt-2 backdrop-blur lg:hidden">
+        <div className="flex items-center gap-1.5">
+          {isHome ? (
+            <button
+              type="button"
+              onClick={changeDistrict}
+              className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 rounded-xl px-1 text-left"
+              aria-label={`Livré à ${where}, changer de quartier`}
             >
-              <ShoppingCart
-                style={{
-                  width: 21,
-                  height: 21,
-                  color: location.pathname === '/panier' ? 'var(--color-primary)' : 'var(--color-on-surface-variant)',
-                  opacity: location.pathname === '/panier' ? 1 : 0.7,
-                }}
-                strokeWidth={location.pathname === '/panier' ? 2.5 : 2}
-              />
-              {itemCount > 0 && (
-                <motion.span
-                  className="absolute top-0.5 right-0.5 min-w-[17px] h-[17px] bg-[var(--color-primary)] text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 ring-2 ring-white"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 500 }}
-                >
-                  {itemCount > 99 ? '99+' : itemCount}
-                </motion.span>
-              )}
+              <MapPin className="h-[18px] w-[18px] shrink-0 text-[#E65100]" />
+              <span className="min-w-0">
+                <span className="block text-[11px] leading-tight text-gray-500">Livré à</span>
+                <span className="flex items-center gap-1 truncate text-[15px] font-bold leading-tight text-gray-900">
+                  {where}
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-gray-500" />
+                </span>
+              </span>
+            </button>
+          ) : (
+            <Link to="/" className="flex min-h-[44px] flex-1 items-center gap-2" aria-label="Accueil">
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#FF9800]">
+                <Store className="h-5 w-5 text-white" />
+                <FestiveLogoAccent />
+              </span>
+              <span className="text-[17px] font-extrabold text-gray-900">DaloaMarket</span>
             </Link>
           )}
-
-          {user && (
-            <Link
-              to="/mes-commandes"
-              className="relative flex items-center justify-center rounded-xl active:scale-[0.92] transition-transform"
-              style={{ width: 40, height: 40 }}
-              aria-label={`Commandes${activeOrderCount > 0 ? ` (${activeOrderCount} en cours)` : ''}`}
-            >
-              <Package
-                style={{
-                  width: 21,
-                  height: 21,
-                  color: location.pathname === '/mes-commandes' ? 'var(--color-primary)' : 'var(--color-on-surface-variant)',
-                  opacity: location.pathname === '/mes-commandes' ? 1 : 0.7,
-                }}
-                strokeWidth={location.pathname === '/mes-commandes' ? 2.5 : 2}
-              />
-              {activeOrderCount > 0 && (
-                <motion.span
-                  className="absolute top-0.5 right-0.5 min-w-[17px] h-[17px] bg-[var(--color-primary)] text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 ring-2 ring-white"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 500 }}
-                >
-                  {activeOrderCount > 99 ? '99+' : activeOrderCount}
-                </motion.span>
-              )}
-            </Link>
-          )}
-
-          {user && isAdmin && (
-            <Link
-              to="/admin"
-              className="relative flex items-center justify-center rounded-xl active:scale-[0.92] transition-transform"
-              style={{ width: 38, height: 38, color: '#9333EA', background: '#FAF5FF', border: '1px solid #E9D5FF' }}
-              aria-label="Console Administration"
-              title="Admin"
-            >
-              <Shield style={{ width: 19, height: 19 }} />
-            </Link>
-          )}
-
+          {ordersLink}
+          {cartLink}
+          {adminLink}
           {!user && (
             <Link
               to="/login"
-              className="flex items-center justify-center rounded-xl active:scale-[0.92] transition-all"
-              style={{
-                width: 42,
-                height: 42,
-                background: 'var(--color-primary-50)',
-                color: 'var(--color-primary)',
-              }}
-              aria-label="Connexion"
+              state={{ from: location.pathname + location.search }}
+              className="flex h-11 shrink-0 items-center rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-900"
             >
-              <User style={{ width: 20, height: 20 }} />
+              Se connecter
             </Link>
           )}
         </div>
+        {isHome && (
+          <Link
+            to="/search"
+            className="mt-2 flex h-12 items-center gap-2.5 rounded-2xl border border-gray-200 bg-white px-4 text-[15px] text-gray-500"
+            aria-label="Chercher un article ou une boutique"
+          >
+            <Search className="h-5 w-5" />
+            <span className="truncate">Chercher un article, une boutique</span>
+          </Link>
+        )}
       </div>
 
-      {/* DESKTOP BAR - shown on lg: screens */}
-      <div className="hidden lg:block w-full bg-white border-b border-gray-100 shadow-sm">
-        <div
-          className="flex items-center w-full px-8 h-16 mx-auto"
-          style={{ maxWidth: 'var(--container-max-width)' }}
-        >
-        {/* Logo + name */}
-        <Link to="/" className="flex items-center gap-2.5 flex-shrink-0 mr-6">
-          <div
-            className="relative flex items-center justify-center"
-            style={{
-              width: 36,
-              height: 36,
-            }}
-          >
-            <img src="/logo.png" alt="DaloaMarket" className="w-full h-full object-contain" />
-            <FestiveLogoAccent />
-          </div>
-          <span
-            className="text-lg font-bold hidden xl:inline tracking-tight"
-            style={{ color: 'var(--color-on-surface)' }}
-          >
+      {/* ORDINATEUR */}
+      <div className="hidden border-b border-gray-200 bg-white lg:block">
+        <div className="mx-auto flex h-[72px] max-w-[1440px] items-center gap-5 px-8">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5 text-xl font-extrabold text-gray-900" aria-label="Accueil DaloaMarket">
+            <span className="relative flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#FF9800]">
+              <Store className="h-5 w-5 text-white" />
+              <FestiveLogoAccent />
+            </span>
             DaloaMarket
-          </span>
-        </Link>
-
-        {/* Search bar - fills remaining center space */}
-        <Link
-          to="/search"
-          className="flex-1 flex items-center h-10 lg:h-11 rounded-full px-4 gap-2 max-w-2xl bg-gray-50 border border-gray-200 hover:border-[var(--color-primary)]/30 hover:bg-white transition-colors"
-        >
-          <Search
-            style={{
-              width: 18,
-              height: 18,
-              color: 'var(--color-on-surface-variant)',
-              opacity: 0.5,
-            }}
-          />
-          <span
-            className="text-sm"
-            style={{ color: 'var(--color-on-surface-variant)', opacity: 0.5 }}
-          >
-            Rechercher un produit...
-          </span>
-        </Link>
-
-        {/* Right nav links - evenly spaced */}
-        <div className="flex items-center gap-2 flex-shrink-0 ml-6">
-          <Link
-            to="/"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
-            style={{
-              color: location.pathname === '/' ? 'var(--color-primary)' : 'var(--color-on-surface-variant)',
-              background: location.pathname === '/' ? 'var(--color-primary-50)' : 'transparent',
-            }}
-          >
-            <Home style={{ width: 18, height: 18 }} />
-            <span className="hidden xl:inline">Accueil</span>
           </Link>
+
+          <Link
+            to="/search"
+            className="flex h-11 max-w-[520px] flex-1 items-center gap-2.5 rounded-xl bg-gray-100 px-3.5 text-[15px] text-gray-500 hover:bg-gray-200/70"
+          >
+            <Search className="h-[18px] w-[18px]" />
+            Chercher un article, une boutique
+          </Link>
+
+          <button
+            type="button"
+            onClick={changeDistrict}
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-900 hover:bg-gray-50"
+            aria-label={`Livré à ${where}, changer de quartier`}
+          >
+            <MapPin className="h-4 w-4 text-[#E65100]" />
+            {district || 'Mon quartier'}
+          </button>
+
+          <span className="flex-1" />
 
           <Link
             to="/create-listing"
-            className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-white transition-all active:scale-[0.97]"
-            style={{
-              background: 'var(--gradient-primary)',
-              boxShadow: '0 2px 8px rgba(255,127,0,0.35)',
-            }}
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-[#FF9800] px-4 text-sm font-bold text-white hover:bg-[#F57C00]"
           >
-            <Plus style={{ width: 18, height: 18 }} />
-            <span>Vendre</span>
+            <Plus className="h-[18px] w-[18px]" />
+            Vendre
           </Link>
-
           {user && (
-            <Link
-              to="/panier"
-              className="relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
-              style={{
-                color: location.pathname === '/panier' ? 'var(--color-primary)' : 'var(--color-on-surface-variant)',
-                background: location.pathname === '/panier' ? 'var(--color-primary-50)' : 'transparent',
-              }}
-            >
-              <ShoppingCart style={{ width: 18, height: 18 }} />
-              <span className="hidden xl:inline">Panier</span>
-              {itemCount > 0 && (
-                <motion.span
-                  className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-[var(--color-primary)] text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 500 }}
-                >
-                  {itemCount > 99 ? '99+' : itemCount}
-                </motion.span>
-              )}
+            <Link to="/messages" className={`${iconBtn} ${active('/messages')}`} aria-label={unreadCount > 0 ? `Messages, ${unreadCount} non lus` : 'Messages'} title="Messages">
+              <MessageSquare className="h-5 w-5" />
+              <Badge n={unreadCount} tone="red" />
             </Link>
           )}
-
-          {user && (
-            <Link
-              to="/mes-commandes"
-              className="relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
-              style={{
-                color: location.pathname === '/mes-commandes' ? 'var(--color-primary)' : 'var(--color-on-surface-variant)',
-                background: location.pathname === '/mes-commandes' ? 'var(--color-primary-50)' : 'transparent',
-              }}
-            >
-              <Package style={{ width: 18, height: 18 }} />
-              <span className="hidden xl:inline">Commandes</span>
-              {activeOrderCount > 0 && (
-                <motion.span
-                  className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-[var(--color-primary)] text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 500 }}
-                >
-                  {activeOrderCount > 99 ? '99+' : activeOrderCount}
-                </motion.span>
-              )}
-            </Link>
-          )}
-
-          {user && (
-            <Link
-              to="/messages"
-              className="relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
-              style={{
-                color: location.pathname === '/messages' ? 'var(--color-primary)' : 'var(--color-on-surface-variant)',
-                background: location.pathname === '/messages' ? 'var(--color-primary-50)' : 'transparent',
-              }}
-            >
-              <MessageSquare style={{ width: 18, height: 18 }} />
-              <span className="hidden xl:inline">Messages</span>
-              {unreadCount > 0 && (
-                <motion.span
-                  className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] bg-[#EF4444] text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 500 }}
-                >
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </motion.span>
-              )}
-            </Link>
-          )}
-
-          {user && isAdmin && (
-            <Link
-              to="/admin"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 transition-colors border border-purple-200/80"
-              style={{
-                color: location.pathname.startsWith('/admin') ? '#6B21A8' : '#7E22CE',
-                background: location.pathname.startsWith('/admin') ? '#F3E8FF' : '#FAF5FF',
-              }}
-              title="Console Administration"
-            >
-              <Shield style={{ width: 17, height: 17, color: '#9333EA' }} />
-              <span className="hidden xl:inline">Admin</span>
-            </Link>
-          )}
-
+          {ordersLink}
+          {cartLink}
+          {adminLink}
           {user ? (
             <Link
               to="/profile"
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
-              style={{
-                color: location.pathname === '/profile' ? 'var(--color-primary)' : 'var(--color-on-surface-variant)',
-                background: location.pathname === '/profile' ? 'var(--color-primary-50)' : 'transparent',
-              }}
+              className={`flex h-11 shrink-0 items-center gap-2 rounded-xl px-2 ${location.pathname === '/profile' ? 'bg-[#FFF4E6]' : 'hover:bg-gray-100'}`}
+              aria-label="Moi"
+              title="Moi"
             >
-              <Avatar
-                src={userProfile?.avatar_url}
-                name={userProfile?.full_name || user.email}
-                size="sm"
-              />
-              <span
-                className="hidden xl:inline text-xs max-w-[80px] truncate"
-                style={{ color: 'var(--color-on-surface-variant)' }}
-              >
-                {userProfile?.full_name || 'Profil'}
+              <Avatar src={userProfile?.avatar_url} name={userProfile?.full_name || user.email} size="sm" />
+              <span className="hidden max-w-[96px] truncate text-sm font-semibold text-gray-900 xl:inline">
+                {userProfile?.full_name?.split(' ')[0] || 'Moi'}
               </span>
             </Link>
           ) : (
             <Link
               to="/login"
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-              style={{
-                color: 'var(--color-primary)',
-                background: 'var(--color-primary-50)',
-              }}
+              state={{ from: location.pathname + location.search }}
+              className="flex h-11 shrink-0 items-center rounded-xl border border-gray-200 px-3.5 text-sm font-semibold text-gray-900 hover:bg-gray-50"
             >
-              <User style={{ width: 18, height: 18 }} />
-              <span>Connexion</span>
+              Se connecter
             </Link>
           )}
         </div>
       </div>
-      </div>
+
+      <DistrictSheet open={districtOpen} onClose={() => setDistrictOpen(false)} />
     </header>
   );
 };
