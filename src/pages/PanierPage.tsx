@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ShoppingBag, Truck, Info } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, Truck } from 'lucide-react';
+import { GROUPED_STOP_FEE } from '../lib/delivery';
+import { formatPrice } from '../lib/utils';
 import toast from 'react-hot-toast';
 import { haptic } from '../lib/haptics';
 import { undoToast } from '../lib/undoToast';
@@ -41,6 +43,9 @@ const PanierPage: React.FC = () => {
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [stockMap, setStockMap] = useState<Record<string, number>>({});
   const [sellerCount, setSellerCount] = useState(1);
+  // Panier groupé par boutique (maquette Panier) : annonce → vendeur, vendeur → nom et quartier.
+  const [sellerOf, setSellerOf] = useState<Record<string, string>>({});
+  const [sellers, setSellers] = useState<Record<string, { name: string; district?: string | null }>>({});
 
   useEffect(() => {
     const listingIds = [...new Set(cartItems.map((i) => i.listing_id))];
@@ -73,6 +78,24 @@ const PanierPage: React.FC = () => {
 
         setStockMap(map);
         setSellerCount(uniqueSellers.size || 1);
+        const owners: Record<string, string> = {};
+        (data as ListingRow[]).forEach((l) => {
+          if (l.user_id) owners[l.id] = l.user_id;
+        });
+        setSellerOf(owners);
+        if (uniqueSellers.size > 0) {
+          supabase
+            .from('users')
+            .select('id, shop_name, full_name, district')
+            .in('id', [...uniqueSellers])
+            .then(({ data: rows }) => {
+              const next: Record<string, { name: string; district?: string | null }> = {};
+              ((rows as any[]) || []).forEach((u) => {
+                next[u.id] = { name: String(u.shop_name || u.full_name || 'Boutique').trim(), district: u.district };
+              });
+              setSellers(next);
+            });
+        }
 
         cartItems.forEach((item) => {
           const listing = dbListings.get(item.listing_id);
@@ -142,7 +165,7 @@ const PanierPage: React.FC = () => {
           <div className="mx-auto flex max-w-4xl items-center gap-3">
             <Link
               to="/"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-50"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50"
               aria-label="Retour"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -165,25 +188,23 @@ const PanierPage: React.FC = () => {
   }
 
   return (
-    <motion.div className="min-h-screen bg-stone-50 pb-28 pb-safe" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div className="min-h-screen bg-[#F8F9FA] pb-28 pb-safe" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <header className="border-b border-stone-200 bg-white px-4 py-3.5">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-50"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50"
               aria-label="Retour"
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Sélection</p>
-              <h1 className="text-lg font-extrabold text-stone-900">Mon panier</h1>
+              <h1 className="text-xl font-extrabold text-gray-900">
+                Panier · {cartItems.length} article{cartItems.length > 1 ? 's' : ''}
+              </h1>
             </div>
           </div>
-          <span className="rounded-md border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-bold text-stone-700 tabular-nums">
-            {cartItems.length} article{cartItems.length > 1 ? 's' : ''}
-          </span>
         </div>
       </header>
 
@@ -191,36 +212,53 @@ const PanierPage: React.FC = () => {
         <div className="mb-4 space-y-2.5 lg:mb-0">
           <PendingOrderBanner className="mb-3" />
 
-          <AnimatePresence>
-            {cartItems.map((item) => (
-              <CartItemRow
-                key={item.id}
-                item={item}
-                limits={{ maxQty: getItemMaxQty(item), isRemoving: removingId === item.id }}
-                actions={{ onQuantityChange: handleQuantityChange, onRemove: handleRemove }}
-              />
-            ))}
-          </AnimatePresence>
-
-          {sellerCount > 1 ? (
-            <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950">
-              <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-700" />
-              <div className="leading-snug">
-                <p className="font-bold text-emerald-900">
-                  Livraison groupée multi-marchands ({sellerCount} boutiques)
-                </p>
-                <p className="mt-0.5 text-[11px] text-emerald-800">
-                  Vos articles sont mutualisés en une course unique (+300 FCFA par boutique supplémentaire au lieu de {sellerCount} courses complètes).
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white p-2.5 text-xs text-stone-700">
-              <Truck className="h-4 w-4 flex-shrink-0 text-[var(--color-primary)]" />
-              <p>
-                <span className="font-semibold">Livraison & Retrait :</span> Frais calculés selon votre quartier à l'étape suivante.
+          {sellerCount > 1 && (
+            <div className="rounded-2xl border border-[#FFE0B2] bg-[#FFF4E6] p-3.5">
+              <p className="flex items-center gap-2 text-[15px] font-bold text-gray-900">
+                <Truck className="h-[18px] w-[18px] shrink-0 text-[#E65100]" />
+                Un seul livreur passe chez les {sellerCount} vendeurs.
+              </p>
+              <p className="mt-0.5 pl-[26px] text-[13px] text-gray-700">
+                +{formatPrice(GROUPED_STOP_FEE)} par boutique en plus, au lieu d’une livraison par boutique.
               </p>
             </div>
+          )}
+
+          {(() => {
+            const groups: { key: string; items: typeof cartItems }[] = [];
+            cartItems.forEach((item) => {
+              const key = sellerOf[item.listing_id] || 'unknown';
+              const g = groups.find((x) => x.key === key);
+              if (g) g.items.push(item);
+              else groups.push({ key, items: [item] });
+            });
+            return groups.map((g) => (
+              <section key={g.key} className="space-y-2">
+                {sellers[g.key] && (
+                  <p className="px-1 pt-1 text-sm font-bold text-gray-900">
+                    {sellers[g.key].name}
+                    {sellers[g.key].district && <span className="font-normal text-gray-500"> · {sellers[g.key].district}</span>}
+                  </p>
+                )}
+                <AnimatePresence>
+                  {g.items.map((item) => (
+                    <CartItemRow
+                      key={item.id}
+                      item={item}
+                      limits={{ maxQty: getItemMaxQty(item), isRemoving: removingId === item.id }}
+                      actions={{ onQuantityChange: handleQuantityChange, onRemove: handleRemove }}
+                    />
+                  ))}
+                </AnimatePresence>
+              </section>
+            ));
+          })()}
+
+          {sellerCount <= 1 && (
+            <p className="flex items-center gap-2 px-1 text-[13px] text-gray-600">
+              <Truck className="h-4 w-4 shrink-0 text-[#E65100]" />
+              Le prix de la livraison dépend de votre quartier, vous le voyez avant de confirmer.
+            </p>
           )}
         </div>
 

@@ -27,6 +27,8 @@ export const BUYER_FEE_RATE = 0.02; // 2% frais de service acheteur (sécurisati
 export const SELLER_FEE_RATE = 0.035;
 export const PRO_SELLER_FEE_RATE = 0.025;
 export const DRIVER_FEE_RATE = 0.10;
+/** Livraison groupée : prix par boutique en plus (copie de groupedDelivery.additionalStopFee dans packages/config/src/pricing.ts). */
+export const GROUPED_STOP_FEE = 300;
 
 export function calculateDeliveryFee(distanceKm: number): number {
   const baseFee = DELIVERY_MIN;
