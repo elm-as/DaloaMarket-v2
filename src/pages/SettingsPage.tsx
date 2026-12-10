@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, User, Store, ChevronRight, LogOut } from 'lucide-react';
 import { useSupabase } from '../hooks/useSupabase';
+import { useNotificationPrefs, type NotificationPrefKey } from '../hooks/useNotificationPrefs';
 
 import { usePageTitle } from '../hooks/usePageTitle';
 import { cn } from '../lib/utils';
@@ -18,10 +19,18 @@ const getSettingsTabFromParam = (param: string | null): TabId => {
   return 'compte';
 };
 
+// Maquette Réglages, bloc « Être prévenu ».
+const NOTIF_ROWS: { key: NotificationPrefKey; label: string; sub: string }[] = [
+  { key: 'order_updates', label: 'Ma commande avance', sub: 'Vendeur, livreur, livraison' },
+  { key: 'price_drops', label: 'Baisses de prix', sub: 'Sur mes favoris' },
+  { key: 'weekly_deals', label: 'Bons plans', sub: 'Promos et nouveautés de DaloaMarket' },
+];
+
 const SettingsPage: React.FC = () => {
   usePageTitle('Paramètres');
   const navigate = useNavigate();
   const { signOut } = useSupabase();
+  const { prefs, loaded: notifLoaded, toggle: toggleNotif } = useNotificationPrefs();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [activeTab, setActiveTab] = useState<TabId>(() => getSettingsTabFromParam(searchParams.get('tab')));
@@ -58,6 +67,34 @@ const SettingsPage: React.FC = () => {
         </button>
         <h1 className="text-2xl font-extrabold text-gray-900">Réglages</h1>
       </div>
+
+      <section className="px-4 pt-4">
+        <p className="mb-2 px-1 text-xs font-bold tracking-wide text-gray-500">ÊTRE PRÉVENU</p>
+        <div className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-200 bg-white">
+          {NOTIF_ROWS.map((r) => {
+            const on = prefs[r.key];
+            return (
+              <button
+                key={r.key}
+                type="button"
+                role="switch"
+                aria-checked={on}
+                disabled={!notifLoaded}
+                onClick={() => toggleNotif(r.key)}
+                className="flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50 disabled:opacity-60"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] text-gray-900">{r.label}</span>
+                  <span className="block text-[13px] text-gray-500">{r.sub}</span>
+                </span>
+                <span className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors', on ? 'bg-[#FF9800]' : 'bg-gray-300')}>
+                  <span className={cn('absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow transition-all', on ? 'left-[23px]' : 'left-[3px]')} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       <div className="px-4 pb-2 pt-3">
         <div className="grid grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1" role="tablist">
