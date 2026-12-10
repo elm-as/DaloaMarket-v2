@@ -124,10 +124,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // ─── Utilitaires ────────────────────────────────────────────────────────────
 
 const norm = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 const fcfa = (n: number) =>
-  `${Math.round(n).toLocaleString("fr-FR").replace(/[  ]/g, " ")} FCFA`;
+  `${Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ")} FCFA`;
 
 const cut = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n - 1) + "…");
 
@@ -473,7 +473,7 @@ async function handleOnboarding(s: Session, m: Incoming) {
       await setState(s.phone, "signup_email", { resume, full_name: name });
       await sendText(
         to,
-        `Merci ${firstName(name)} ! *2/2 — Quelle est ton adresse e-mail ?*\n\nElle te servira à te connecter sur l'app et le site (avec « Mot de passe oublié »).`,
+        `Merci ${firstName(name)} ! *2/2 — Quelle est ton adresse e-mail ?*\n\nCe sera ton identifiant sur l'app et le site.`,
       );
       return;
     }
