@@ -53,6 +53,7 @@ import {
   MesTransactionsPage,
   MessagesPage,
   NotificationsPage,
+  FetesPage,
   MyStatsPage,
   OrderConfirmedPage,
   OrderTrackingPage,
@@ -181,6 +182,8 @@ function AppContent() {
         <Route path="/listings/:id" element={<AppLayout><ListingDetailPage /></AppLayout>} />
         <Route path="/create-listing" element={wrapPrivate(<ListingCreatePage />)} />
         <Route path="/notifications" element={<AppLayout><NotificationsPage /></AppLayout>} />
+        <Route path="/fetes" element={<AppLayout><FetesPage /></AppLayout>} />
+        <Route path="/noel" element={<AppLayout><FetesPage /></AppLayout>} />
         <Route path="/messages" element={wrapPrivate(<MessagesPage />)} />
         <Route path="/messages/:listingId/:userId" element={wrapPrivate(<ChatPage />)} />
         <Route path="/messages/:userId" element={wrapPrivate(<ChatPage />)} />

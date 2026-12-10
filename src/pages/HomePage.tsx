@@ -25,6 +25,7 @@ import { DistrictSheet } from '../components/home/DistrictSheet';
 import { useSupabase } from '../hooks/useSupabase';
 import { isFestiveSeason, festiveGreeting } from '../lib/season';
 import { FestiveGreetingCard } from '../components/home/FestiveGreetingCard';
+import { GiftsTeaser } from '../components/fetes/GiftsTeaser';
 
 const HomePage: React.FC = () => {
   useSEO('Accueil', {
@@ -76,6 +77,7 @@ const HomePage: React.FC = () => {
         )}
 
         <FestiveGreetingCard />
+        <GiftsTeaser />
 
         <HomeActiveOrderCard />
 
