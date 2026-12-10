@@ -94,6 +94,7 @@ const GREETINGS = new Set([
   "yo", "hey", "start", "debut", "accueil", "aide", "help", "0",
 ]);
 const CANCEL = new Set(["annuler", "stop", "retour", "quitter", "cancel"]);
+const PASSWORD_WORDS = new Set(["mot de passe", "mdp", "password"]);
 
 /** Mots ignorés dans une recherche : « je cherche un frigo pas cher » → « frigo ». */
 const STOPWORDS = new Set([
@@ -508,9 +509,12 @@ async function handleOnboarding(s: Session, m: Incoming) {
       }
       await db.from("whatsapp_sessions").update({ user_id: data.user.id }).eq("phone", s.phone);
       await setState(s.phone, "menu", {});
-      await sendText(
+      await sendPasswordLink(
         to,
-        `🎉 Compte créé, bienvenue ${firstName(s.draft.full_name)} !\n\nPour te connecter plus tard sur ${SITE} ou l'app, utilise « Mot de passe oublié » avec *${email}*.`,
+        email,
+        `🎉 Compte créé, bienvenue ${firstName(s.draft.full_name)} !\n\n` +
+          `Pour te connecter aussi sur ${SITE} et l'app, choisis ton mot de passe 👇\n` +
+          `Ton identifiant : *${email}*`,
       );
       return resumeAfterLogin({ ...s, user_id: data.user.id, state: "menu", draft: {} }, to, resume, s.draft.full_name);
     }
@@ -1027,12 +1031,54 @@ async function showMyListings(s: Session, to: string) {
   );
 }
 
-async function showAccount(s: Session, to: string, user: { full_name: string | null; email: string; district: string | null }) {
+async function showAccount(s: Session, to: string, user: { id: string; full_name: string | null; email: string; district: string | null }) {
+  const fromBot = await createdByBot(user.id);
   await sendButtons(
     to,
     `👤 *Mon compte*\n\nNom : ${user.full_name ?? "—"}\nE-mail : ${maskEmail(user.email)}\nQuartier : ${user.district ?? "—"}\n\nGère ton profil sur ${SITE}`,
-    [{ id: "unlink", title: "Délier WhatsApp" }, { id: "menu", title: "🏠 Menu" }],
+    [
+      ...(fromBot ? [{ id: "password", title: "🔑 Mot de passe" }] : []),
+      { id: "unlink", title: "Délier WhatsApp" },
+      { id: "menu", title: "🏠 Menu" },
+    ],
   );
+}
+
+/**
+ * Seuls les comptes créés ici reçoivent un lien de mot de passe par WhatsApp :
+ * pour eux, le numéro est la seule preuve d'identité. Un compte relié depuis
+ * l'app a déjà son mot de passe, et « Mot de passe oublié » passe par l'e-mail.
+ */
+async function createdByBot(userId: string) {
+  const { data, error } = await db.auth.admin.getUserById(userId);
+  if (error) console.error("[wa] lecture compte auth", error);
+  return data?.user?.user_metadata?.signup_source === "whatsapp";
+}
+
+/**
+ * Bouton vers la page « Nouveau mot de passe » du site. Le lien porte un jeton
+ * de récupération à usage unique : la page le vérifie (verifyOtp), ce qui
+ * connecte la personne et confirme son e-mail, puis elle choisit son mot de passe.
+ */
+async function sendPasswordLink(to: string, email: string, body: string) {
+  const { data, error } = await db.auth.admin.generateLink({ type: "recovery", email });
+  const hash = data?.properties?.hashed_token;
+  if (error || !hash) {
+    console.error("[wa] lien mot de passe", error);
+    await sendText(to, `${body}\n\n😕 Le lien n'a pas pu être créé. Sur ${SITE}, utilise « Mot de passe oublié » avec ton e-mail.`);
+    return;
+  }
+  const url = `${SITE}/auth/update-password?token_hash=${encodeURIComponent(hash)}&type=recovery`;
+  await wa({
+    to,
+    type: "interactive",
+    interactive: {
+      type: "cta_url",
+      body: { text: cut(body, 1024) },
+      footer: { text: "Lien à usage unique, valable peu de temps" },
+      action: { name: "cta_url", parameters: { display_text: "🔑 Mot de passe", url } },
+    },
+  });
 }
 
 const HELP =
@@ -1046,7 +1092,8 @@ const HELP =
   "Appuie sur *Vendre* et réponds aux questions (titre, prix, photos…). Ton annonce est en ligne en 2 minutes.\n\n" +
   "⌨️ *Mots utiles*\n" +
   "• *menu* : revenir à l'accueil\n" +
-  "• *annuler* : arrêter ce que tu fais\n\n" +
+  "• *annuler* : arrêter ce que tu fais\n" +
+  "• *mot de passe* : choisir ton mot de passe pour le site et l'app\n\n" +
   `🌐 ${SITE}`;
 
 // ─── Routeur ────────────────────────────────────────────────────────────────
@@ -1131,9 +1178,11 @@ async function handleMessage(raw: any) {
   if (!user) {
     if (id === "signup" || (ONBOARDING.has(s.state) && !id)) return handleOnboarding(s, m);
     if (needsAccount(id)) return startOnboarding(s, to, id);
+    if (!id && PASSWORD_WORDS.has(word) && !ONBOARDING.has(s.state)) return startOnboarding(s, to, "account");
     if (id === "unlink") return showMenu(to, null, true);
   } else {
-    switch (id) {
+    const typedPassword = !id && PASSWORD_WORDS.has(word) && !s.state.startsWith("sell_");
+    switch (typedPassword ? "password" : id) {
       case "sell":
         return startSell(s, to);
       case "orders":
@@ -1145,6 +1194,12 @@ async function handleMessage(raw: any) {
       case "account":
         await setState(s.phone, "menu", {});
         return showAccount(s, to, user);
+      case "password":
+        await setState(s.phone, "menu", {});
+        if (!(await createdByBot(user.id))) {
+          return sendText(to, `Ton compte a été créé sur l'app. Pour changer ton mot de passe, va sur ${SITE} et utilise « Mot de passe oublié ».`);
+        }
+        return sendPasswordLink(to, user.email, "🔑 Appuie sur le bouton pour choisir ton nouveau mot de passe.");
       case "signup": // ancien bouton, compte déjà relié
         return showMenu(to, name);
       case "unlink":

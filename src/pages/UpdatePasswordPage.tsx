@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
@@ -18,9 +18,26 @@ interface UpdatePasswordData {
 export default function UpdatePasswordPage() {
   usePageTitle('Nouveau mot de passe');
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const tokenHash = params.get('token_hash');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // Lien envoyé par le bot WhatsApp : le jeton est vérifié ici, au chargement,
+  // pour qu'un simple aperçu du lien ne le consomme pas.
+  const [verifying, setVerifying] = useState(!!tokenHash);
+
+  useEffect(() => {
+    if (!tokenHash) return;
+    supabase.auth
+      .verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+      .then(({ error }) => {
+        if (error) {
+          setErrorMsg('Ce lien a expiré ou a déjà servi. Sur WhatsApp, écris « mot de passe » pour en recevoir un nouveau.');
+        }
+        setVerifying(false);
+      });
+  }, [tokenHash]);
 
   const {
     register,
@@ -136,8 +153,8 @@ export default function UpdatePasswordPage() {
               color="primary"
               size="lg"
               fullWidth
-              loading={loading}
-              disabled={loading}
+              loading={loading || verifying}
+              disabled={loading || verifying}
               className="rounded-2xl bg-[#FF9800] font-extrabold text-white shadow-lg active:scale-[0.98] mt-2"
               icon={<KeyRound size={18} />}
             >
