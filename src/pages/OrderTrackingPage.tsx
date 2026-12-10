@@ -22,6 +22,7 @@ import { OrderTrackingHeader } from '../components/delivery/OrderTrackingHeader'
 import { OrderStatusHero } from '../components/delivery/OrderStatusHero';
 import { SellerSection } from '../components/delivery/SellerSection';
 import { BuyerSection } from '../components/delivery/BuyerSection';
+import { GiftOrderCard } from '../components/delivery/GiftOrderCard';
 import { WebDeliveryRadarCard } from '../components/delivery/WebDeliveryRadarCard';
 import { friendlyError } from '../lib/messages';
 import type { Order } from '../types/order';
@@ -272,6 +273,10 @@ const OrderTrackingPage: React.FC = () => {
               destLng={(order as any).delivery_lng ?? null}
               onDriverLocation={setLiveDriverPos}
             />
+          )}
+
+          {!isCancelledOrDisputed && (isBuyer || isSeller || isDeliveryPerson) && (
+            <GiftOrderCard order={order as any} role={isBuyer ? 'buyer' : isSeller ? 'seller' : 'driver'} />
           )}
 
           {!isCancelledOrDisputed && (

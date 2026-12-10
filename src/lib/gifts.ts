@@ -79,3 +79,49 @@ export function saveOpenedGifts(ids: string[]): void {
     /* stockage indisponible : les paquets se referment au prochain passage */
   }
 }
+
+/* ── « Offrir » : acheter et faire livrer à quelqu'un d'autre ─────────────── */
+
+/** Destinataire d'un cadeau, envoyé au serveur avec le paiement. */
+export interface GiftRecipient {
+  recipient_name: string;
+  recipient_phone: string;
+  message?: string;
+}
+
+/** Garde les 10 chiffres d'un numéro ivoirien (accepte +225 et les espaces). */
+export function normalizeCiPhone(raw: string): string {
+  let d = raw.replace(/\D/g, '');
+  if (d.startsWith('225') && d.length === 13) d = d.slice(3);
+  return d;
+}
+
+/** Message d'erreur, ou null si le destinataire est complet (mêmes règles que le serveur). */
+export function giftRecipientError(g: GiftRecipient): string | null {
+  if (g.recipient_name.trim().length < 2) return 'Indiquez le prénom de la personne qui reçoit le cadeau.';
+  if (!/^0\d{9}$/.test(normalizeCiPhone(g.recipient_phone))) {
+    return 'Le numéro doit avoir 10 chiffres, par exemple 07 07 12 34 56.';
+  }
+  return null;
+}
+
+/** Affichage « 07 07 12 34 56 ». */
+export function formatCiPhone(digits: string): string {
+  return normalizeCiPhone(digits).replace(/(\d{2})(?=\d)/g, '$1 ').trim();
+}
+
+/** Lien WhatsApp vers le destinataire, avec le code de remise et le mot de l'acheteur. */
+export function giftCodeWhatsAppUrl(opts: {
+  recipientName: string;
+  recipientPhone: string;
+  fromName?: string | null;
+  message?: string | null;
+  code: string;
+}): string {
+  const from = opts.fromName?.trim().split(/\s+/)[0];
+  const text =
+    `Bonjour ${opts.recipientName} ! ${from ? `${from} t'offre` : 'On t’offre'} un cadeau 🎁 sur DaloaMarket.` +
+    (opts.message ? `\n« ${opts.message} »` : '') +
+    `\n\nUn livreur DaloaDelivery va t'appeler pour te le remettre. Donne-lui ce code une fois le cadeau en main : ${opts.code}`;
+  return `https://wa.me/225${normalizeCiPhone(opts.recipientPhone)}?text=${encodeURIComponent(text)}`;
+}

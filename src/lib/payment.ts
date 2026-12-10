@@ -126,7 +126,9 @@ export interface CreateOrderResponse {
 
 export const createOrder = async (
   input: CreateOrderInput,
-  orderInputs?: CreateOrderInput[]
+  orderInputs?: CreateOrderInput[],
+  /** « Offrir » : livré au destinataire (payé en ligne seulement). */
+  gift?: { recipient_name: string; recipient_phone: string; message?: string } | null
 ): Promise<CreateOrderResponse> => {
   if (!PAYMENT_API_URL) {
     throw new Error("Configuration invalide: VITE_PAYMENT_API_URL non definie");
@@ -141,6 +143,7 @@ export const createOrder = async (
     orderInputs: orderInputs && orderInputs.length > 0 ? orderInputs : [input],
     quoteId: input.quoteId,
     daloaCashDiscount: input.daloaCashDiscount || 0,
+    ...(gift ? { gift } : {}),
   });
 
   if (res) {

@@ -180,6 +180,25 @@ export const AddToCartSection: React.FC<AddToCartSectionProps> = ({
           <span>Commander tout de suite</span>
         </button>
       )}
+      {/* « Offrir » : payé ici par Mobile Money, livré à quelqu'un d'autre. Lien secondaire. */}
+      {listing.accepts_delivery && !isOutOfStock && (
+        <button
+          type="button"
+          onClick={() => {
+            if (hasVariants && !selectedVariant) {
+              promptOptionSelection();
+              return;
+            }
+            const variantQuery = selectedVariant?.id ? `&variant=${encodeURIComponent(selectedVariant.id)}` : '';
+            navigate(`/checkout/${listing.id}?cadeau=1${variantQuery}`, {
+              state: { variantId: selectedVariant?.id },
+            });
+          }}
+          className="flex min-h-[44px] w-full items-center justify-center text-sm font-semibold text-[#E65100] hover:underline"
+        >
+          🎁 Offrir à quelqu'un
+        </button>
+      )}
 
       {/* Bouton d'accès au panier élégant et pro */}
       {itemCount > 0 && (

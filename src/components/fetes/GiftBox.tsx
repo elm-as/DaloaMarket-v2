@@ -111,7 +111,9 @@ export const GiftBox: React.FC<{
             <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-[#E65100]">🎁 {hint}</span>
           </Link>
           <div className="space-y-1.5 p-2.5">
-            <p className="line-clamp-2 text-[13px] font-semibold leading-snug text-gray-900">{gift.title}</p>
+            <Link to={`/listings/${gift.id}`} className="line-clamp-2 text-[13px] font-semibold leading-snug text-gray-900 hover:underline">
+              {gift.title}
+            </Link>
             <p className="text-[16px] font-black text-gray-900">
               {price}
               {gift.original_price && gift.original_price > gift.price && (
@@ -119,21 +121,23 @@ export const GiftBox: React.FC<{
               )}
             </p>
             <div className="flex gap-1.5">
+              {/* « Offrir » : on l'achète et on le fait livrer à quelqu'un. « Partager » envoie juste l'idée. */}
               <Link
-                to={`/listings/${gift.id}`}
+                to={`/checkout/${gift.id}?cadeau=1`}
                 className="flex h-10 flex-1 items-center justify-center rounded-xl bg-[#FF9800] text-[13px] font-bold text-white hover:bg-[#FB8C00]"
+                aria-label={`Offrir ${gift.title} à quelqu'un`}
               >
-                Voir
+                Offrir
               </Link>
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(giftShareText(gift, price))}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-gray-200 bg-white text-[13px] font-semibold text-gray-900 hover:bg-gray-50"
-                aria-label={`Offrir ${gift.title} sur WhatsApp`}
+                aria-label={`Partager ${gift.title} sur WhatsApp`}
               >
                 <WhatsAppIcon size={15} className="fill-[#25D366]" />
-                Offrir
+                Partager
               </a>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { MapPin, Store, Truck } from 'lucide-react';
+import { Gift, MapPin, Store, Truck } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { useSupabase } from '../hooks/useSupabase';
 import { useSystemSettings } from '../hooks/useSystemSettings';
@@ -15,6 +15,8 @@ import { CheckoutStepHeader } from '../components/checkout/CheckoutStepHeader';
 import { CheckoutStepMode } from '../components/checkout/CheckoutStepMode';
 import { CheckoutStepAddress } from '../components/checkout/CheckoutStepAddress';
 import { CheckoutStepPayment } from '../components/checkout/CheckoutStepPayment';
+import { GiftRecipientCard } from '../components/checkout/GiftRecipientCard';
+import { formatCiPhone, giftRecipientError, type GiftRecipient } from '../lib/gifts';
 
 const DoneRow: React.FC<{ icon: React.ReactNode; label: string; value: string; sub?: string; onEdit: () => void }> = ({
   icon,
@@ -44,9 +46,13 @@ const CheckoutPage: React.FC = () => {
   const { user, userProfile } = useSupabase();
   const { phaseConfig, paymentConfig } = useSystemSettings();
   const { items: cartItems, clearCart, removeFromCart, updateQuantity } = useCart();
-  usePageTitle('Commander');
-
   const isCartMode = !listingId || listingId === 'cart';
+  // « Offrir » (?cadeau=1) : un seul article, livré à quelqu'un d'autre, payé par Mobile Money.
+  const giftRequested = !isCartMode && searchParams.get('cadeau') === '1';
+  const [gift, setGift] = React.useState<GiftRecipient>({ recipient_name: '', recipient_phone: '', message: '' });
+  const [giftError, setGiftError] = React.useState<string | null>(null);
+  usePageTitle(giftRequested ? 'Offrir' : 'Commander');
+
   const stateVariantId =
     !isCartMode && location.state && typeof location.state === 'object'
       ? (location.state as { variantId?: string }).variantId
@@ -64,6 +70,22 @@ const CheckoutPage: React.FC = () => {
     paymentConfig: paymentConfig as Record<string, any> | null,
     cart: { items: cartItems, removeFromCart, updateQuantity },
   });
+
+  const isGift = giftRequested && !data.isDigital;
+  const giftBlocked: string | null = !isGift
+    ? null
+    : data.onlineDisabled
+      ? 'Le paiement Mobile Money est suspendu pour le moment. Un cadeau se paie toujours en ligne : réessayez un peu plus tard.'
+      : !data.loading && data.deliveryMode === 'pickup'
+        ? 'Cette boutique ne livre pas à domicile. Vous ne pouvez pas faire livrer ce cadeau.'
+        : null;
+
+  // Le mode cadeau commence à « Livrer à » et ne propose que Mobile Money.
+  React.useEffect(() => {
+    if (!isGift || data.loading || giftBlocked) return;
+    if (data.step === 1) data.setStep(2);
+    if (data.paymentMethod !== 'online') data.setPaymentMethod('online');
+  }, [isGift, data.loading, giftBlocked, data.step, data.paymentMethod]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { paying, handlePay } = useCheckoutSubmit({
     user: user as any,
@@ -94,6 +116,7 @@ const CheckoutPage: React.FC = () => {
     setStep: data.setStep,
     setAddressError: data.setAddressError,
     bumpQuoteNonce: data.bumpQuoteNonce,
+    gift: isGift ? gift : null,
   });
 
   if (data.loading) {
@@ -136,6 +159,22 @@ const CheckoutPage: React.FC = () => {
     );
   }
 
+  if (giftBlocked) {
+    return (
+      <div className="min-h-screen bg-stone-50">
+        <div className="mx-4 max-w-lg pt-10 md:mx-auto">
+          <Card className="rounded-xl border border-stone-200 p-6">
+            <EmptyState
+              title="Impossible d'offrir pour l'instant"
+              description={giftBlocked}
+              action={{ label: "Retour à l'article", onClick: () => navigate(`/listings/${listingId}`) }}
+            />
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <motion.div
       className="min-h-screen bg-[#F8F9FA] pb-28 pb-safe"
@@ -144,16 +183,25 @@ const CheckoutPage: React.FC = () => {
       transition={{ duration: 0.25 }}
     >
       <CheckoutStepHeader
-        title="Commander"
+        title={isGift ? 'Offrir' : 'Commander'}
         step={data.step}
         deliveryMode={data.deliveryMode}
-        onBack={data.handleHeaderBack}
+        onBack={isGift && data.step === 2 ? () => navigate(-1) : data.handleHeaderBack}
         onSelectStep={data.handleSelectStep}
       />
 
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-5">
         {/* Une seule page (maquette Commander) : les choix déjà faits restent visibles, avec « Modifier ». */}
-        {data.step > 1 && !data.isDigital && (
+        {isGift && (
+          <div className="flex items-center gap-3 rounded-[18px] border border-[#FFE0B2] bg-[#FFF4E6] p-4">
+            <Gift className="h-5 w-5 shrink-0 text-[#E65100]" />
+            <p className="text-[14px] text-gray-800">
+              Vous payez maintenant. Le livreur remet le cadeau à la personne, sans parler du prix.
+            </p>
+          </div>
+        )}
+
+        {data.step > 1 && !data.isDigital && !isGift && (
           <DoneRow
             icon={data.deliveryMode === 'pickup' ? <Store className="h-5 w-5 text-[#E65100]" /> : <Truck className="h-5 w-5 text-[#E65100]" />}
             label="Mode"
@@ -164,9 +212,9 @@ const CheckoutPage: React.FC = () => {
         {data.step === 3 && data.deliveryMode !== 'pickup' && !data.isDigital && (
           <DoneRow
             icon={<MapPin className="h-5 w-5 text-[#E65100]" />}
-            label="Livrer à"
+            label={isGift ? `Cadeau pour ${gift.recipient_name.trim()}` : 'Livrer à'}
             value={[data.deliveryDistrict, data.deliveryAddress].filter(Boolean).join(', ') || 'Adresse à préciser'}
-            sub={(userProfile as { phone?: string } | null)?.phone || undefined}
+            sub={isGift ? formatCiPhone(gift.recipient_phone) : (userProfile as { phone?: string } | null)?.phone || undefined}
             onEdit={() => data.setStep(2)}
           />
         )}
@@ -197,6 +245,17 @@ const CheckoutPage: React.FC = () => {
               },
               onContinue: () => data.setStep(data.deliveryMode === 'pickup' ? 3 : 2),
             }}
+          />
+        )}
+
+        {data.step === 2 && isGift && (
+          <GiftRecipientCard
+            value={gift}
+            onChange={(next) => {
+              setGift(next);
+              if (giftError) setGiftError(null);
+            }}
+            error={giftError}
           />
         )}
 
@@ -235,8 +294,18 @@ const CheckoutPage: React.FC = () => {
                 data.setDeliveryAddress(address);
                 if (data.addressError) data.setAddressError(false);
               },
-              onBack: () => data.setStep(1),
-              onNext: data.handleStep2Next,
+              onBack: () => (isGift ? navigate(-1) : data.setStep(1)),
+              onNext: () => {
+                if (isGift) {
+                  const err = giftRecipientError(gift);
+                  if (err) {
+                    setGiftError(err);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                  }
+                }
+                data.handleStep2Next();
+              },
             }}
           />
         )}
@@ -253,9 +322,10 @@ const CheckoutPage: React.FC = () => {
               paymentMethod: data.paymentMethod,
               onlineDisabled: data.onlineDisabled,
               paymentNotice: (paymentConfig as { notice?: string } | null)?.notice,
-              isPickupAllowed: data.isPickupAllowed,
-              isCodAllowed: data.isCodAllowed,
-              isCodBlocked: data.isCodBlocked,
+              // Cadeau : Mobile Money seulement, le destinataire ne paie jamais.
+              isPickupAllowed: isGift ? false : data.isPickupAllowed,
+              isCodAllowed: isGift ? false : data.isCodAllowed,
+              isCodBlocked: isGift ? false : data.isCodBlocked,
               codBlockedFormattedDate: data.codBlockedFormattedDate,
               isSelfCheckout: data.isSelfCheckout,
               quoteStatus: data.quoteStatus,

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { supabase } from '../../lib/supabase';
 import { QUOTE_RETRY_REASONS } from '../../lib/payment';
+import { giftRecipientError, normalizeCiPhone, type GiftRecipient } from '../../lib/gifts';
 import type { CartItem } from '../../contexts/CartContext';
 import type { ListingVariant } from '../../types/listing';
 import {
@@ -44,6 +45,8 @@ interface CheckoutSubmitParams {
   setStep: (step: CheckoutStep) => void;
   setAddressError: (val: boolean) => void;
   bumpQuoteNonce: () => void;
+  /** Mode « Offrir » : destinataire du cadeau (paiement en ligne obligatoire). */
+  gift?: GiftRecipient | null;
 }
 
 function resolveCodErrorMessage(reason?: string): string {
@@ -266,7 +269,8 @@ export function useCheckoutSubmit(params: CheckoutSubmitParams) {
       return;
     }
 
-    const result = await createOrder({
+    const result = await createOrder(
+      {
       buyer_id: user!.id,
       listing_id: listing!.id,
       variant_id: requestedVariantId,
@@ -278,7 +282,16 @@ export function useCheckoutSubmit(params: CheckoutSubmitParams) {
       amount: totals.total,
       quoteId,
       daloaCashDiscount: totals.applicableDaloaCash,
-    });
+      },
+      undefined,
+      params.gift
+        ? {
+            recipient_name: params.gift.recipient_name.trim(),
+            recipient_phone: normalizeCiPhone(params.gift.recipient_phone),
+            message: params.gift.message?.trim() || undefined,
+          }
+        : null
+    );
     if (!result.payment_url) throw new Error('Aucune URL de paiement reçue');
     window.location.href = result.payment_url;
   };
@@ -286,6 +299,19 @@ export function useCheckoutSubmit(params: CheckoutSubmitParams) {
   const handlePay = async () => {
     const { user, paymentMethod, isCartMode, clearCart, bumpQuoteNonce } = params;
     if (!user || !validateBeforeSubmit()) return;
+    if (params.gift) {
+      // Un cadeau se paie toujours en ligne : le destinataire ne paie jamais.
+      const giftErr = giftRecipientError(params.gift);
+      if (giftErr) {
+        toast.error(giftErr);
+        params.setStep(2);
+        return;
+      }
+      if (paymentMethod !== 'online') {
+        toast.error('Un cadeau se paie par Mobile Money.');
+        return;
+      }
+    }
 
     const isTestUser = Boolean(
       user.is_test_user ||

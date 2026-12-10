@@ -1,3 +1,4 @@
+import { giftCodeWhatsAppUrl } from '../../lib/gifts';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -32,6 +33,9 @@ export const BuyerSection: React.FC<{ order: Order; onChanged: () => void }> = (
     ? order.delivery_assignment[0]
     : (order.delivery_assignment as any);
   const otp = delivery?.delivery_otp;
+  // « Offrir » : le destinataire reçoit le colis et donne le code au livreur.
+  const giftOrder = order as { is_gift?: boolean; recipient_name?: string | null; recipient_phone?: string | null; gift_message?: string | null };
+  const giftName = giftOrder.is_gift ? giftOrder.recipient_name || 'la personne' : null;
 
   const isPickup = order.delivery_mode === 'pickup' || order.delivery_mode === 'pickup_point';
   const isCashAtShop = order.payment_method === 'cash_at_shop';
@@ -232,9 +236,11 @@ export const BuyerSection: React.FC<{ order: Order; onChanged: () => void }> = (
                 <p className="text-[11px] text-gray-500">
                   {isPickup
                     ? 'Valable seulement dans cette boutique, après vérification de votre article'
-                    : (order as any).delivery_group_id
-                      ? 'Un seul code pour toutes les boutiques. À donner une fois tout en main.'
-                      : "À donner au livreur à l'arrivée"}
+                    : giftName
+                      ? `${giftName} le donne au livreur une fois le cadeau en main. Envoyez-le-lui.`
+                      : (order as any).delivery_group_id
+                        ? 'Un seul code pour toutes les boutiques. À donner une fois tout en main.'
+                        : "À donner au livreur à l'arrivée"}
                 </p>
               </div>
               <button
@@ -259,6 +265,23 @@ export const BuyerSection: React.FC<{ order: Order; onChanged: () => void }> = (
                 </motion.div>
               )}
             </AnimatePresence>
+            {giftName && giftOrder.recipient_phone && (
+              <a
+                href={giftCodeWhatsAppUrl({
+                  recipientName: giftName,
+                  recipientPhone: giftOrder.recipient_phone,
+                  fromName: (userProfile as { full_name?: string } | null)?.full_name,
+                  message: giftOrder.gift_message,
+                  code: otp,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] text-[14px] font-bold text-white hover:bg-[#1EBE5A]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Envoyer le code à {giftName}
+              </a>
+            )}
           </div>
         )}
 
