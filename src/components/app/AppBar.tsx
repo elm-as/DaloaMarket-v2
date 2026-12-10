@@ -9,6 +9,7 @@ import { useDistrict } from '../../lib/district';
 import { DistrictSheet } from '../home/DistrictSheet';
 import Avatar from '../profile/Avatar';
 import FestiveLogoAccent from './FestiveLogoAccent';
+import FestiveGarland from './FestiveGarland';
 
 const Badge: React.FC<{ n: number; tone?: 'orange' | 'red' }> = ({ n, tone = 'orange' }) =>
   n > 0 ? (
@@ -88,6 +89,7 @@ const AppBar: React.FC = () => {
 
   return (
     <header className={`sticky top-0 z-50 ${hideOnMobile ? 'hidden lg:block' : 'block'}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+      <FestiveGarland />
       {/* TÉLÉPHONE */}
       <div className="border-b border-gray-100 bg-[#F8F9FA]/95 px-3 pb-2.5 pt-2 backdrop-blur lg:hidden">
         <div className="flex items-center gap-1.5">
