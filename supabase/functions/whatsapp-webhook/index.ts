@@ -15,8 +15,14 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
  *    existant par numéro + e-mail, ou création, puis reprise de l'action ;
  *  - fiche → commande (paiement à la livraison / au
  *    retrait via whatsapp_create_cod_order, ou lien de paiement en ligne) ;
- *  - publication d'annonce en 7 étapes, photos comprises ;
- *  - mes commandes, mes annonces, mon compte.
+ *  - publication d'annonce : photos d'abord, puis un article (7 étapes) ou
+ *    plusieurs articles d'un coup (nom, prix, catégorie pour chaque photo) ;
+ *  - service client : le bot se tait quand l'équipe écrit depuis l'app
+ *    WhatsApp Business (échos smb_message_echoes) ou quand l'utilisateur
+ *    demande un conseiller ; « robot » ou « #robot » le relance ;
+ *  - mes commandes, mes annonces, mon compte ;
+ *  - DaloaFood : alerte au resto (Accepter / Refuser / C'est prêt), appelée
+ *    par la base avec l'en-tête x-food-alert (secret dans app_config).
  *
  * Secrets requis : WHATSAPP_TOKEN, WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN,
  * WHATSAPP_PHONE_NUMBER_ID. Optionnels : WHATSAPP_GRAPH_VERSION, SITE_URL.
@@ -67,6 +73,7 @@ type Session = {
   expires_at: string;
   link_attempts?: number;
   link_locked_until?: string | null;
+  human_until?: string | null; // bot en pause : le service client parle à ce numéro
   fresh?: boolean; // premier message de ce numéro
 };
 
@@ -95,6 +102,17 @@ const GREETINGS = new Set([
 ]);
 const CANCEL = new Set(["annuler", "stop", "retour", "quitter", "cancel"]);
 const PASSWORD_WORDS = new Set(["mot de passe", "mdp", "password"]);
+/** Demande à parler à une personne : le bot se tait pour laisser répondre le service client. */
+const HUMAN_WORDS = new Set([
+  "conseiller", "conseillere", "service client", "support", "agent", "humain", "une personne",
+  "parler a quelqu'un", "parler a quelquun", "sav", "reclamation", "probleme",
+]);
+/** Mot qui relance le bot pendant une conversation avec le service client. */
+const RESUME_WORD = "robot";
+/** Ce que tu écris depuis l'app WhatsApp Business pour rendre la main au bot. */
+const ADMIN_RESUME = "#robot";
+/** Durée de silence du bot après un message du service client (prolongée à chaque message). */
+const HUMAN_PAUSE_H = 12;
 
 /** Mots ignorés dans une recherche : « je cherche un frigo pas cher » → « frigo ». */
 const STOPWORDS = new Set([
@@ -301,6 +319,28 @@ async function claimState(phone: string, from: string, to: string): Promise<Sess
   return (data as Session) ?? null;
 }
 
+/** Met le bot en pause (ou le relance) pour un numéro. */
+async function setHumanPause(phone: string, on: boolean) {
+  const human_until = on ? new Date(Date.now() + HUMAN_PAUSE_H * 3_600_000).toISOString() : null;
+  const { data, error } = await db.from("whatsapp_sessions").update({ human_until }).eq("phone", phone).select("phone");
+  if (error) return console.error("[wa] pause service client", error);
+  if (!data?.length && on) {
+    // Numéro qui n'a jamais écrit au bot : on crée sa session déjà en pause.
+    await db.from("whatsapp_sessions").insert({ phone, state: "menu", draft: {}, human_until });
+  }
+}
+
+/**
+ * Message envoyé depuis l'app WhatsApp Business (coexistence) : c'est le service client
+ * qui parle, donc le bot se tait pour ce numéro. « #robot » lui rend la main.
+ */
+async function handleEcho(echo: any) {
+  const to = String(echo?.to ?? "");
+  if (!to) return;
+  const body = norm(echo?.text?.body ?? "");
+  await setHumanPause(to, body !== ADMIN_RESUME);
+}
+
 // ─── Quartiers ──────────────────────────────────────────────────────────────
 
 let districtCache: string[] | null = null;
@@ -362,6 +402,7 @@ async function showMoreMenu(to: string, linked: boolean) {
       ? { id: "account", title: "👤 Mon compte", description: "Tes infos, délier WhatsApp" }
       : { id: "account", title: "👤 Créer mon compte", description: "Ou relier un compte existant" },
     { id: "help", title: "❓ Comment ça marche", description: "Acheter et vendre pas à pas" },
+    { id: "human", title: "💬 Service client", description: "Parler à une personne de DaloaMarket" },
     { id: "menu", title: "🏠 Accueil" },
   ]);
 }
@@ -869,6 +910,11 @@ async function uploadPhoto(userId: string, listingId: string, m: Incoming): Prom
   return db.storage.from("listings").getPublicUrl(path).data.publicUrl;
 }
 
+/** Une annonce de vente « classique » ne garde que 5 photos ; en mode plusieurs articles, 10 au total. */
+const MAX_BATCH_PHOTOS = 10;
+/** Silence (ms) après une photo avant de répondre : regroupe les albums en un seul message. */
+const PHOTO_QUIET_MS = 4000;
+
 async function sellRecap(s: Session, to: string, d: Record<string, any>) {
   await setState(s.phone, "sell_confirm", d);
   const text =
@@ -880,12 +926,10 @@ async function sellRecap(s: Session, to: string, d: Record<string, any>) {
   ]);
 }
 
-async function publishListing(s: Session, to: string) {
-  const claimed = await claimState(s.phone, "sell_confirm", "menu");
-  if (!claimed) return;
-  const d = claimed.draft;
-  const { error } = await db.from("listings").insert({
-    id: d.listing_id,
+/** Ligne commune aux annonces publiées depuis WhatsApp. */
+function listingRow(s: Session, to: string, id: string, d: Record<string, any>) {
+  return {
+    id,
     user_id: s.user_id,
     title: d.title,
     description: d.description,
@@ -898,7 +942,14 @@ async function publishListing(s: Session, to: string) {
     stock: 1,
     variants: [],
     status: "active",
-  });
+  };
+}
+
+async function publishListing(s: Session, to: string) {
+  const claimed = await claimState(s.phone, "sell_confirm", "menu");
+  if (!claimed) return;
+  const d = claimed.draft;
+  const { error } = await db.from("listings").insert(listingRow(s, to, d.listing_id, d));
   await setState(s.phone, "menu", {});
   if (error) {
     console.error("[wa] publication", error);
@@ -913,10 +964,107 @@ async function publishListing(s: Session, to: string) {
 }
 
 async function startSell(s: Session, to: string) {
-  await setState(s.phone, "sell_title", { listing_id: crypto.randomUUID(), photos: [] });
+  await setState(s.phone, "sell_photos", { listing_id: crypto.randomUUID(), photos: [] });
   await sendText(
     to,
-    "📢 *Nouvelle annonce* — 7 petites questions, environ 2 minutes.\n\n*Étape 1/7* — Quel est le titre de ton article ? (ex : _iPhone 12 128 Go_)\n\nTape *annuler* à tout moment pour arrêter.",
+    "📢 *Nouvelle annonce*\n\n📷 *Envoie les photos* de ce que tu vends.\n\n" +
+      "💡 Tu vends *plusieurs articles différents* ? Envoie toutes les photos d'un coup " +
+      `(jusqu'à ${MAX_BATCH_PHOTOS}) : je te demanderai ensuite le nom et le prix de *chaque* article.\n\n` +
+      "Tape *annuler* à tout moment pour arrêter.",
+  );
+}
+
+// ─── Vente : plusieurs articles ─────────────────────────────────────────────
+// draft.items = [{ photos: [url], title?, price?, category? }], draft.idx = article en cours.
+
+/** Articles déjà nommés auxquels une photo peut être rattachée. */
+const namedItems = (items: any[], upTo: number) =>
+  items.slice(0, upTo).map((it, n) => ({ it, n })).filter(({ it }) => it.title && !it.skipped && !it.merged);
+
+/** Montre la photo de l'article en cours et demande son nom, ou de la rattacher à un article déjà nommé. */
+async function askBatchItem(s: Session, to: string, d: Record<string, any>) {
+  const items: any[] = d.items;
+  const i: number = d.idx;
+  if (i >= items.length) {
+    await setState(s.phone, "sell_batch_condition", d);
+    return sendButtons(to, "✨ Presque fini ! Dans quel état sont ces articles ?",
+      Object.entries(CONDITIONS).map(([id, title]) => ({ id: `cond:${id}`, title })));
+  }
+  await setState(s.phone, "sell_batch_title", d);
+  const named = namedItems(items, i);
+  const photo = items[i].photos[0];
+  const ask = `📷 *Photo ${i + 1}/${items.length}*\n\nC'est un *nouvel article* ? *Écris son nom* (ex : _iPhone 8 64 Go_).`;
+
+  if (!named.length) {
+    const header = WA_IMAGE.test(photo) ? photo : null;
+    if (!header) await sendImage(to, photo);
+    return sendButtons(to, ask, [{ id: "batch_skip", title: "🗑️ Ignorer" }], header);
+  }
+  // Une liste ne peut pas porter d'image : la photo part d'abord, la liste ensuite.
+  await sendImage(to, photo, `📷 Photo ${i + 1}/${items.length}`);
+  await sleep(800);
+  return sendList(
+    to,
+    `${ask}\n\n📎 Ou c'est *une autre photo d'un article déjà nommé* ? Appuie sur *Choisir*.`,
+    "Choisir",
+    [
+      ...named.slice(-9).map(({ it, n }) => ({
+        id: `same:${n}`,
+        title: `📎 ${it.title}`,
+        description: "Ajouter cette photo à cet article",
+      })),
+      { id: "batch_skip", title: "🗑️ Ignorer la photo" },
+    ],
+  );
+}
+
+/** Passe à la photo suivante. */
+function nextBatchItem(s: Session, to: string, d: Record<string, any>) {
+  return askBatchItem(s, to, { ...d, idx: d.idx + 1 });
+}
+
+async function batchRecap(s: Session, to: string, d: Record<string, any>) {
+  const items = (d.items as any[]).filter((it) => it.title && it.price && it.category);
+  if (!items.length) {
+    await setState(s.phone, "menu", {});
+    return sendText(to, "Aucun article à publier. Tape *menu* pour recommencer.");
+  }
+  await setState(s.phone, "sell_batch_confirm", { ...d, items });
+  const lines = items.map((it, n) => `${n + 1}. *${it.title}* : ${fcfa(it.price)} (${it.photos.length} 📷)`).join("\n");
+  return sendButtons(
+    to,
+    `📋 *Vérifie tes ${items.length} annonce(s)*\n\n${lines}\n\n✨ ${CONDITIONS[d.condition]} · 📍 ${d.district}`,
+    [
+      { id: "publish_batch", title: `✅ Publier (${items.length})` },
+      { id: "menu", title: "❌ Annuler" },
+    ],
+  );
+}
+
+async function publishBatch(s: Session, to: string) {
+  const claimed = await claimState(s.phone, "sell_batch_confirm", "menu");
+  if (!claimed) return;
+  const d = claimed.draft;
+  const rows = (d.items as any[]).map((it) =>
+    listingRow(s, to, crypto.randomUUID(), {
+      ...it,
+      condition: d.condition,
+      district: d.district,
+      description: `${it.title}. Écris-moi pour plus de détails.`,
+    })
+  );
+  const { error } = await db.from("listings").insert(rows);
+  await setState(s.phone, "menu", {});
+  if (error) {
+    console.error("[wa] publication multiple", error);
+    await sendText(to, "😕 Les annonces n'ont pas pu être publiées. Réessaie plus tard.");
+    return;
+  }
+  const links = rows.map((r) => `• ${r.title} : ${SITE}/l/${r.id}`).join("\n");
+  await sendButtons(
+    to,
+    `🎉 *${rows.length} annonce(s) publiée(s) !*\n\n${links}\n\n💡 Tu peux ajouter une description à chacune sur le site ou l'app.`,
+    [{ id: "sell", title: "📢 Vendre encore" }, { id: "menu", title: "🏠 Accueil" }],
   );
 }
 
@@ -926,23 +1074,84 @@ async function handleSell(s: Session, m: Incoming) {
   const t = m.text.trim();
 
   switch (s.state) {
+    // 1. Photos d'abord : c'est ce que les vendeurs envoient spontanément.
+    case "sell_photos":
+      if (m.type === "image" && m.mediaId) {
+        const url = await uploadPhoto(s.user_id!, d.listing_id, m);
+        if (!url) return sendText(to, "😕 Cette photo n'a pas pu être enregistrée. Renvoie-la.");
+        const { data: count } = await db.rpc("whatsapp_append_photo", {
+          p_phone: s.phone, p_url: url, p_max: MAX_BATCH_PHOTOS,
+        });
+        if (count === -1) return sendText(to, `Tu as déjà ${MAX_BATCH_PHOTOS} photos. Appuie sur *Terminé*.`);
+        // Les photos d'un album arrivent ensemble : on attend un peu, et seule la dernière
+        // reçue répond. Le vendeur n'a ainsi qu'un seul bouton « Terminé » sous les yeux.
+        await sleep(PHOTO_QUIET_MS);
+        const latest = await getSession(s.phone);
+        if (latest.state !== "sell_photos" || (latest.draft.photos?.length ?? 0) !== count) return;
+        return sendButtons(
+          to,
+          `📷 *${count} photo(s) reçue(s).*\n\nTu as d'autres photos ? Envoie-les.\nSinon, appuie sur *Terminé* 👇`,
+          [{ id: "photos_done", title: "✅ Terminé" }],
+        );
+      }
+      if (m.replyId === "photos_done" || norm(t) === "termine") {
+        const fresh = (await getSession(s.phone)).draft;
+        const photos: string[] = fresh.photos ?? [];
+        if (!photos.length) return sendText(to, "Envoie au moins une photo 📷");
+        if (photos.length === 1) {
+          await setState(s.phone, "sell_title", fresh);
+          return sendText(to, "✏️ *Étape 2/7* : Quel est le nom de ton article ? (ex : _iPhone 12 128 Go_)");
+        }
+        await setState(s.phone, "sell_kind", fresh);
+        return sendButtons(
+          to,
+          `Tu as envoyé ${photos.length} photos. Elles montrent :`,
+          [
+            { id: "kind_one", title: "1️⃣ Un seul article" },
+            { id: "kind_many", title: "🔢 Plusieurs articles" },
+          ],
+        );
+      }
+      return sendText(to, "Envoie une photo de l'article 📷 (ou tape *annuler*).");
+
+    case "sell_kind":
+      if (m.replyId === "kind_one") {
+        const photos: string[] = d.photos ?? [];
+        await setState(s.phone, "sell_title", { ...d, photos: photos.slice(0, MAX_PHOTOS) });
+        const dropped = photos.length > MAX_PHOTOS
+          ? `\n\n(Je garde les ${MAX_PHOTOS} premières photos, c'est le maximum pour une annonce.)`
+          : "";
+        return sendText(to, `✏️ *Étape 2/7* : Quel est le nom de ton article ? (ex : _iPhone 12 128 Go_)${dropped}`);
+      }
+      if (m.replyId === "kind_many") {
+        const items = (d.photos as string[]).map((p) => ({ photos: [p] }));
+        await sendText(
+          to,
+          "👍 On les prend *une par une* : pour chaque photo, donne le nom puis le prix.\n\n" +
+            "📎 Si plusieurs photos montrent *le même article*, je te proposerai de les regrouper dans une seule annonce.",
+        );
+        return askBatchItem(s, to, { ...d, items, idx: 0 });
+      }
+      break;
+
+    // 2 à 7. Un seul article.
     case "sell_title":
-      if (t.length < 3 || t.length > 80) return sendText(to, "Le titre doit faire entre 3 et 80 caractères.");
+      if (t.length < 3 || t.length > 80) return sendText(to, "Le nom doit faire entre 3 et 80 caractères.");
       await setState(s.phone, "sell_price", { ...d, title: t });
-      return sendText(to, "💰 *Étape 2/7* — Quel est le prix en FCFA ? (ex : 25000 ou 25k)");
+      return sendText(to, "💰 *Étape 3/7* : Quel est le prix en FCFA ? (ex : 25000 ou 25k)");
 
     case "sell_price": {
       const price = parsePrice(t);
       if (!price) return sendText(to, "Prix invalide. Envoie un nombre, ex : *25000* ou *25k* (minimum 100 FCFA).");
       await setState(s.phone, "sell_category", { ...d, price });
-      return sendList(to, "🏷️ *Étape 3/7* — Choisis la catégorie :", "Catégories",
+      return sendList(to, "🏷️ *Étape 4/7* : Choisis la catégorie :", "Catégories",
         Object.entries(CATEGORIES).map(([id, title]) => ({ id: `cat:${id}`, title })));
     }
 
     case "sell_category":
       if (m.replyId.startsWith("cat:") && CATEGORIES[m.replyId.slice(4)]) {
         await setState(s.phone, "sell_condition", { ...d, category: m.replyId.slice(4) });
-        return sendButtons(to, "✨ *Étape 4/7* — État de l'article ?",
+        return sendButtons(to, "✨ *Étape 5/7* : État de l'article ?",
           Object.entries(CONDITIONS).map(([id, title]) => ({ id: `cond:${id}`, title })));
       }
       break;
@@ -950,7 +1159,7 @@ async function handleSell(s: Session, m: Incoming) {
     case "sell_condition":
       if (m.replyId.startsWith("cond:") && CONDITIONS[m.replyId.slice(5)]) {
         await setState(s.phone, "sell_district", { ...d, condition: m.replyId.slice(5) });
-        return sendText(to, "📍 *Étape 5/7* — Dans quel quartier de Daloa se trouve l'article ?");
+        return sendText(to, "📍 *Étape 6/7* : Dans quel quartier de Daloa se trouve l'article ?");
       }
       break;
 
@@ -959,34 +1168,87 @@ async function handleSell(s: Session, m: Incoming) {
         const district = await askDistrict(to, t);
         if (!district) return;
         await setState(s.phone, "sell_description", { ...d, district });
-        return sendText(to, "📝 *Étape 6/7* — Décris l'article (taille, couleur, défauts éventuels…).");
+        return sendText(to, "📝 *Étape 7/7* : Décris l'article (taille, couleur, défauts éventuels…).");
       }
       break;
 
     case "sell_description":
       if (t.length < 10) return sendText(to, "Décris un peu plus l'article (10 caractères minimum).");
-      await setState(s.phone, "sell_photos", { ...d, description: cut(t, 2000), photos: [] });
-      return sendText(to, `📷 *Étape 7/7* — Envoie de 1 à ${MAX_PHOTOS} photos de l'article.`);
-
-    case "sell_photos":
-      if (m.type === "image" && m.mediaId) {
-        const url = await uploadPhoto(s.user_id!, d.listing_id, m);
-        if (!url) return sendText(to, "😕 Cette photo n'a pas pu être enregistrée. Renvoie-la.");
-        const { data: count } = await db.rpc("whatsapp_append_photo", { p_phone: s.phone, p_url: url, p_max: MAX_PHOTOS });
-        if (count === -1) return sendText(to, `Tu as déjà ${MAX_PHOTOS} photos.`);
-        return sendButtons(to, `📷 Photo ${count}/${MAX_PHOTOS} reçue. Envoie-en d'autres ou appuie sur Terminé.`, [
-          { id: "photos_done", title: "✅ Terminé" },
-        ]);
-      }
-      if (m.replyId === "photos_done" || norm(t) === "termine") {
-        const fresh = await getSession(s.phone);
-        if (!fresh.draft.photos?.length) return sendText(to, "Envoie au moins une photo 📷");
-        return sellRecap(s, to, fresh.draft);
-      }
-      return sendText(to, "Envoie une photo de l'article 📷 (ou tape *annuler*).");
+      return sellRecap(s, to, { ...d, description: cut(t, 2000) });
 
     case "sell_confirm":
       if (m.replyId === "publish") return publishListing(s, to);
+      break;
+
+    // Plusieurs articles : nom, prix, catégorie pour chaque photo.
+    case "sell_batch_title": {
+      const items = [...d.items];
+      if (m.replyId.startsWith("same:")) {
+        const target = Number(m.replyId.slice(5));
+        if (!items[target]?.title || target >= d.idx) break;
+        if (items[target].photos.length >= MAX_PHOTOS) {
+          await sendText(to, `*${items[target].title}* a déjà ${MAX_PHOTOS} photos, je n'ajoute pas celle-ci.`);
+        } else {
+          items[target] = { ...items[target], photos: [...items[target].photos, ...items[d.idx].photos] };
+        }
+        items[d.idx] = { ...items[d.idx], merged: true };
+        return nextBatchItem(s, to, { ...d, items });
+      }
+      if (m.replyId === "batch_skip") {
+        items[d.idx] = { ...items[d.idx], skipped: true };
+        return nextBatchItem(s, to, { ...d, items });
+      }
+      if (m.replyId) break;
+      if (t.length < 3 || t.length > 80) return sendText(to, "Écris le nom de l'article (entre 3 et 80 caractères).");
+      // « iPhone 8 25000 » : le prix est parfois donné avec le nom.
+      const withPrice = t.match(/^(.{3,80}?)\s+(\d[\d\s.,]*\s*(k|f|fcfa|frs?)?)$/i);
+      const price = withPrice ? parsePrice(withPrice[2]) : null;
+      if (withPrice && price && (price >= 1000 || withPrice[3])) {
+        items[d.idx] = { ...items[d.idx], title: withPrice[1].trim(), price };
+        await setState(s.phone, "sell_batch_category", { ...d, items });
+        return sendList(to, `🏷️ Catégorie de *${withPrice[1].trim()}* (${fcfa(price)}) ?`, "Catégories",
+          Object.entries(CATEGORIES).map(([id, title]) => ({ id: `cat:${id}`, title })));
+      }
+      items[d.idx] = { ...items[d.idx], title: t };
+      await setState(s.phone, "sell_batch_price", { ...d, items });
+      return sendText(to, `💰 Prix de *${t}* en FCFA ? (ex : 25000 ou 25k)`);
+    }
+
+    case "sell_batch_price": {
+      const price = parsePrice(t);
+      if (!price) return sendText(to, "Prix invalide. Envoie un nombre, ex : *25000* ou *25k* (minimum 100 FCFA).");
+      const items = [...d.items];
+      items[d.idx] = { ...items[d.idx], price };
+      await setState(s.phone, "sell_batch_category", { ...d, items });
+      return sendList(to, `🏷️ Catégorie de *${items[d.idx].title}* ?`, "Catégories",
+        Object.entries(CATEGORIES).map(([id, title]) => ({ id: `cat:${id}`, title })));
+    }
+
+    case "sell_batch_category":
+      if (m.replyId.startsWith("cat:") && CATEGORIES[m.replyId.slice(4)]) {
+        const items = [...d.items];
+        items[d.idx] = { ...items[d.idx], category: m.replyId.slice(4) };
+        return nextBatchItem(s, to, { ...d, items });
+      }
+      break;
+
+    case "sell_batch_condition":
+      if (m.replyId.startsWith("cond:") && CONDITIONS[m.replyId.slice(5)]) {
+        await setState(s.phone, "sell_batch_district", { ...d, condition: m.replyId.slice(5) });
+        return sendText(to, "📍 Dans quel quartier de Daloa se trouvent les articles ?");
+      }
+      break;
+
+    case "sell_batch_district":
+      if (t) {
+        const district = await askDistrict(to, t);
+        if (!district) return;
+        return batchRecap(s, to, { ...d, district });
+      }
+      break;
+
+    case "sell_batch_confirm":
+      if (m.replyId === "publish_batch") return publishBatch(s, to);
       break;
   }
   await sendText(to, "Utilise les boutons ci-dessus, ou tape *annuler* pour arrêter.");
@@ -1093,7 +1355,8 @@ const HELP =
   "⌨️ *Mots utiles*\n" +
   "• *menu* : revenir à l'accueil\n" +
   "• *annuler* : arrêter ce que tu fais\n" +
-  "• *mot de passe* : choisir ton mot de passe pour le site et l'app\n\n" +
+  "• *mot de passe* : choisir ton mot de passe pour le site et l'app\n" +
+  "• *conseiller* : parler à une personne de DaloaMarket\n\n" +
   `🌐 ${SITE}`;
 
 // ─── Routeur ────────────────────────────────────────────────────────────────
@@ -1128,11 +1391,39 @@ async function handleMessage(raw: any) {
       .lt("received_at", new Date(Date.now() - 7 * 86_400_000).toISOString());
   }
 
-  markRead(m.id).catch(() => {});
+  // Réponse d'un resto à une alerte DaloaFood : traitée même si le bot est en pause.
+  if (m.replyId.startsWith("food_")) {
+    markRead(m.id).catch(() => {});
+    return handleFoodReply(m.from, m.replyId);
+  }
+
   let s = await getSession(m.from);
   const to = m.from;
   const word = norm(m.text);
   const id = m.replyId;
+
+  // Service client en cours : le bot se tait et laisse le message non lu dans l'app WhatsApp Business.
+  if (s.human_until && new Date(s.human_until).getTime() > Date.now()) {
+    if (!id && word === RESUME_WORD) {
+      await setHumanPause(s.phone, false);
+      markRead(m.id).catch(() => {});
+      await setState(s.phone, "menu", {});
+      return showMenu(to, null, false);
+    }
+    return;
+  }
+
+  markRead(m.id).catch(() => {});
+
+  if (id === "human" || (!id && HUMAN_WORDS.has(word))) {
+    await setHumanPause(s.phone, true);
+    await setState(s.phone, "menu", {});
+    return sendText(
+      to,
+      "💬 C'est noté ! Une personne de l'équipe DaloaMarket va te répondre ici dès que possible.\n\n" +
+        "Écris ton message ci-dessous. Pour revenir au robot, écris *robot*.",
+    );
+  }
 
   if (!["text", "interactive", "button", "image"].includes(m.type)) {
     await sendText(to, "Je comprends les messages texte, les boutons et les photos. Tape *menu* 🙂");
@@ -1219,13 +1510,135 @@ async function handleMessage(raw: any) {
 
   // Accueil : un texte libre est une recherche.
   if (m.type === "image") {
-    return sendButtons(to, "📷 Tu veux vendre cet article ? Appuie sur *Vendre* : je te demanderai les photos à la fin.", [
+    return sendButtons(to, "📷 Tu veux vendre ? Appuie sur *Vendre*, puis renvoie tes photos : je t'aiderai à publier chaque article.", [
       { id: "sell", title: "📢 Vendre" },
       { id: "menu", title: "🏠 Accueil" },
     ]);
   }
   if (m.text) return browse(s, to, { q: m.text, offset: 0 });
   return showMenu(to, name, !user);
+}
+
+// ─── DaloaFood : alerte resto ──────────────────────────────────────────────
+// La base (fn_food_notify_restaurant) appelle cette fonction avec l'en-tête
+// x-food-alert. Le resto reçoit la commande avec Accepter / Refuser, puis
+// « C'est prêt » qui lui donne le code à demander au livreur.
+
+const FOOD_TEMPLATE = env("WHATSAPP_FOOD_TEMPLATE") || "daloafood_nouvelle_commande";
+let foodSecret: string | null = null;
+
+async function foodAlertSecret(): Promise<string> {
+  if (foodSecret) return foodSecret;
+  const { data } = await db.from("app_config").select("value").eq("key", "food_alert_secret").maybeSingle();
+  foodSecret = data?.value ?? "";
+  return foodSecret!;
+}
+
+/** "07 00 00 00 00" ou "+225 0700000000" → "2250700000000" */
+function waNumber(phone: string | null): string | null {
+  const d = (phone ?? "").replace(/\D/g, "");
+  if (d.startsWith("225") && d.length >= 11) return d;
+  if (d.length === 10) return `225${d}`;
+  return null;
+}
+
+/** Comme wa(), mais dit si Meta a accepté l'envoi. */
+async function waTry(payload: Record<string, unknown>): Promise<boolean> {
+  const res = await fetch(`${GRAPH}/${replyPhoneId}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${WA_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", ...payload }),
+  });
+  if (res.ok) return true;
+  console.warn("[food] envoi refusé", res.status, await res.text());
+  return false;
+}
+
+async function sendFoodAlert(orderId: string) {
+  const { data: o } = await db.from("orders")
+    .select("id, food_status, product_amount, platform_commission, payment_method, food_note, restaurant_id, food_order_items(name, quantity, options)")
+    .eq("id", orderId).maybeSingle();
+  if (!o || o.food_status !== "received") return;
+  const { data: r } = await db.from("restaurants").select("name, whatsapp_phone").eq("id", o.restaurant_id).maybeSingle();
+  const to = waNumber(r?.whatsapp_phone ?? null);
+  if (!r || !to) {
+    console.warn("[food] resto sans numéro WhatsApp valide", o.restaurant_id);
+    return;
+  }
+
+  const items = (o.food_order_items ?? []).map((i: any) => {
+    const opts = (i.options ?? []).map((x: any) => x.label).join(", ");
+    return `${i.quantity}× ${i.name}${opts ? ` (${opts})` : ""}`;
+  });
+  const gain = o.product_amount - o.platform_commission;
+  const pay = o.payment_method === "cod" ? "Espèces à la livraison" : "Payé en ligne";
+
+  // 1. Message modèle validé par Meta : passe même hors de la fenêtre de 24 h.
+  const sent = await waTry({
+    to,
+    type: "template",
+    template: {
+      name: FOOD_TEMPLATE,
+      language: { code: "fr" },
+      components: [
+        {
+          type: "body",
+          parameters: [
+            { type: "text", text: cut(r.name, 60) },
+            { type: "text", text: cut(items.join(", "), 500) },
+            { type: "text", text: fcfa(o.product_amount) },
+            { type: "text", text: fcfa(gain) },
+          ],
+        },
+        { type: "button", sub_type: "quick_reply", index: "0", parameters: [{ type: "payload", payload: `food_acc:${o.id}` }] },
+        { type: "button", sub_type: "quick_reply", index: "1", parameters: [{ type: "payload", payload: `food_rej:${o.id}` }] },
+      ],
+    },
+  });
+  if (sent) return;
+
+  // 2. Sinon, boutons simples (marche si le resto a écrit au bot dans les 24 h).
+  await sendButtons(
+    to,
+    `🍽️ *Nouvelle commande DaloaFood*\n\n${items.map((i: string) => `• ${i}`).join("\n")}\n\n` +
+      `Plats : *${fcfa(o.product_amount)}*\nTu touches : *${fcfa(gain)}*\n${pay}` +
+      (o.food_note ? `\n\n📝 ${o.food_note}` : "") +
+      "\n\n⏱️ Réponds dans 5 minutes, sinon la commande est annulée.",
+    [
+      { id: `food_acc:${o.id}`, title: "✅ Accepter" },
+      { id: `food_rej:${o.id}`, title: "❌ Refuser" },
+    ],
+  );
+}
+
+const FOOD_ERRORS: Record<string, string> = {
+  invalid_status: "Cette commande a déjà été traitée. Ouvre ton espace resto pour voir où elle en est.",
+  expired: "⏱️ Trop tard : les 5 minutes sont passées, la commande a été annulée et le client prévenu.",
+  wrong_phone: "Ce numéro n'est pas celui enregistré pour ce resto.",
+  order_not_found: "Commande introuvable.",
+};
+
+async function handleFoodReply(to: string, replyId: string) {
+  const [kind, orderId] = replyId.split(":");
+  const action = ({ food_acc: "accept", food_rej: "reject", food_rdy: "ready" } as Record<string, string>)[kind];
+  if (!action || !orderId) return;
+  const { data, error } = await db.rpc("food_wa_action", { p_order_id: orderId, p_action: action, p_wa_phone: to });
+  if (error || !data?.success) {
+    if (error) console.error("[food] food_wa_action", error.message);
+    return sendText(to, FOOD_ERRORS[data?.reason ?? ""] ?? "Ça n'a pas marché. Réessaie depuis ton espace resto.");
+  }
+  if (action === "accept") {
+    return sendButtons(
+      to,
+      "✅ *Commande acceptée.* Un livreur va venir la chercher.\n\nAppuie sur *C'est prêt* quand tout est emballé.",
+      [{ id: `food_rdy:${orderId}`, title: "✅ C'est prêt" }],
+    );
+  }
+  if (action === "reject") return sendText(to, "Commande refusée. Le client est prévenu et remboursé s'il avait payé.");
+  return sendText(
+    to,
+    `👍 Noté !\n\nCode à demander au livreur : *${data.pickup_otp ?? "?"}*\n\nNe donne la commande qu'au livreur qui te dit ce code.`,
+  );
 }
 
 // ─── Serveur HTTP ───────────────────────────────────────────────────────────
@@ -1243,6 +1656,17 @@ Deno.serve(async (req: Request) => {
   }
 
   if (req.method !== "POST") return new Response("Method Not Allowed", { status: 405 });
+
+  // Appel interne de la base : nouvelle commande DaloaFood à signaler au resto.
+  const foodHeader = req.headers.get("x-food-alert");
+  if (foodHeader !== null) {
+    const secret = await foodAlertSecret();
+    if (!secret || !timingSafeEqual(foodHeader, secret)) return new Response("Forbidden", { status: 403 });
+    const { food_alert } = await req.json().catch(() => ({}));
+    if (typeof food_alert !== "string") return new Response("Bad Request", { status: 400 });
+    EdgeRuntime.waitUntil(sendFoodAlert(food_alert).catch((err) => console.error("[food] alerte", err)));
+    return new Response("OK", { status: 200 });
+  }
 
   const raw = await req.text();
   if (!(await validSignature(raw, req.headers.get("x-hub-signature-256")))) {
@@ -1272,10 +1696,13 @@ Deno.serve(async (req: Request) => {
       }
     }
   }
+  // Messages que tu envoies depuis l'app WhatsApp Business (champ webhook smb_message_echoes).
+  const echoes = values.flatMap((v: any) => v.message_echoes ?? v.smb_message_echoes ?? []);
   const messages = values.flatMap((v: any) => v.messages ?? []);
-  const work = Promise.all(messages.map((msg: any) =>
-    handleMessage(msg).catch((err) => console.error("[wa] traitement", err))
-  ));
+  const work = Promise.all([
+    ...echoes.map((e: any) => handleEcho(e).catch((err) => console.error("[wa] écho", err))),
+    ...messages.map((msg: any) => handleMessage(msg).catch((err) => console.error("[wa] traitement", err))),
+  ]);
   EdgeRuntime.waitUntil(work);
 
   return new Response("OK", { status: 200 });
