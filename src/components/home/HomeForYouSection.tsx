@@ -34,13 +34,8 @@ export const HomeForYouSection: React.FC<HomeForYouSectionProps> = ({ recommenda
             <h2 id="for-you-title" className="text-base sm:text-lg font-bold tracking-tight text-gray-900">
               Pour vous
             </h2>
-            <p className="text-xs text-gray-500">
-              {personal ? 'Selon vos consultations récentes' : 'Sélection active à Daloa'}
-            </p>
+            {personal && <p className="text-xs text-gray-500">Selon vos consultations récentes</p>}
           </div>
-          <span className="text-xs font-medium text-gray-400 tabular-nums">
-            {items.length} articles
-          </span>
         </div>
 
         <ul className="flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-1">
@@ -56,7 +51,7 @@ export const HomeForYouSection: React.FC<HomeForYouSectionProps> = ({ recommenda
                 <Link to={path} className="block">
                   <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
                     <img
-                      src={getOptimizedImageUrl(photoUrl, 360, 270)}
+                      src={getOptimizedImageUrl(photoUrl, 360)}
                       alt={item.title}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

@@ -162,7 +162,7 @@ export const WelcomeScreenModal: React.FC = () => {
                     Paiement 100% protégé
                   </h3>
                   <p className="text-[11px] text-gray-500 font-medium leading-relaxed">
-                    Payez par Wave, Orange Money ou en espèces à la livraison.
+                    Payez par Wave, Orange, MTN ou Moov : votre argent est gardé jusqu’à la livraison. Espèces possibles.
                   </p>
                 </div>
               </div>

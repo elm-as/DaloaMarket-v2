@@ -22,7 +22,7 @@ const PRESETS: Record<0 | 1, Partial<PhaseConfig>> = {
     allow_cod_for_all: true,
     allow_pickup_for_all: true,
     allow_affiliated_deliverers_for_all: true,
-    default_payment_method: 'cod',
+    default_payment_method: 'online',
     seller_fee_override: 0,
   },
   1: {
@@ -117,7 +117,7 @@ export const AdminMonetisationSettings: React.FC = () => {
                 </p>
                 <p className="mt-1 text-xs text-gray-500">
                   {phase === 0
-                    ? 'Tout est ouvert à tous les vendeurs, sans commission. Paiement à la livraison par défaut.'
+                    ? 'Tout est ouvert à tous les vendeurs, sans commission. Paiement en ligne recommandé, espèces possibles.'
                     : 'Les services avancés sont réservés au Pass Pro. Commission standard. Paiement en ligne par défaut.'}
                 </p>
               </button>

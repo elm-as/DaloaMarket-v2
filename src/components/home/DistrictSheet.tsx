@@ -20,7 +20,7 @@ export const DistrictSheet: React.FC<{ open?: boolean; onClose?: () => void; fir
 }) => {
   const navigate = useNavigate();
   const [auto, setAuto] = useState(false);
-  const [picked, setPicked] = useState<string | null>(readStoredDistrict);
+  const picked = readStoredDistrict();
   const [other, setOther] = useState(false);
 
   useEffect(() => {
@@ -44,9 +44,11 @@ export const DistrictSheet: React.FC<{ open?: boolean; onClose?: () => void; fir
     setAuto(false);
     onClose?.();
   };
-  const confirm = () => {
-    if (picked) saveDistrict(picked);
+  // Un seul appui suffit : le quartier est enregistré et la fenêtre se ferme.
+  const choose = (d: string) => {
+    saveDistrict(d);
     haptic('light');
+    setOther(false);
     close();
   };
 
@@ -66,7 +68,7 @@ export const DistrictSheet: React.FC<{ open?: boolean; onClose?: () => void; fir
               <h2 id="district-title" className="text-2xl font-extrabold leading-tight text-gray-900">
                 Achetez et vendez à Daloa, livré chez vous
               </h2>
-              <p className="mt-1 text-sm text-gray-600">Payez à la livraison ou par Mobile Money. Pas de compte à créer pour regarder.</p>
+              <p className="mt-1 text-sm text-gray-600">Payez par Mobile Money : votre argent est gardé jusqu’à la livraison. Ou en espèces. Pas de compte à créer pour regarder.</p>
             </div>
           ) : (
             <h2 id="district-title" className="text-xl font-extrabold text-gray-900">Votre quartier</h2>
@@ -87,10 +89,7 @@ export const DistrictSheet: React.FC<{ open?: boolean; onClose?: () => void; fir
             <button
               key={d}
               type="button"
-              onClick={() => {
-                setPicked(d);
-                setOther(false);
-              }}
+              onClick={() => choose(d)}
               className={`h-11 rounded-xl border text-sm ${picked === d ? 'border-[#FF9800] bg-[#FFF4E6] font-bold text-[#BF360C]' : 'border-gray-200 font-medium text-gray-700'}`}
             >
               {d}
@@ -107,7 +106,7 @@ export const DistrictSheet: React.FC<{ open?: boolean; onClose?: () => void; fir
         {other && (
           <select
             value={picked && !SHOWN.includes(picked) ? picked : ''}
-            onChange={(e) => setPicked(e.target.value)}
+            onChange={(e) => choose(e.target.value)}
             className="mt-2 h-11 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm"
             aria-label="Choisir un autre quartier"
           >
@@ -117,15 +116,8 @@ export const DistrictSheet: React.FC<{ open?: boolean; onClose?: () => void; fir
             ))}
           </select>
         )}
-        <p className="mt-2 text-xs text-gray-500">On vous montre d’abord ce qui est près de vous. Modifiable à tout moment.</p>
+        <p className="mt-2 text-xs text-gray-500">Touchez votre quartier pour voir les annonces. Vous pourrez le changer dans « Livré à ».</p>
 
-        <button
-          type="button"
-          onClick={confirm}
-          className="mt-4 h-[54px] w-full rounded-2xl bg-[#FF9800] text-[15px] font-bold text-white active:scale-[0.99]"
-        >
-          {auto ? 'Voir les annonces' : 'Enregistrer'}
-        </button>
         {auto && (
           <button
             type="button"

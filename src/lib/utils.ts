@@ -6,13 +6,18 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const formatPrice = (price: number): string => {
-  return new Intl.NumberFormat('fr-FR', {
-    style: 'currency',
-    currency: 'XOF',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(price);
+  // Même écriture que l'app : « 38 500 F », espaces insécables pour ne jamais couper un prix.
+  const n = Math.round(Number(price) || 0);
+  return `${n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0')}\u00A0F`;
 };
+
+/**
+ * Photos du stockage servies en petite taille par l'hébergeur du site.
+ * Ce trafic compte dans la bande passante Netlify : VITE_IMAGE_CDN=false pour l'éteindre.
+ * Domaine autorisé dans netlify.toml (remote_images).
+ */
+const IMAGE_CDN = import.meta.env.PROD && import.meta.env.VITE_IMAGE_CDN !== 'false';
+const STORAGE_PUBLIC = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/`;
 
 export function getOptimizedImageUrl(url: string | null | undefined, width = 400, quality = 75): string {
   if (!url) return '';
@@ -26,6 +31,10 @@ export function getOptimizedImageUrl(url: string | null | undefined, width = 400
   if (url.includes('images.unsplash.com')) {
     const baseUrl = url.split('?')[0];
     return `${baseUrl}?auto=format&fit=crop&w=${width}&q=${quality}`;
+  }
+
+  if (IMAGE_CDN && url.startsWith(STORAGE_PUBLIC)) {
+    return `/.netlify/images?url=${encodeURIComponent(url)}&w=${width}&q=${quality}`;
   }
 
   return url;

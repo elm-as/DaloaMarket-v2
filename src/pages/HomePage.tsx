@@ -21,11 +21,10 @@ import {
   HomeLocationWarning,
 } from '../components/home/HomeHeroAndCategories';
 import { HomeActiveOrderCard } from '../components/home/HomeActiveOrderCard';
+import { HomeShortcuts } from '../components/home/HomeShortcuts';
 import { DistrictSheet } from '../components/home/DistrictSheet';
 import { useSupabase } from '../hooks/useSupabase';
-import { isFestiveSeason, festiveGreeting } from '../lib/season';
 import { FestiveGreetingCard } from '../components/home/FestiveGreetingCard';
-import { GiftsTeaser } from '../components/fetes/GiftsTeaser';
 
 const HomePage: React.FC = () => {
   useSEO('Accueil', {
@@ -57,7 +56,7 @@ const HomePage: React.FC = () => {
   }, [selectedCategory]);
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA]">
+    <div className="min-h-screen">
       {!user && <DistrictSheet firstVisit />}
       <HomeLocationWarning
         show={showLocationWarning}
@@ -67,17 +66,11 @@ const HomePage: React.FC = () => {
       <div className="mx-auto max-w-[1440px] space-y-3 px-4 pt-3 lg:space-y-5 lg:px-8 lg:pt-6">
         {/* Ordinateur, visiteur : une phrase qui dit ce qu'est le site (maquette Web : accueil) */}
         {!user && (
-          <div className="hidden items-center gap-4 rounded-[18px] border border-[#FFE0B2] bg-[#FFF4E6] px-6 py-[18px] lg:flex">
-            <div className="flex-1">
-              <h1 className="text-[22px] font-extrabold text-gray-900">Achetez et vendez à Daloa, livré chez vous</h1>
-              <p className="mt-1 text-sm text-gray-600">Payez à la livraison ou par Mobile Money. Pas besoin de compte pour regarder.</p>
-            </div>
-            {isFestiveSeason() && <span className="text-[13px] font-semibold text-[#E65100]">{festiveGreeting()}</span>}
+          <div className="hidden lg:block">
+            <h1 className="text-[22px] font-extrabold text-gray-900">Achetez et vendez à Daloa, livré chez vous</h1>
+            <p className="mt-0.5 text-sm text-gray-600">Mobile Money : votre argent est gardé jusqu’à la livraison. Espèces possibles.</p>
           </div>
         )}
-
-        <FestiveGreetingCard />
-        <GiftsTeaser />
 
         <HomeActiveOrderCard />
 
@@ -87,12 +80,24 @@ const HomePage: React.FC = () => {
         />
       </div>
 
+      {/* Même ordre que l'application : catégories, carrousel, puis les annonces. */}
       {selectedCategory === 'all' && <PromoBannersCarousel />}
-
-      {selectedCategory === 'all' && <WebFlashDealsSection />}
 
       {selectedCategory === 'all' && forYouRecommendations.length > 0 && !loading && (
         <HomeForYouSection recommendations={forYouRecommendations} />
+      )}
+
+      {selectedCategory === 'all' && <WebFlashDealsSection />}
+
+      {selectedCategory === 'all' && (
+        <>
+          <div className="mx-auto max-w-[1440px] space-y-3 px-4 pb-2 pt-2 lg:px-8">
+            <HomeShortcuts />
+          </div>
+          <div className="mx-auto max-w-[1440px] px-4 pb-2 lg:px-8">
+            <FestiveGreetingCard />
+          </div>
+        </>
       )}
 
       <section className="pb-6 pt-2">

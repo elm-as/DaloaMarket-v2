@@ -55,7 +55,7 @@ const SettingsPage: React.FC = () => {
   const row = 'flex min-h-[52px] w-full items-center gap-3 px-4 text-left hover:bg-gray-50';
 
   return (
-    <div className="w-full max-w-2xl lg:max-w-4xl mx-auto pb-32 bg-[#F8F9FA] min-h-screen">
+    <div className="w-full max-w-2xl lg:max-w-4xl mx-auto pb-32 min-h-screen">
       {/* Maquette Réglages : titre simple, onglets clairs, puis sécurité et infos */}
       <div className="flex items-center gap-2 px-4 pt-4">
         <button

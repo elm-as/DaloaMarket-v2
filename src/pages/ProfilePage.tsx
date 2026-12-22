@@ -1,3 +1,4 @@
+import { whatsAppBotUrl } from '../lib/support';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useSupabase } from '../hooks/useSupabase';
 import { supabase } from '../lib/supabase';
@@ -166,7 +167,7 @@ const ProfilePage: React.FC = () => {
   ];
 
   return (
-    <div className="w-full max-w-2xl lg:max-w-5xl mx-auto pb-28 lg:px-6 lg:pb-12 bg-[#F8F9FA] min-h-screen">
+    <div className="w-full max-w-2xl lg:max-w-5xl mx-auto pb-28 lg:px-6 lg:pb-12 min-h-screen">
       {/* Maquette Moi : en-tête clair, trois tuiles, puis le reste */}
       <div className="px-4 pt-4 lg:pt-6">
         <div className="flex items-center justify-between">
@@ -343,6 +344,7 @@ const ProfilePage: React.FC = () => {
           {
             title: 'AIDE',
             rows: [
+              { label: 'Acheter et vendre sur WhatsApp', href: whatsAppBotUrl() },
               { label: 'Aide et support', to: '/help' },
               { label: 'Questions fréquentes', to: '/faq' },
               { label: 'Paiement protégé et litiges', to: '/how-it-works' },

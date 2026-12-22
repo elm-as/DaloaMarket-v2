@@ -1,6 +1,6 @@
 import React from 'react';
 import { Package } from 'lucide-react';
-import { formatPrice } from '../../lib/utils';
+import { formatPrice, getOptimizedImageUrl } from '../../lib/utils';
 
 interface FavoriteCardProps {
   listing: {
@@ -22,7 +22,7 @@ const FavoriteCard: React.FC<FavoriteCardProps> = ({ listing, onClick }) => {
       <div className="aspect-[4/3] bg-gray-100 overflow-hidden">
         {listing.photos && listing.photos[0] ? (
           <img
-            src={listing.photos[0]}
+            src={getOptimizedImageUrl(listing.photos[0], 360)}
             alt={listing.title}
             className="w-full h-full object-cover"
             loading="lazy"

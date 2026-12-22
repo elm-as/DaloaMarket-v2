@@ -6,10 +6,10 @@ import { useMessageRead } from '../../contexts/MessageReadContext';
 
 const tabs = [
   { path: '/', icon: Home, label: 'Accueil' },
-  { path: '/search', icon: Search, label: 'Rechercher' },
+  { path: '/search', icon: Search, label: 'Explorer' },
   { path: '/create-listing', icon: Plus, label: 'Vendre', isCenterAction: true },
   { path: '/messages', icon: MessageSquare, label: 'Messages', showBadge: true },
-  { path: '/profile', icon: User, label: 'Profil' },
+  { path: '/profile', icon: User, label: 'Moi' },
 ];
 
 const BottomNavBar: React.FC = () => {
@@ -69,8 +69,8 @@ const BottomNavBar: React.FC = () => {
                 <Icon
                   className={`w-5 h-5 transition-colors ${
                     active
-                      ? 'text-orange-600'
-                      : 'text-gray-400 group-hover:text-gray-600'
+                      ? 'text-[#E65100]'
+                      : 'text-gray-500 group-hover:text-gray-700'
                   }`}
                   strokeWidth={active ? 2.5 : 1.9}
                   aria-hidden="true"

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Gift } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { formatPrice } from '../../lib/utils';
 import { GIFT_HINTS, GIFT_PAPERS, giftShareText, type DailyGift } from '../../lib/gifts';
@@ -106,8 +107,10 @@ export const GiftBox: React.FC<{
           className="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white"
         >
           {justOpened && <ConfettiBurst count={22} />}
-          <Link to={`/listings/${gift.id}`} className="relative block min-h-0 flex-1 bg-gray-100">
-            {gift.photo && <img src={gift.photo} alt={gift.title} className="h-full w-full object-cover" loading="lazy" />}
+          <Link to={`/listings/${gift.id}`} className="relative block min-h-0 flex-1 bg-[#FFF4E6]">
+            {/* Dessous tant que la photo n'est pas arrivée : jamais un carré vide. */}
+            <span aria-hidden className="absolute inset-0 flex items-center justify-center"><Gift className="h-9 w-9 text-[#FF9800]" /></span>
+            {gift.photo && <img src={gift.photo} alt={gift.title} className="relative h-full w-full object-cover text-transparent" loading="lazy" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
             <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-[#E65100]">🎁 {hint}</span>
           </Link>
           <div className="space-y-1.5 p-2.5">

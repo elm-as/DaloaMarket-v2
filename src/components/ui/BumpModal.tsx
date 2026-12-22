@@ -19,7 +19,7 @@ export const BumpModal: React.FC<BumpModalProps> = ({ open, onClose, onConfirm, 
       </div>
       <h2 className="text-lg font-bold text-gray-900 mb-1">Remonter cette annonce</h2>
       <p className="text-sm text-gray-500 mb-4">Votre annonce sera remontée en première position comme si elle venait d'être publiée.</p>
-      <div className="text-2xl font-black text-[var(--color-success, #10b981)] mb-5">200 FCFA</div>
+      <div className="text-2xl font-black text-[var(--color-success, #10b981)] mb-5">200 F</div>
       <div className="flex gap-3">
         <Button variant="tonal" color="secondary" fullWidth onClick={onClose}>Annuler</Button>
         <Button variant="filled" color="success" fullWidth loading={loading} onClick={onConfirm}>Remonter maintenant</Button>

@@ -1,3 +1,4 @@
+import { AppleLoginButton } from './AppleLoginButton';
 import React, { useState, useEffect } from 'react';
 import { readReturnTo, rememberReturnTo } from '../../lib/returnTo';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -368,6 +369,10 @@ export const RegisterForm: React.FC = () => {
         </svg>
         S'inscrire avec Google
       </button>
+      <AppleLoginButton
+        beforeLeave={() => rememberReturnTo(readReturnTo(window.history.state?.usr, window.location.search))}
+        onError={(err: any) => setAuthError(friendlyError(err))}
+      />
 
       <p className="mt-6 text-center text-sm font-medium text-gray-500">
         Vous avez déjà un compte ?{' '}

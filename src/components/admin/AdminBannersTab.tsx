@@ -179,7 +179,7 @@ export const AdminBannersTab: React.FC = () => {
         />
         <AdminStatCard
           label="Revenus sponsoring"
-          value={`${formatPrice(stats.revenue)} F`}
+          value={formatPrice(stats.revenue)}
           icon={DollarSign}
           hint="Facturé aux commerçants et partenaires"
           tone="warning"
@@ -262,7 +262,7 @@ export const AdminBannersTab: React.FC = () => {
                           <span className="rounded-md bg-gray-100 px-1.5 py-0.5 text-gray-600">Permanent</span>
                         )}
                         {banner.sponsor_name && <span>Par : <strong className="text-gray-900">{banner.sponsor_name}</strong></span>}
-                        {banner.price_paid > 0 && <span className="font-semibold text-emerald-700">{formatPrice(banner.price_paid)} F</span>}
+                        {banner.price_paid > 0 && <span className="font-semibold text-emerald-700">{formatPrice(banner.price_paid)}</span>}
                       </div>
                     </div>
                   </div>

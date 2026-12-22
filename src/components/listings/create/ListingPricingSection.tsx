@@ -56,7 +56,7 @@ export const ListingPricingSection: React.FC<ListingPricingSectionProps> = ({
             placeholder="0"
             className="h-14 w-full rounded-2xl border border-gray-200 bg-white pl-4 pr-16 text-2xl font-extrabold tabular-nums text-gray-900 placeholder:text-gray-300 focus:border-[#FF9800] focus:outline-none focus:ring-4 focus:ring-[#FF9800]/15"
           />
-          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">F CFA</span>
+          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-500">FCFA</span>
         </div>
         {errors.price && <p className="ml-1 mt-1 text-xs font-semibold text-red-500">{errors.price.message}</p>}
         {hasPrice && (

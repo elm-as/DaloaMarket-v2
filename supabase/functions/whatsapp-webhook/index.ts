@@ -107,6 +107,8 @@ const HUMAN_WORDS = new Set([
   "conseiller", "conseillere", "service client", "support", "agent", "humain", "une personne",
   "parler a quelqu'un", "parler a quelquun", "sav", "reclamation", "probleme",
 ]);
+/** Mots qui ouvrent directement la vente. */
+const SELL_WORDS = new Set(["vendre", "je veux vendre", "vendre un article"]);
 /** Mot qui relance le bot pendant une conversation avec le service client. */
 const RESUME_WORD = "robot";
 /** Ce que tu écris depuis l'app WhatsApp Business pour rendre la main au bot. */
@@ -1400,7 +1402,9 @@ async function handleMessage(raw: any) {
   let s = await getSession(m.from);
   const to = m.from;
   const word = norm(m.text);
-  const id = m.replyId;
+  // « vendre » écrit à la main (ou envoyé depuis le site) vaut un appui sur le bouton.
+  const typedSell = !m.replyId && SELL_WORDS.has(word) && !s.state.startsWith("sell_") && !ONBOARDING.has(s.state);
+  const id = typedSell ? "sell" : m.replyId;
 
   // Service client en cours : le bot se tait et laisse le message non lu dans l'app WhatsApp Business.
   if (s.human_until && new Date(s.human_until).getTime() > Date.now()) {
@@ -1450,8 +1454,14 @@ async function handleMessage(raw: any) {
   }
   const name = user?.full_name ?? null;
 
-  // Tout premier message : on se présente, quoi qu'il ait écrit.
-  if (s.fresh && !user && !id) return showMenu(to, name, true);
+  // Tout premier message : on se présente. S'il dit déjà ce qu'il cherche (« frigo »,
+  // écrit depuis le site), on enchaîne sur les résultats au lieu de le faire répéter.
+  if (s.fresh && !user && !id) {
+    const isSearch = m.type === "text" && !GREETINGS.has(word) && !CANCEL.has(word) && !PASSWORD_WORDS.has(word) &&
+      searchWords(m.text).length > 0;
+    if (!isSearch) return showMenu(to, name, true);
+    await sendText(to, "👋 Bienvenue sur *DaloaMarket*, le marché en ligne de Daloa ! Voici ce que j'ai trouvé. Écris *menu* pour voir tout ce que je sais faire.");
+  }
 
   // Commandes globales.
   if (id === "menu" || (!id && (CANCEL.has(word) || GREETINGS.has(word)))) {

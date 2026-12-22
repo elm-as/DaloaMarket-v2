@@ -11,9 +11,11 @@ import {
   ChevronRight,
   Maximize2,
   ImageOff,
+  ShoppingCart,
 } from 'lucide-react';
 import { LoadingSpinner } from '../../ui/LoadingSpinner';
 import FavoriteButton from '../FavoriteButton';
+import { useCart } from '../../../contexts/CartContext';
 import type { ListingFull } from '../../../types/listing';
 
 interface ListingGalleryProps {
@@ -42,6 +44,7 @@ const ListingGallery: React.FC<ListingGalleryProps> = ({
   unavailableReason = null,
 }) => {
   const navigate = useNavigate();
+  const { itemCount } = useCart();
   const [currentImage, setCurrentImage] = useState(0);
   const [imageLoading, setImageLoading] = useState(true);
 
@@ -55,13 +58,13 @@ const ListingGallery: React.FC<ListingGalleryProps> = ({
 
   return (
     <div className="lg:sticky lg:top-20">
-      <div className="relative w-full aspect-[4/3] md:aspect-[16/9] lg:aspect-[4/3] lg:max-h-none max-h-[460px] bg-gray-900 overflow-hidden group rounded-b-[36px] lg:rounded-3xl shadow-lg">
+      <div className="relative w-full aspect-[4/3] md:aspect-[16/9] lg:aspect-[4/3] lg:max-h-none max-h-[460px] bg-gray-100 overflow-hidden group lg:rounded-2xl">
         {/* TOP FLOATING BAR */}
         <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between pointer-events-none">
           <div className="flex items-center">
           <button
             onClick={() => navigate(-1)}
-            className="pointer-events-auto w-10 h-10 rounded-2xl bg-black/45 backdrop-blur-md text-white flex items-center justify-center shadow-lg hover:bg-black/70 active:scale-95 transition-all"
+            className="pointer-events-auto w-10 h-10 rounded-[14px] bg-white text-gray-900 flex items-center justify-center shadow-md hover:bg-gray-100 active:scale-95 transition-all"
             aria-label="Retour"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -73,7 +76,7 @@ const ListingGallery: React.FC<ListingGalleryProps> = ({
               nouvelle entree vers l'accueil. */}
           <button
             onClick={() => navigate('/')}
-            className="pointer-events-auto ml-2 w-10 h-10 rounded-2xl bg-black/45 backdrop-blur-md text-white flex items-center justify-center shadow-lg hover:bg-black/70 active:scale-95 transition-all"
+            className="pointer-events-auto ml-2 w-10 h-10 rounded-[14px] bg-white text-gray-900 flex items-center justify-center shadow-md hover:bg-gray-100 active:scale-95 transition-all"
             aria-label="Retour à l'accueil"
             title="Retour à l'accueil"
           >
@@ -82,18 +85,33 @@ const ListingGallery: React.FC<ListingGalleryProps> = ({
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2">
+            {/* Sur téléphone, la barre du haut est masquée : le panier reste accessible ici. */}
+            {itemCount > 0 && (
+              <button
+                onClick={() => navigate('/panier')}
+                className="relative w-10 h-10 rounded-[14px] bg-white text-gray-900 flex items-center justify-center shadow-md active:scale-95 lg:hidden"
+                aria-label={`Panier, ${itemCount} article${itemCount > 1 ? 's' : ''}`}
+              >
+                <ShoppingCart className="h-[18px] w-[18px]" />
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF9800] px-1 text-[10px] font-bold text-white">
+                  {itemCount > 9 ? '9+' : itemCount}
+                </span>
+              </button>
+            )}
             <button
               onClick={onShare}
-              className="w-10 h-10 rounded-2xl bg-black/45 backdrop-blur-md text-white flex items-center justify-center shadow-lg hover:bg-black/70 active:scale-95 transition-all"
+              className="w-10 h-10 rounded-[14px] bg-white text-gray-900 flex items-center justify-center shadow-md hover:bg-gray-100 active:scale-95 transition-all"
               aria-label="Partager"
             >
               <Share2 className="h-4 w-4" />
             </button>
-            <FavoriteButton listingId={listing.id} isFavorited={isFavorite} />
+            <span className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-white shadow-md">
+              <FavoriteButton listingId={listing.id} isFavorited={isFavorite} onLight />
+            </span>
             {isOwner && (
               <button
                 onClick={() => navigate(`/create-listing?id=${listing.id}`)}
-                className="w-10 h-10 rounded-2xl bg-black/45 backdrop-blur-md text-white flex items-center justify-center shadow-lg hover:bg-black/70 active:scale-95 transition-all"
+                className="w-10 h-10 rounded-[14px] bg-white text-gray-900 flex items-center justify-center shadow-md hover:bg-gray-100 active:scale-95 transition-all"
                 aria-label="Modifier"
               >
                 <Pencil className="h-4 w-4" />
@@ -101,7 +119,7 @@ const ListingGallery: React.FC<ListingGalleryProps> = ({
             )}
             <button
               onClick={onReport}
-              className="w-10 h-10 rounded-2xl bg-black/45 backdrop-blur-md text-white flex items-center justify-center shadow-lg hover:bg-black/70 active:scale-95 transition-all"
+              className="w-10 h-10 rounded-[14px] bg-white text-gray-900 flex items-center justify-center shadow-md hover:bg-gray-100 active:scale-95 transition-all"
               aria-label="Signaler"
             >
               <Flag className="h-4 w-4" />
@@ -119,8 +137,8 @@ const ListingGallery: React.FC<ListingGalleryProps> = ({
         {images.length > 0 ? (
           <>
             {imageLoading && (
-              <div className="absolute inset-0 bg-gray-800 animate-pulse flex items-center justify-center">
-                <LoadingSpinner size="md" className="text-white/60" />
+              <div className="absolute inset-0 bg-gray-100 animate-pulse flex items-center justify-center">
+                <LoadingSpinner size="md" className="text-gray-400" />
               </div>
             )}
             <motion.img
@@ -150,14 +168,14 @@ const ListingGallery: React.FC<ListingGalleryProps> = ({
               <>
                 <button
                   onClick={prevImage}
-                  className="hidden lg:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/40 backdrop-blur-md rounded-2xl items-center justify-center text-white hover:bg-black/60 active:scale-95 transition-all"
+                  className="hidden lg:flex absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full items-center justify-center text-gray-900 shadow-md hover:bg-gray-100 active:scale-95 transition-all"
                   aria-label="Photo précédente"
                 >
                   <ChevronLeft className="h-6 w-6" />
                 </button>
                 <button
                   onClick={nextImage}
-                  className="hidden lg:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-black/40 backdrop-blur-md rounded-2xl items-center justify-center text-white hover:bg-black/60 active:scale-95 transition-all"
+                  className="hidden lg:flex absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full items-center justify-center text-gray-900 shadow-md hover:bg-gray-100 active:scale-95 transition-all"
                   aria-label="Photo suivante"
                 >
                   <ChevronRight className="h-6 w-6" />
@@ -169,7 +187,7 @@ const ListingGallery: React.FC<ListingGalleryProps> = ({
                       key={i}
                       onClick={() => setCurrentImage(i)}
                       className={`h-2 rounded-full transition-all ${
-                        i === currentImage ? 'w-5 bg-[#FF7F00]' : 'w-2 bg-white/60'
+                        i === currentImage ? 'w-5 bg-[#FF9800]' : 'w-2 bg-white/60'
                       }`}
                       aria-label={`Photo ${i + 1}`}
                     />
@@ -179,7 +197,7 @@ const ListingGallery: React.FC<ListingGalleryProps> = ({
             )}
           </>
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 bg-gray-800">
+          <div className="w-full h-full flex flex-col items-center justify-center text-gray-500 bg-gray-100">
             <ImageOff className="h-12 w-12 opacity-30 mb-2" />
             <span className="text-xs font-medium">Aucune photo disponible</span>
           </div>
@@ -194,7 +212,7 @@ const ListingGallery: React.FC<ListingGalleryProps> = ({
               key={idx}
               onClick={() => setCurrentImage(idx)}
               className={`relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 border-2 transition-all ${
-                idx === currentImage ? 'border-[#FF7F00] ring-2 ring-orange-500/20 scale-105' : 'border-transparent opacity-70'
+                idx === currentImage ? 'border-[#FF9800] ring-2 ring-orange-500/20 scale-105' : 'border-transparent opacity-70'
               }`}
             >
               <img src={img} alt="" className="w-full h-full object-cover" />

@@ -6,3 +6,6 @@ export function supportWhatsAppUrl(message?: string): string {
   const base = `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
+
+/** Robot WhatsApp : même numéro que le support. Le message part déjà écrit (« frigo », « vendre », « menu »). */
+export const whatsAppBotUrl = (message = 'menu') => supportWhatsAppUrl(message);

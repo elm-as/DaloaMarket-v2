@@ -77,6 +77,7 @@ export default {
       },
       fontFamily: {
         sans: [
+          'Inter Variable',
           'SF Pro Display',
           'Roboto',
           'system-ui',

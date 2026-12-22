@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { SupabaseProvider } from './contexts/SupabaseContext';
 import { ErrorBoundary } from './components/app/ErrorBoundary';
 import App from './App';
+import '@fontsource-variable/inter/index.css';
 import './styles/design-tokens.css';
 import './styles/global.css';
 import './styles/flutter.css';

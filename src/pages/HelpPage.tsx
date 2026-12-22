@@ -45,7 +45,7 @@ export default function HelpPage() {
   const card = 'rounded-2xl border border-gray-200 bg-white';
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] px-4 pb-28 pt-4 lg:pb-12">
+    <div className="min-h-screen px-4 pb-28 pt-4 lg:pb-12">
       <div className="mx-auto max-w-2xl space-y-4">
         <h1 className="text-2xl font-extrabold text-gray-900">Aide</h1>
 

@@ -286,7 +286,7 @@ const SearchPage: React.FC<SearchPageProps> = ({ defaultCategory, categoryLabel 
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA]">
+    <div className="min-h-screen">
       {/* En-tête clair (maquette Explorer) : recherche, Filtres, puis des raccourcis */}
       <div className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 px-4 pb-3 pt-4 backdrop-blur lg:top-[72px]">
         <h1 className="mb-2.5 text-2xl font-extrabold text-gray-900 lg:hidden">Explorer</h1>

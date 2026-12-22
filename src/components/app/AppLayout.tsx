@@ -46,6 +46,10 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const isListingDetailPage = /^\/(listings|l)\/[^/]+/.test(location.pathname);
   const isAdminPage = location.pathname.startsWith('/admin');
 
+  // Motif léger du marché en fond, sauf dans les messages, l'administration et au paiement.
+  const showPattern =
+    !isChatPage && !isAdminPage && !/^\/(checkout|payment)/.test(location.pathname);
+
   const hideBottomNav =
     location.pathname === '/login' ||
     location.pathname === '/register' ||
@@ -55,6 +59,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     location.pathname === '/update-password' ||
     location.pathname === '/banned' ||
     location.pathname === '/create-listing' ||
+    location.pathname === '/express' ||
     location.pathname === '/panier' ||
     location.pathname.startsWith('/auth/') ||
     location.pathname.startsWith('/payment/') ||
@@ -69,25 +74,27 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         display: 'flex',
         flexDirection: 'column',
         minHeight: '100vh',
-        background: 'var(--color-background)',
-        overflowX: 'hidden',
+        background: showPattern
+          ? 'var(--color-background) url(/motif-marche.svg) repeat center top / 288px'
+          : 'var(--color-background)',
+        overflowX: 'clip',
         maxWidth: '100vw',
         width: '100%',
       }}
     >
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowX: 'hidden', width: '100%', maxWidth: '100vw' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflowX: 'clip', width: '100%', maxWidth: '100vw' }}>
         <AppBar />
 
         <main
-          style={{ flex: 1, width: '100%', maxWidth: '100vw', overflowX: 'hidden' }}
+          style={{ flex: 1, width: '100%', maxWidth: '100vw', overflowX: 'clip' }}
           className={`${hideBottomNav || isChatPage ? 'pb-0' : 'pb-[calc(58px+env(safe-area-inset-bottom,0px))]'} ${isChatPage ? 'md:pb-0' : 'md:pb-4'}`}
         >
           <div
-            style={{ maxWidth: isChatPage ? '100%' : 'var(--container-max-width)', marginLeft: 'auto', marginRight: 'auto', width: '100%', overflowX: 'hidden' }}
+            style={{ maxWidth: isChatPage ? '100%' : 'var(--container-max-width)', marginLeft: 'auto', marginRight: 'auto', width: '100%', overflowX: 'clip' }}
             className={isChatPage ? 'h-[100dvh] flex flex-col' : ''}
           >
             <div
-              style={{ width: '100%', overflowX: 'hidden' }}
+              style={{ width: '100%', overflowX: 'clip' }}
               className={isChatPage ? 'h-full flex flex-col flex-1' : ''}
             >
               {children}

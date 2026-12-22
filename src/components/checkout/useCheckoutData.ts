@@ -70,9 +70,9 @@ export function useCheckoutData({
   const [deliveryMode, setDeliveryMode] = useState<DeliveryMode>('delivery');
   const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>(() => {
     if (onlineDisabled) return 'cod';
-    // Maquette Commander : « Espèces à la livraison » pré-sélectionné (« Le plus simple »).
-    // Si le vendeur ne l'accepte pas, l'effet plus bas repasse en Mobile Money.
-    return phaseConfig?.default_payment_method === 'online' ? 'online' : 'cod';
+    // Paiement en ligne recommandé et présélectionné : l'argent est gardé jusqu'à la livraison.
+    // Les espèces ne passent devant que si l'administration le demande.
+    return phaseConfig?.default_payment_method === 'cod' ? 'cod' : 'online';
   });
   const [step, setStep] = useState<CheckoutStep>(1);
   const [appliedPromo, setAppliedPromo] = useState<AppliedPromoCode | null>(null);
@@ -105,7 +105,7 @@ export function useCheckoutData({
           setSellerSettings(res.sellerSettings);
           if (res.homeDeliveryDisabled) {
             setDeliveryMode('pickup');
-            setPaymentMethod('cash_at_shop');
+            if (onlineDisabled) setPaymentMethod('cash_at_shop');
           }
         }
         setLoading(false);
@@ -138,7 +138,7 @@ export function useCheckoutData({
       if (res.sellerSettings) setSellerSettings(res.sellerSettings);
       if (res.homeDeliveryDisabled) {
         setDeliveryMode('pickup');
-        setPaymentMethod('cash_at_shop');
+        if (onlineDisabled) setPaymentMethod('cash_at_shop');
       }
       setLoading(false);
     };

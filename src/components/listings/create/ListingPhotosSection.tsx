@@ -1,6 +1,8 @@
 import React from 'react';
 import { Camera, X, AlertTriangle } from 'lucide-react';
 import PhotoUploader from '../PhotoUploader';
+import { WhatsAppIcon } from '../../ui/WhatsAppIcon';
+import { whatsAppBotUrl } from '../../../lib/support';
 
 interface ListingPhotosSectionProps {
   photos: File[];
@@ -25,6 +27,18 @@ export const ListingPhotosSection: React.FC<ListingPhotosSectionProps> = ({
           {photos.length + existingPhotos.length}/5
         </span>
       </div>
+
+      {!isEditing && photos.length === 0 && (
+        <a
+          href={whatsAppBotUrl('vendre')}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#128C4B] hover:underline"
+        >
+          <WhatsAppIcon size={18} className="shrink-0" />
+          Plus simple sur WhatsApp ? Envoyez-nous vos photos
+        </a>
+      )}
 
       {existingPhotos.length > 0 && (
         <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 mb-2">

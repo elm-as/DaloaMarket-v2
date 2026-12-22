@@ -187,7 +187,7 @@ const MesCommandesPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50/70">
+      <div className="min-h-screen">
         {renderHeader()}
         <div className="min-h-[50vh] flex items-center justify-center">
           <LoadingSpinner size="lg" />
@@ -198,7 +198,7 @@ const MesCommandesPage: React.FC = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50/70">
+      <div className="min-h-screen">
         {renderHeader()}
         <div className="max-w-md mx-auto px-4 pt-10">
           <ErrorState message={error} onRetry={fetchOrders} />
@@ -208,7 +208,7 @@ const MesCommandesPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/70 pb-32">
+    <div className="min-h-screen pb-32">
       {renderHeader()}
 
       <div className="px-4 py-4 max-w-2xl lg:max-w-4xl mx-auto">

@@ -1,3 +1,4 @@
+import { getOptimizedImageUrl } from '../../lib/utils';
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import type { WebPromoBanner } from './promoBannerConfig';
@@ -30,7 +31,7 @@ export const PromoBannerSlide: React.FC<PromoBannerSlideProps> = ({
       className="group relative flex h-48 sm:h-56 lg:h-[252px] w-full flex-col justify-between p-4 sm:p-6 text-left"
     >
       <img
-        src={banner.image_url}
+        src={getOptimizedImageUrl(banner.image_url, 900)}
         alt={banner.title}
         loading="eager"
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"

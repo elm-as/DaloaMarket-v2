@@ -15,6 +15,7 @@ interface ListingInfoCardProps {
   selectedVariant?: ListingVariant;
   highlightVariantRequired?: boolean;
   onVariantChange?: (variant: ListingVariant) => void;
+  sellerSlot?: React.ReactNode;
 }
 
 const ListingInfoCard: React.FC<ListingInfoCardProps> = ({
@@ -22,6 +23,7 @@ const ListingInfoCard: React.FC<ListingInfoCardProps> = ({
   selectedVariant,
   highlightVariantRequired = false,
   onVariantChange,
+  sellerSlot,
 }) => {
   const [descExpanded, setDescExpanded] = useState(false);
 
@@ -71,6 +73,9 @@ const ListingInfoCard: React.FC<ListingInfoCardProps> = ({
           )}
         </p>
       </div>
+
+      {/* Le vendeur, juste sous l'article : à qui j'achète ? (comme l'application) */}
+      {sellerSlot}
 
       {/* Variants */}
       {listing.variants && listing.variants.length > 0 && onVariantChange && (

@@ -8,7 +8,7 @@ import { isLocationInDaloa, DALOA_CENTER_COORDS } from './utils';
  * Le web n'est pas dans le workspace pnpm, cette duplication est assumée ; le
  * test de parité casse si les barèmes divergent. Ce module existe parce que le
  * checkout web n'avait AUCUN repli : sans GPS boutique, la distance tombait à
- * 0 km et la livraison était affichée à 500 FCFA pendant que le serveur
+ * 0 km et la livraison était affichée à 500 F pendant que le serveur
  * facturait la vraie distance.
  */
 

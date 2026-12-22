@@ -68,8 +68,8 @@ export const AdminBannerPreviewAndPicker: React.FC<AdminBannerPreviewAndPickerPr
       : null;
 
     const subtitle = hasDiscount
-      ? `Promo ${formatPrice(item.price)} F au lieu de ${formatPrice(item.original_price!)} F (-${discountPct}%) · ${item.district || 'Daloa'}`
-      : `Disponible à ${formatPrice(item.price)} FCFA · Quartier ${item.district || 'Daloa'}`;
+      ? `Promo ${formatPrice(item.price)} au lieu de ${formatPrice(item.original_price!)} (-${discountPct}%) · ${item.district || 'Daloa'}`
+      : `Disponible à ${formatPrice(item.price)} · Quartier ${item.district || 'Daloa'}`;
 
     const sponsor = item.users?.shop_name || item.users?.full_name || 'Boutique Daloa';
 
@@ -135,9 +135,9 @@ export const AdminBannerPreviewAndPicker: React.FC<AdminBannerPreviewAndPickerPr
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-bold text-gray-900">{item.title}</p>
                     <p className="text-[11px] text-gray-500 tabular-nums">
-                      <strong className="text-orange-600">{formatPrice(item.price)} F</strong>
+                      <strong className="text-orange-600">{formatPrice(item.price)}</strong>
                       {item.original_price && item.original_price > item.price
-                        ? ` (au lieu de ${formatPrice(item.original_price)} F)`
+                        ? ` (au lieu de ${formatPrice(item.original_price)})`
                         : ''}{' '}
                       · {item.users?.shop_name || item.users?.full_name || 'Vendeur'}
                     </p>

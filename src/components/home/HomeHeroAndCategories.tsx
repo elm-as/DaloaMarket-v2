@@ -16,7 +16,6 @@ import {
   Sparkles,
   Tag,
   UtensilsCrossed,
-  Zap,
   Send,
 } from 'lucide-react';
 import { CATEGORIES, cn } from '../../lib/utils';
@@ -144,7 +143,7 @@ export const HomeCategoryStrip: React.FC<HomeCategoryStripProps> = ({
         );
       })}
 
-      <Link to="/express" className={cn(chip, chipOff, 'no-underline')}>
+      <Link to="/express" className={cn(chip, chipOff, 'no-underline hidden lg:flex')}>
         <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#E5F0FF] text-[#0066CC]">
           <Send className="h-[18px] w-[18px]" />
         </span>
@@ -157,22 +156,7 @@ export const HomeCategoryStrip: React.FC<HomeCategoryStripProps> = ({
 export const HomeBottomBanners: React.FC = () => (
   <>
     <section className="px-4 pb-6">
-      <div className="max-w-[1376px] mx-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <Link
-          to="/express"
-          className="flex items-center justify-between gap-2.5 px-4 py-3 bg-[#FF9800] text-white rounded-2xl shadow-xs no-underline active:scale-[0.99] hover:opacity-95 transition-all group"
-        >
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center flex-shrink-0">
-              <Zap className="w-4 h-4" />
-            </div>
-            <p className="text-xs font-extrabold text-white truncate">
-              Coursier Express · <span className="text-amber-100 font-semibold">Colis & Plis dès 500 F</span>
-            </p>
-          </div>
-          <ChevronRight className="h-4 w-4 text-white flex-shrink-0 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-
+      <div className="max-w-[1376px] mx-auto">
         <a
           href="https://delivery.daloamarket.com/annuaire"
           target="_blank"

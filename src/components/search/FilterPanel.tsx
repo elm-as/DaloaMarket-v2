@@ -65,21 +65,21 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filters, onApply }) => {
   };
 
   return (
-    <aside className="bg-white rounded-3xl border border-gray-100 p-5 space-y-6 shadow-lg shadow-gray-200/50 sticky top-4">
+    <aside className="bg-white rounded-2xl border border-gray-200 p-5 space-y-6 sticky top-[204px]">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-extrabold tracking-tight text-gray-900">Filtres</h2>
         <button
           onClick={handleReset}
           className="text-sm font-bold text-orange-600 hover:text-orange-700 active:scale-[0.97] transition-all"
         >
-          Reinitialiser
+          Réinitialiser
         </button>
       </div>
 
       {/* Category */}
       <section>
         <h3 className="text-sm font-extrabold text-gray-900 mb-3">
-          Categorie
+          Catégorie
         </h3>
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => (
@@ -95,7 +95,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filters, onApply }) => {
 
       {/* Condition */}
       <section>
-        <h3 className="text-sm font-extrabold text-gray-900 mb-3">Etat</h3>
+        <h3 className="text-sm font-extrabold text-gray-900 mb-3">État</h3>
         <div className="flex flex-wrap gap-2">
           {CONDITIONS.map((cond) => (
             <Chip
@@ -128,7 +128,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filters, onApply }) => {
       {/* Price range */}
       <section>
         <h3 className="text-sm font-extrabold text-gray-900 mb-3">
-          Prix (FCFA)
+          Prix (F)
         </h3>
         <div className="flex items-center gap-3">
           <input
@@ -138,7 +138,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filters, onApply }) => {
             onChange={(e) =>
               setLocal((p) => ({ ...p, priceMin: e.target.value }))
             }
-            className="flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+            className="min-w-0 flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
           />
           <span className="text-gray-400 font-medium">-</span>
           <input
@@ -148,7 +148,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filters, onApply }) => {
             onChange={(e) =>
               setLocal((p) => ({ ...p, priceMax: e.target.value }))
             }
-            className="flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+            className="min-w-0 flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
           />
         </div>
       </section>

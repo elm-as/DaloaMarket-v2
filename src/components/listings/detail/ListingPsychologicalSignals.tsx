@@ -51,7 +51,7 @@ export const ListingPsychologicalSignals: React.FC<ListingPsychologicalSignalsPr
         </p>
         <p className="flex items-center gap-2.5">
           <ShieldCheck className="h-[18px] w-[18px] shrink-0 text-emerald-700" />
-          Payez à la livraison, ou par Mobile Money
+          Mobile Money : argent gardé jusqu’à la livraison. Ou espèces au livreur.
         </p>
         <p className="flex items-center gap-2.5">
           <PackageCheck className="h-[18px] w-[18px] shrink-0 text-[#0066CC]" />

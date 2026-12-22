@@ -203,8 +203,8 @@ export const PaymentReceiptA4: React.FC<PaymentReceiptA4Props> = ({
                   Protection Acheteur & Frais de Séquestre Escrow
                 </td>
                 <td className="py-3 text-center text-gray-600">1</td>
-                <td className="py-3 text-right text-emerald-600">0 FCFA</td>
-                <td className="py-3 text-right font-semibold text-emerald-700">Inclus (0 FCFA)</td>
+                <td className="py-3 text-right text-emerald-600">0 F</td>
+                <td className="py-3 text-right font-semibold text-emerald-700">Inclus (0 F)</td>
               </tr>
             </tbody>
             <tfoot>

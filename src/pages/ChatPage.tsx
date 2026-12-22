@@ -16,6 +16,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMessageRead } from '../contexts/MessageReadContext';
 import { censorMessageContent } from '../lib/censor';
 import { extractUuid, getSellerPath } from '../lib/utils';
+import toast from 'react-hot-toast';
+import { PersonMenu } from '../components/common/PersonMenu';
+import { isClosedConversation, useUserBlock } from '../lib/userBlocks';
 
 interface Message {
   id: string;
@@ -58,6 +61,8 @@ const ChatPage: React.FC = () => {
   usePageTitle(otherUser?.shop_name?.trim() || otherUser?.full_name?.trim() || 'Chat');
 
   const currentUserId = user?.id;
+
+  const { isBlocked, setBlocked } = useUserBlock(currentUserId, otherUser?.id);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = 'smooth') => {
     bottomRef.current?.scrollIntoView({ behavior });
@@ -339,6 +344,11 @@ const ChatPage: React.FC = () => {
       console.error('Error sending message:', err);
       // Remove optimistic message on generic error
       setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      toast.error(
+        isClosedConversation(err)
+          ? 'Cette conversation est fermée. Le message n’est pas parti.'
+          : 'Le message n’est pas parti. Vérifiez votre connexion.'
+      );
     } finally {
       setSending(false);
     }
@@ -468,6 +478,15 @@ const ChatPage: React.FC = () => {
               <span className="hidden sm:inline">Voir l'</span>annonce
             </Link>
           )}
+          {!isSupport && otherUser && (
+            <PersonMenu
+              userId={currentUserId}
+              personId={otherUser.id}
+              personName={otherUser.shop_name?.trim() || otherUser.full_name || 'cette personne'}
+              isBlocked={isBlocked}
+              setBlocked={setBlocked}
+            />
+          )}
         </header>
 
         {/* Messages List Area */}
@@ -526,6 +545,17 @@ const ChatPage: React.FC = () => {
               <p className="text-xs text-gray-600 font-medium text-center">
                 Message officiel de l’équipe DaloaMarket. Ce canal informatif ne reçoit pas de réponse directe.
               </p>
+            </div>
+          ) : isBlocked ? (
+            <div className="border-t border-gray-100 bg-white px-4 py-3.5 text-center text-sm text-gray-600">
+              Vous avez bloqué cette personne.{' '}
+              <button
+                type="button"
+                className="min-h-[44px] font-semibold text-[#E65100]"
+                onClick={() => setBlocked(false).catch(() => toast.error('Ça n’a pas marché. Réessayez.'))}
+              >
+                Débloquer
+              </button>
             </div>
           ) : (
             <ChatInput onSend={handleSend} disabled={sending} />

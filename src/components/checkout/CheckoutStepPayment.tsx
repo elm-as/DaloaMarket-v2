@@ -120,15 +120,15 @@ export const CheckoutStepPayment: React.FC<CheckoutStepPaymentProps> = ({
                   <span className="group relative cursor-help">
                     <Info className="h-3.5 w-3.5 text-stone-400 opacity-80" />
                     <span className="pointer-events-none invisible absolute bottom-full left-1/2 z-10 mb-2 w-56 -translate-x-1/2 rounded-lg bg-stone-900 p-2.5 text-[11px] leading-relaxed text-white opacity-0 transition-opacity group-hover:visible group-hover:opacity-100">
-                      Livraison : {formatPrice(totals.deliveryFee)} (base {DELIVERY_MIN} FCFA, puis{' '}
-                      {DELIVERY_RATE_PER_KM} FCFA/km au-delà de {DELIVERY_FREE_KM} km
+                      Livraison : {formatPrice(totals.deliveryFee)} (base {DELIVERY_MIN} F, puis{' '}
+                      {DELIVERY_RATE_PER_KM} F/km au-delà de {DELIVERY_FREE_KM} km
                       {distanceKm > 0 ? ` × ${distanceKm} km` : ''})
                     </span>
                   </span>
                 )}
               </div>
               <span className="font-bold tabular-nums text-stone-900">
-                {totals.isPickup ? 'Gratuit (0 FCFA)' : formatPrice(totals.deliveryFee)}
+                {totals.isPickup ? 'Gratuit (0 F)' : formatPrice(totals.deliveryFee)}
               </span>
             </div>
 
@@ -138,7 +138,7 @@ export const CheckoutStepPayment: React.FC<CheckoutStepPaymentProps> = ({
                   Frais paiement en ligne ({Math.round(BUYER_FEE_RATE * 100)} %)
                 </span>
                 {totals.isCashPayment ? (
-                  <span className="font-semibold tabular-nums text-emerald-700">0 FCFA</span>
+                  <span className="font-semibold tabular-nums text-emerald-700">0 F</span>
                 ) : (
                   <span className="font-bold tabular-nums text-stone-900">
                     {formatPrice(totals.buyerFee)}

@@ -50,7 +50,7 @@ const AppBar: React.FC = () => {
   const isListingDetail = /^\/(listings|l)\/[^/]+/.test(location.pathname);
   const isSearchPage = location.pathname === '/search';
   const isHome = location.pathname === '/';
-  const hideOnMobile = isChatPage || isCreateListing || isListingDetail || isSearchPage;
+  const hideOnMobile = location.pathname === '/express' || isChatPage || isCreateListing || isListingDetail || isSearchPage;
   const where = district ? `${district}, Daloa` : 'Daloa';
   const active = (path: string) => (location.pathname === path ? 'bg-[#FFF4E6] text-[#E65100]' : 'bg-gray-100 hover:bg-gray-200');
 
@@ -154,13 +154,16 @@ const AppBar: React.FC = () => {
             DaloaMarket
           </Link>
 
-          <Link
-            to="/search"
-            className="flex h-11 max-w-[520px] flex-1 items-center gap-2.5 rounded-xl bg-gray-100 px-3.5 text-[15px] text-gray-500 hover:bg-gray-200/70"
-          >
-            <Search className="h-[18px] w-[18px]" />
-            Chercher un article, une boutique
-          </Link>
+          {/* Sur Explorer, la page a déjà son champ de recherche. */}
+          {!isSearchPage && (
+            <Link
+              to="/search"
+              className="flex h-11 max-w-[520px] flex-1 items-center gap-2.5 rounded-xl bg-gray-100 px-3.5 text-[15px] text-gray-500 hover:bg-gray-200/70"
+            >
+              <Search className="h-[18px] w-[18px]" />
+              Chercher un article, une boutique
+            </Link>
+          )}
 
           <button
             type="button"

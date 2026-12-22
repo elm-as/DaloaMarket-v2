@@ -162,7 +162,7 @@ const CategoryPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/70">
+    <div className="min-h-screen">
       {/* EN-TÊTE CATÉGORIE */}
       <header className="bg-[#FFF4E6] border-b border-[#FFE0B2] px-4 pt-4 pb-5 rounded-b-[32px] lg:rounded-none lg:px-6">
         <nav aria-label="Fil d'Ariane" className="flex items-center gap-1 text-[11px] font-bold text-gray-700">

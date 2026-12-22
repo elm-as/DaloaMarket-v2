@@ -1,5 +1,14 @@
 # ── HTTP Cache Headers for Netlify ──
 
+# Protections du navigateur : pas d'affichage du site dans la page d'un autre,
+# pas de devinette sur le type des fichiers, adresse complète jamais transmise ailleurs.
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self)
+
 # Assets immutables compilés par Vite (JS, CSS, WebP, SVG, PNG avec hash)
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -12,6 +21,8 @@
 /android-chrome-192x192.png
   Cache-Control: public, max-age=2592000
 /android-chrome-512x512.png
+  Cache-Control: public, max-age=2592000
+/motif-marche.svg
   Cache-Control: public, max-age=2592000
 /logo.png
   Cache-Control: public, max-age=2592000

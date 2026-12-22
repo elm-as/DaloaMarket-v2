@@ -18,7 +18,7 @@ const STEPS = [
     number: 2,
     icon: PlusCircle,
     title: 'Publiez une annonce',
-    description: 'Publiez gratuitement, sans limite d\'annonces. Le Pass Vendeur Pro (2 500 FCFA/mois) ajoute le badge vérifié et des avantages de vente.',
+    description: 'Publiez gratuitement, sans limite d\'annonces. Le Pass Vendeur Pro (2 500 F/mois) ajoute le badge vérifié et des avantages de vente.',
     color: 'text-green-500',
     bg: 'bg-green-100',
   },

@@ -1,3 +1,4 @@
+import { AppleLoginButton } from '../components/auth/AppleLoginButton';
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { CONTACT } from '../content/legalFacts';
@@ -230,6 +231,7 @@ export default function LoginPage() {
                 )}
                 Se connecter avec Google
               </button>
+              <AppleLoginButton beforeLeave={() => rememberReturnTo(returnTo)} onError={(err: any) => setAuthError(friendlyError(err))} />
 
               <p className="text-center text-sm text-[var(--color-on-surface-variant)] mt-5">
                 Pas encore de compte ?{' '}
@@ -343,6 +345,7 @@ export default function LoginPage() {
             )}
             Se connecter avec Google
           </button>
+          <AppleLoginButton beforeLeave={() => rememberReturnTo(returnTo)} onError={(err: any) => setAuthError(friendlyError(err))} />
 
           <p className="mt-6 text-center text-sm font-medium text-gray-500">
             Pas encore de compte ?{' '}

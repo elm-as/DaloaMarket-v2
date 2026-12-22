@@ -76,7 +76,7 @@ const NotificationsPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] pb-28 lg:pb-12">
+    <div className="min-h-screen pb-28 lg:pb-12">
       <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-4">
         <button
           type="button"

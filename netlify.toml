@@ -6,6 +6,12 @@
 [[edge_functions]]
   function = "seo-prerender"
   path = "/*"
+  # Inutile sur les fichiers statiques et les images : moins d'exécutions, réponse plus rapide.
+  excludedPath = ["/assets/*", "/.netlify/*", "/*.svg", "/*.png"]
+
+# Seules les photos publiques de notre stockage peuvent être redimensionnées.
+[images]
+  remote_images = ["https://wjanjnoxzizxxhtbwyqd\\.supabase\\.co/storage/v1/object/public/.*"]
 
 
   ## Uncomment to use this redirect for Single Page Applications like create-react-app.

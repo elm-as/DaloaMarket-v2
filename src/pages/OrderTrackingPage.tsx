@@ -369,7 +369,7 @@ const OrderTrackingPage: React.FC = () => {
                     {isPickup ? 'Retrait boutique' : 'Livraison'}
                   </span>
                   <span className="text-[13px] font-medium text-gray-700">
-                    {isPickup ? 'Gratuit (0 FCFA)' : formatPrice(order.delivery_fee)}
+                    {isPickup ? 'Gratuit (0 F)' : formatPrice(order.delivery_fee)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t border-dashed border-gray-200">

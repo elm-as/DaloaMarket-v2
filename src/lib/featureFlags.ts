@@ -34,17 +34,17 @@ export const BETA_DISABLE_LISTING_PAYMENTS = parseBoolean(
 
 // --- Monétisation : visibilité & performance ---
 
-// Boost : annonce en tête de liste + badge "Sponsorisé" (7 jours, 500 FCFA)
+// Boost : annonce en tête de liste + badge "Sponsorisé" (7 jours, 500 F)
 export const ENABLE_BOOST = PHASE0_FREE_MODE
 	? false
 	: parseBoolean(import.meta.env.VITE_ENABLE_BOOST, true);
 
-// Bump : remonter une annonce en tête (remet la date, 200 FCFA)
+// Bump : remonter une annonce en tête (remet la date, 200 F)
 export const ENABLE_BUMP = PHASE0_FREE_MODE
 	? false
 	: parseBoolean(import.meta.env.VITE_ENABLE_BUMP, true);
 
-// Badge vendeur Pro : badge affiché sur annonces + profil (30 jours, 1000 FCFA)
+// Badge vendeur Pro : badge affiché sur annonces + profil (30 jours, 1000 F)
 export const ENABLE_SELLER_BADGE = PHASE0_FREE_MODE
 	? false
 	: parseBoolean(import.meta.env.VITE_ENABLE_SELLER_BADGE, true);

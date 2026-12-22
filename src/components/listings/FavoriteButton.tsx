@@ -9,12 +9,15 @@ interface FavoriteButtonProps {
   listingId: string;
   isFavorited?: boolean;
   onToggle?: () => void;
+  /** Sur un bouton blanc (fiche produit), le cœur vide est foncé. */
+  onLight?: boolean;
 }
 
 const FavoriteButton: React.FC<FavoriteButtonProps> = ({
   listingId,
   isFavorited: propIsFavorited,
   onToggle,
+  onLight = false,
 }) => {
   const { user } = useSupabase();
   const navigate = useNavigate();
@@ -56,7 +59,7 @@ const FavoriteButton: React.FC<FavoriteButtonProps> = ({
       <Heart
         className="h-5 w-5 drop-shadow-sm"
         fill={fav ? '#EF4444' : 'none'}
-        stroke={fav ? '#EF4444' : 'white'}
+        stroke={fav ? '#EF4444' : onLight ? '#111827' : 'white'}
         strokeWidth={2}
       />
     </motion.button>

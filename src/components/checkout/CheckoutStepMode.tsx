@@ -189,7 +189,7 @@ export const CheckoutStepMode: React.FC<CheckoutStepModeProps> = ({ context, ite
                 </div>
               </div>
               <span className="mt-2 text-[11px] font-bold text-emerald-700">
-                Gratuit (0 FCFA) · Click & Collect
+                Gratuit (0 F) · Click & Collect
               </span>
             </button>
           </div>

@@ -160,7 +160,7 @@ const PanierPage: React.FC = () => {
 
   if (cartItems.length === 0) {
     return (
-      <motion.div className="min-h-screen bg-stone-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <motion.div className="min-h-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         <header className="border-b border-stone-200 bg-white px-4 py-4">
           <div className="mx-auto flex max-w-4xl items-center gap-3">
             <Link
@@ -171,7 +171,6 @@ const PanierPage: React.FC = () => {
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Sélection</p>
               <h1 className="text-lg font-extrabold text-stone-900">Mon panier</h1>
             </div>
           </div>
@@ -188,7 +187,7 @@ const PanierPage: React.FC = () => {
   }
 
   return (
-    <motion.div className="min-h-screen bg-[#F8F9FA] pb-28 pb-safe" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div className="min-h-screen pb-28 pb-safe" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <header className="border-b border-stone-200 bg-white px-4 py-3.5">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <div className="flex items-center gap-3">

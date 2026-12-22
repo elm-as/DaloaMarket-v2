@@ -207,7 +207,7 @@ function AppContent() {
         <Route path="/boutique" element={wrapPrivate(<ShopSettingsPage />)} />
         <Route path="/mes-commandes" element={wrapPrivate(<MesCommandesPage />)} />
         <Route path="/mes-livreurs" element={wrapPrivate(<AffiliatedDeliverersPage />)} />
-        <Route path="/express" element={wrapPrivate(<ExpressDeliveryPage />)} />
+        <Route path="/express" element={<AppLayout><ExpressDeliveryPage /></AppLayout>} />
         <Route path="/devenir-pro" element={showMonetisation ? wrapPrivate(<BecomeProPage />) : <Navigate to="/" replace />} />
         <Route path="/acheter-pack" element={showMonetisation ? wrapPrivate(<AcheterPackAnnoncesPage />) : <Navigate to="/" replace />} />
         <Route path="/payment/success" element={<AppLayout><PaymentReturnPage /></AppLayout>} />

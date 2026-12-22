@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { formatPrice } from '../../lib/utils';
+import { formatPrice, getOptimizedImageUrl } from '../../lib/utils';
 
 interface FlashDealItem {
   id: string;
@@ -57,6 +57,7 @@ export const WebFlashDealsSection: React.FC = () => {
   return (
     <section id="flash-deals-section" aria-label="Offres promotionnelles" className="px-4 pt-3 pb-1">
       <div className="mx-auto max-w-2xl lg:max-w-[1376px]">
+        <h2 className="mb-2 text-base font-bold tracking-tight text-gray-900 sm:text-lg">Promotions et articles en vedette</h2>
         <div className="no-scrollbar flex items-stretch gap-3 overflow-x-auto pb-1">
           {deals.map((item) => {
             const photo = item.photos?.[0] || '';
@@ -70,12 +71,12 @@ export const WebFlashDealsSection: React.FC = () => {
                 key={`web-flash-${item.id}`}
                 type="button"
                 onClick={() => navigate(`/listings/${item.id}`)}
-                className="group flex w-40 sm:w-44 shrink-0 flex-col overflow-hidden rounded-xl border border-gray-200/80 bg-white text-left transition-all hover:border-orange-300 hover:shadow-xs"
+                className="group flex w-40 sm:w-44 shrink-0 flex-col overflow-hidden rounded-xl border border-gray-200/80 bg-white text-left transition-all hover:border-[#FFE0B2] hover:shadow-sm"
               >
                 <div className="relative h-32 w-full overflow-hidden bg-gray-100">
                   {photo ? (
                     <img
-                      src={photo}
+                      src={getOptimizedImageUrl(photo, 360)}
                       alt={item.title}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       loading="lazy"
@@ -83,11 +84,11 @@ export const WebFlashDealsSection: React.FC = () => {
                   ) : null}
 
                   {discountPercent ? (
-                    <span className="absolute right-2 top-2 rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 tabular-nums font-mono">
+                    <span className="absolute left-2 top-2 rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">
                       -{discountPercent}%
                     </span>
                   ) : (
-                    <span className="absolute left-2 top-2 rounded-md bg-gray-900/80 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                    <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-gray-900">
                       Vedette
                     </span>
                   )}
@@ -95,11 +96,11 @@ export const WebFlashDealsSection: React.FC = () => {
 
                 <div className="flex flex-1 flex-col justify-between p-2.5 gap-1.5">
                   <div>
-                    <p className="line-clamp-1 text-xs font-semibold text-gray-900 group-hover:text-orange-600">
+                    <p className="line-clamp-1 text-xs font-semibold text-gray-900 group-hover:text-[#E65100]">
                       {item.title}
                     </p>
-                    <div className="mt-1 flex items-baseline gap-1.5 tabular-nums font-mono flex-wrap">
-                      <span className="text-sm font-bold text-gray-900 whitespace-nowrap">
+                    <div className="mt-1 flex items-baseline gap-1.5 tabular-nums flex-wrap">
+                      <span className="text-base font-extrabold text-[#E65100] whitespace-nowrap">
                         {formatPrice(item.price)}
                       </span>
                       {hasDiscount && (

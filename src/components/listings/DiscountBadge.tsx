@@ -22,8 +22,6 @@ const DiscountBadge: React.FC<DiscountBadgeProps> = ({
   const discount = computeDiscount(originalPrice, currentPrice);
   if (discount <= 0) return null;
 
-  const isHigh = discount >= 50;
-
   const sizeClasses = {
     sm: 'text-[10px] px-1.5 py-0.5',
     md: 'text-xs px-2 py-0.5',
@@ -34,9 +32,7 @@ const DiscountBadge: React.FC<DiscountBadgeProps> = ({
     <span
       className={cn(
         'inline-flex items-center font-bold rounded-full',
-        isHigh
-          ? 'bg-red-500 text-white animate-pulse shadow-md'
-          : 'bg-amber-100 text-amber-800',
+        'bg-red-500 text-white',
         sizeClasses[size],
         className
       )}

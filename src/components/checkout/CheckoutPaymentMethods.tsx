@@ -1,5 +1,5 @@
 import React from 'react';
-import { Truck, CreditCard, Banknote, Store } from 'lucide-react';
+import { Truck, CreditCard, Banknote, ShieldCheck, Store } from 'lucide-react';
 import { cn, formatPrice } from '../../lib/utils';
 import { BUYER_FEE_RATE } from '../../lib/pricing';
 import { supportWhatsAppUrl } from '../../lib/support';
@@ -81,6 +81,69 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
           </div>
         )}
 
+        <button
+          type="button"
+          disabled={onlineDisabled}
+          onClick={() => !onlineDisabled && onSelect('online')}
+          className={cn(
+            'flex min-h-[88px] flex-col justify-between rounded-[14px] border-2 p-4 text-left transition-colors',
+            onlineDisabled
+              ? 'cursor-not-allowed border-stone-200 bg-stone-50 text-stone-400 opacity-60'
+              : paymentMethod === 'online'
+                ? 'border-[var(--color-primary)] bg-[#FFF4E6] text-stone-900'
+                : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
+          )}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-sm font-bold">
+              <CreditCard
+                className={cn(
+                  'h-4 w-4 shrink-0',
+                  onlineDisabled ? 'text-stone-400' : 'text-[var(--color-primary)]'
+                )}
+              />
+              <span>Mobile Money</span>
+              {onlineDisabled && (
+                <span className="ml-1 rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-bold uppercase text-stone-700">
+                  Indisponible
+                </span>
+              )}
+              {!onlineDisabled && (
+                <span className="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                  Recommandé
+                </span>
+              )}
+            </span>
+            <div
+              className={cn(
+                'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2',
+                paymentMethod === 'online' && !onlineDisabled
+                  ? 'border-[var(--color-primary)] bg-[var(--color-primary)]'
+                  : 'border-stone-300'
+              )}
+            >
+              {paymentMethod === 'online' && !onlineDisabled && (
+                <span className="h-1.5 w-1.5 rounded-full bg-white" />
+              )}
+            </div>
+          </div>
+          <span className="mt-1 text-[13px] text-stone-600">
+            {onlineDisabled && paymentNotice
+              ? paymentNotice
+              : 'Wave, Orange, MTN, Moov'}
+          </span>
+          {!onlineDisabled && (
+            <span className="text-[13px] font-semibold text-emerald-700">
+              {isPickup ? 'Argent gardé jusqu’au retrait' : 'Argent gardé jusqu’à la livraison'}
+            </span>
+          )}
+          {!onlineDisabled && (
+            <span className="text-[13px] tabular-nums text-stone-600">
+              {onlineFeeHint}
+            </span>
+          )}
+        </button>
+
         {isDeliveryMode && !isCodBlocked && isCodAllowed && (
           <button
             type="button"
@@ -108,7 +171,7 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
                 {paymentMethod === 'cod' && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
               </div>
             </div>
-            <span className="mt-1 text-[13px] font-semibold text-emerald-700">Le plus simple</span>
+            <span className="mt-1 text-[13px] text-stone-600">Espèces au livreur, montant exact à prévoir</span>
             <span className="text-[13px] text-stone-600">Aucun frais en plus</span>
           </button>
         )}
@@ -141,63 +204,21 @@ export const CheckoutPaymentMethods: React.FC<CheckoutPaymentMethodsProps> = ({
               </div>
             </div>
             <span className="mt-1 text-[13px] text-stone-600">Vous payez le vendeur sur place</span>
-            <span className="text-[13px] font-semibold text-emerald-700">Aucun frais en plus</span>
+            <span className="text-[13px] text-stone-600">Aucun frais en plus</span>
           </button>
         )}
-
-        <button
-          type="button"
-          disabled={onlineDisabled}
-          onClick={() => !onlineDisabled && onSelect('online')}
-          className={cn(
-            'flex min-h-[88px] flex-col justify-between rounded-[14px] border-2 p-4 text-left transition-colors',
-            onlineDisabled
-              ? 'cursor-not-allowed border-stone-200 bg-stone-50 text-stone-400 opacity-60'
-              : paymentMethod === 'online'
-                ? 'border-[var(--color-primary)] bg-[#FFF4E6] text-stone-900'
-                : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300'
-          )}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-sm font-bold">
-              <CreditCard
-                className={cn(
-                  'h-4 w-4 shrink-0',
-                  onlineDisabled ? 'text-stone-400' : 'text-[var(--color-primary)]'
-                )}
-              />
-              <span>Mobile Money</span>
-              {onlineDisabled && (
-                <span className="ml-1 rounded bg-stone-200 px-1.5 py-0.5 text-[10px] font-bold uppercase text-stone-700">
-                  Indisponible
-                </span>
-              )}
-            </span>
-            <div
-              className={cn(
-                'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2',
-                paymentMethod === 'online' && !onlineDisabled
-                  ? 'border-[var(--color-primary)] bg-[var(--color-primary)]'
-                  : 'border-stone-300'
-              )}
-            >
-              {paymentMethod === 'online' && !onlineDisabled && (
-                <span className="h-1.5 w-1.5 rounded-full bg-white" />
-              )}
-            </div>
-          </div>
-          <span className="mt-1 text-[13px] text-stone-600">
-            {onlineDisabled && paymentNotice
-              ? paymentNotice
-              : 'Wave, Orange, MTN, Moov'}
-          </span>
-          {!onlineDisabled && (
-            <span className="text-[13px] font-semibold tabular-nums text-stone-700">
-              {onlineFeeHint}
-            </span>
-          )}
-        </button>
       </div>
+
+      {paymentMethod === 'online' && !onlineDisabled && (
+        <div className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-stone-700">
+          <p className="flex items-start gap-1.5">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+            <span>
+              Le vendeur n’est payé qu’après {isPickup ? 'le retrait' : 'la livraison'}. En cas de problème, vous pouvez ouvrir un litige.
+            </span>
+          </p>
+        </div>
+      )}
 
       {paymentMethod === 'cod' && (
         <div className="rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-stone-700">

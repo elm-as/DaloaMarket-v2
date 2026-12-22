@@ -26,7 +26,7 @@ export default function PricingPage() {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: 'Tarifs et Abonnements DaloaMarket',
-    description: 'Publication gratuite et illimitée, commission uniquement sur les ventes conclues, et formule Vendeur PRO à 2 500 FCFA pour développer vos ventes à Daloa.',
+    description: 'Publication gratuite et illimitée, commission uniquement sur les ventes conclues, et formule Vendeur PRO à 2 500 F pour développer vos ventes à Daloa.',
     offers: [
       {
         '@type': 'Offer',
@@ -56,7 +56,7 @@ export default function PricingPage() {
   };
 
   useSEO('Tarifs & Transparence : Formule Lancement & Pass Pro', {
-    description: 'Découvrez la tarification transparente de DaloaMarket : publication gratuite et illimitée, commission uniquement au succès et Pass Vendeur Pro à 2 500 FCFA.',
+    description: 'Découvrez la tarification transparente de DaloaMarket : publication gratuite et illimitée, commission uniquement au succès et Pass Vendeur Pro à 2 500 F.',
     keywords: 'tarifs DaloaMarket, vendeur pro Daloa, commission marketplace Daloa, e-commerce Côte d\'Ivoire',
     canonical: 'https://daloamarket.com/pricing',
     jsonLd: pricingSchema,
@@ -118,7 +118,7 @@ export default function PricingPage() {
 
               <div className="bg-gray-50 rounded-2xl p-4 mb-6 border border-gray-100">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-3xl font-black text-gray-900">0 FCFA</span>
+                  <span className="text-3xl font-black text-gray-900">0 F</span>
                   <span className="text-xs text-gray-500 font-semibold">à l'inscription</span>
                 </div>
                 <p className="text-[11px] text-gray-600 mt-1 font-medium">
@@ -137,7 +137,7 @@ export default function PricingPage() {
                 </li>
                 <li className="flex items-start gap-2.5 text-xs text-gray-700 font-medium">
                   <CheckCircle className="h-4 w-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                  <span><strong>0 FCFA d'avance</strong> : vous ne payez que lorsque vous avez déjà encaissé votre argent</span>
+                  <span><strong>0 F d'avance</strong> : vous ne payez que lorsque vous avez déjà encaissé votre argent</span>
                 </li>
                 <li className="flex items-start gap-2.5 text-xs text-gray-700 font-medium">
                   <CheckCircle className="h-4 w-4 text-emerald-500 flex-shrink-0 mt-0.5" />

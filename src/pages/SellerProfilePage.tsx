@@ -17,9 +17,7 @@ import toast from 'react-hot-toast';
 import {
   ArrowLeft,
   Star,
-  MapPin,
   MessageSquare,
-  Calendar,
   Store,
   Package,
   Share2,
@@ -27,9 +25,13 @@ import {
   Truck,
   Info,
   HandCoins,
-  Phone,
+  BellPlus,
+  BellRing,
 } from 'lucide-react';
 import { useSEO } from '../hooks/useSEO';
+import { PersonMenu } from '../components/common/PersonMenu';
+import { useUserBlock } from '../lib/userBlocks';
+import { useShopFollow } from '../hooks/useShopFollow';
 import { usePhase } from '../contexts/PhaseContext';
 import { affiliatedDeliverersService, type SellerDeliverySettings } from '../services/affiliatedDeliverersService';
 
@@ -97,6 +99,8 @@ const SellerProfilePage: React.FC = () => {
   const cached = sellerId ? sellerProfileCache.get(sellerId) : undefined;
 
   const [seller, setSeller] = useState<SellerProfile | null>(() => cached?.seller || null);
+  const { isBlocked, setBlocked } = useUserBlock(user?.id, seller?.id);
+  const follow = useShopFollow(user?.id, seller?.id);
   const [listings, setListings] = useState<SellerListing[]>(() => cached?.listings || []);
   const [reviews, setReviews] = useState<Review[]>(() => cached?.reviews || []);
   const [deliverySettings, setDeliverySettings] = useState<SellerDeliverySettings | null>(() => cached?.deliverySettings || null);
@@ -300,12 +304,26 @@ const SellerProfilePage: React.FC = () => {
   const handleContact = () => {
     if (!seller) return;
     if (!user) {
-      navigate('/login');
+      navigate('/login', { state: { from: window.location.pathname } });
       return;
     }
-    const listingId = listings[0]?.id || 'contact';
+    const listingId = listings[0]?.id;
+    if (!listingId) return;
     userBehaviorService.trackInteraction({ type: 'contact', channel: 'message', source: 'shop' });
     navigate(`/messages/${listingId}/${seller.id}`);
+  };
+
+  const handleFollow = async () => {
+    if (!seller) return;
+    if (!user) {
+      navigate('/login', { state: { from: window.location.pathname } });
+      return;
+    }
+    try {
+      await follow.setFollowing(!follow.isFollowing);
+    } catch {
+      toast.error('Ça n’a pas marché. Vérifiez votre connexion et réessayez.');
+    }
   };
 
   const handleShareShop = async () => {
@@ -380,7 +398,7 @@ const SellerProfilePage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50/70 pb-32">
+    <div className="min-h-screen pb-32">
       {/* ── 1. IMMERSIVE HERO BANNER ── */}
       <div className="relative w-full h-44 sm:h-56 md:h-64 overflow-hidden bg-[#FFF4E6]">
         {seller.shop_banner_url ? (
@@ -392,22 +410,14 @@ const SellerProfilePage: React.FC = () => {
             className="w-full h-full object-cover"
           />
         ) : (
-          <div
-            className="w-full h-full opacity-90 transition-colors"
-            style={{
-              background: `linear-gradient(135deg, ${themeColor}, ${themeColor}bb, #111827)`,
-            }}
-          />
+          <div className="h-full w-full" style={{ backgroundColor: `${themeColor}22` }} />
         )}
-        {/* Soft dark gradient vignette */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/40" />
-
         {/* Floating Top Bar (Back & Share) */}
         <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between max-w-5xl mx-auto">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-10 h-10 rounded-2xl bg-black/40 backdrop-blur-md text-white border border-white/20 flex items-center justify-center active:scale-95 transition-all shadow-md hover:bg-black/60"
+            className="w-11 h-11 rounded-2xl bg-white text-gray-900 flex items-center justify-center active:scale-95 transition-all shadow-md"
             aria-label="Retour"
           >
             <ArrowLeft className="w-5 h-5" />
@@ -416,11 +426,21 @@ const SellerProfilePage: React.FC = () => {
           <button
             type="button"
             onClick={handleShareShop}
-            className="w-10 h-10 rounded-2xl bg-black/40 backdrop-blur-md text-white border border-white/20 flex items-center justify-center active:scale-95 transition-all shadow-md hover:bg-black/60"
+            className="ml-auto w-11 h-11 rounded-2xl bg-white text-gray-900 flex items-center justify-center active:scale-95 transition-all shadow-md"
             title="Partager la vitrine"
           >
             <Share2 className="w-4 h-4" />
           </button>
+          {user?.id !== seller.id && (
+            <PersonMenu
+              userId={user?.id}
+              personId={seller.id}
+              personName={shopTitle}
+              isBlocked={isBlocked}
+              setBlocked={setBlocked}
+              className="ml-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-gray-900 shadow-md"
+            />
+          )}
         </div>
       </div>
 
@@ -465,16 +485,6 @@ const SellerProfilePage: React.FC = () => {
 
         {/* White Card Container */}
         <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/50 p-5 sm:p-7 pt-4 -mt-12 sm:-mt-13 relative">
-          {/* Subtle Ambient Brand Glow */}
-          <div
-            className="absolute top-0 left-8 right-8 h-1 rounded-b-full opacity-90 pointer-events-none"
-            style={{ background: `linear-gradient(90deg, transparent, ${themeColor}, transparent)` }}
-          />
-          <div
-            className="absolute inset-0 rounded-3xl pointer-events-none"
-            style={{ background: `radial-gradient(circle at 50% 0%, ${themeColor}10, transparent 65%)` }}
-          />
-
           {/* Seller Information */}
           <div className="text-center relative z-10 pt-8 sm:pt-9 space-y-3">
             {/* Title + Badges in ONE unified line */}
@@ -485,134 +495,96 @@ const SellerProfilePage: React.FC = () => {
               {isPro && <ProBadge size="sm" className="flex-shrink-0" />}
             </div>
 
-            {/* Clean Inline Meta Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-              {seller.district && (
-                <span
-                  className="inline-flex items-center gap-1 font-bold px-2.5 py-1 rounded-xl border shadow-2xs"
-                  style={{
-                    backgroundColor: `${themeColor}0f`,
-                    borderColor: `${themeColor}30`,
-                    color: themeColor,
-                  }}
-                >
-                  <MapPin className="w-3.5 h-3.5" style={{ color: themeColor }} />
-                  {seller.district}
-                </span>
-              )}
-              {codAvailable && (
-                <span className="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200/70 shadow-2xs">
-                  <HandCoins className="w-3.5 h-3.5 text-emerald-600" />
-                  Paiement à la livraison
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1 text-gray-400 font-medium px-2 py-1 bg-gray-50 rounded-xl border border-gray-100">
-                <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                Depuis {formatDate(seller.created_at)}
-              </span>
-            </div>
+            <p className="mx-auto max-w-md text-sm leading-relaxed text-gray-600">
+              {[
+                seller.shop_description?.trim(),
+                seller.district || 'Daloa',
+                follow.followers > 0 ? `${follow.followers} abonné${follow.followers > 1 ? 's' : ''}` : null,
+                `depuis ${formatDate(seller.created_at)}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
 
-            {/* Description Quote (Clean, centered and compact) */}
-            {seller.shop_description && (
-              <div className="max-w-md mx-auto pt-0.5">
-                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed bg-gray-50/80 px-4 py-2.5 rounded-2xl border border-gray-100/90 italic text-center">
-                  "{seller.shop_description}"
-                </p>
-              </div>
-            )}
-
-            {/* CTA Buttons Row (Balanced & Proportional) */}
-            <div className="flex items-center justify-center gap-2.5 pt-1 max-w-sm mx-auto">
-              {user && user.id !== seller.id ? (
+            {/* Un visiteur suit ou écrit ; seul le vendeur voit la gestion de sa boutique. */}
+            <div className="mx-auto max-w-md space-y-2 pt-1">
+              {user?.id !== seller.id ? (
                 <>
                   <button
                     type="button"
-                    onClick={handleContact}
-                    className="flex-1 h-10 sm:h-11 px-5 rounded-2xl text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all"
-                    style={{
-                      backgroundColor: themeColor,
-                      boxShadow: `0 6px 16px -3px ${themeColor}45`,
-                    }}
+                    onClick={handleFollow}
+                    className={cn(
+                      'flex h-[54px] w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-bold transition-all active:scale-[0.98]',
+                      follow.isFollowing ? 'bg-[#FFF4E6] text-[#E65100]' : 'bg-[#FF9800] text-white'
+                    )}
                   >
-                    <MessageSquare className="w-4 h-4" />
-                    <span>Contacter</span>
+                    {follow.isFollowing ? <BellRing className="h-5 w-5" /> : <BellPlus className="h-5 w-5" />}
+                    {follow.isFollowing ? 'Boutique suivie' : 'Suivre la boutique'}
                   </button>
-
-                  {/* WhatsApp contact button — Phase 0 fallback (Icon only with official SVG) */}
-                  {seller.phone && (
-                    <a
-                      href={`https://wa.me/${formatWhatsAppPhone(seller.phone)}?text=${encodeURIComponent(
-                        `Bonjour, j'ai vu votre boutique "${shopTitle}" sur DaloaMarket et j'aimerais avoir des informations sur vos articles 🛒\n${getSellerShareUrl(seller.id, seller.shop_slug)}`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => userBehaviorService.trackInteraction({ type: 'contact', channel: 'whatsapp', source: 'shop' })}
-                      className="w-10 sm:w-11 h-10 sm:h-11 flex-shrink-0 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center active:scale-95 transition-all shadow-xs shadow-emerald-500/25"
-                      title="Contacter sur WhatsApp"
-                      aria-label="Contacter sur WhatsApp"
+                  <div className="flex gap-2">
+                    {listings.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleContact}
+                      className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-900"
                     >
-                      <WhatsAppIcon size={20} className="w-5 h-5" />
-                    </a>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={handleShareShop}
-                    className="h-10 sm:h-11 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all bg-white border text-gray-700 hover:bg-gray-50 shadow-2xs"
-                    style={{ borderColor: `${themeColor}40` }}
-                    title="Partager la boutique"
-                  >
-                    <Share2 className="w-4 h-4" style={{ color: themeColor }} />
-                    <span>Partager</span>
-                  </button>
+                      <MessageSquare className="h-4 w-4" /> Message
+                    </button>
+                    )}
+                    {seller.phone && (
+                      <a
+                        href={`https://wa.me/${formatWhatsAppPhone(seller.phone)}?text=${encodeURIComponent(
+                          `Bonjour, je visite votre boutique « ${shopTitle} » sur DaloaMarket.\n${getSellerShareUrl(seller.id, seller.shop_slug)}`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => userBehaviorService.trackInteraction({ type: 'contact', channel: 'whatsapp', source: 'shop' })}
+                        className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-900 no-underline"
+                      >
+                        <WhatsAppIcon size={18} className="text-[#128C4B]" /> WhatsApp
+                      </a>
+                    )}
+                  </div>
+                  <p className="text-[13px] text-gray-500">
+                    {follow.isFollowing
+                      ? 'Vous serez prévenu des nouveautés de cette boutique. Touchez à nouveau pour arrêter.'
+                      : 'Suivre = être prévenu des nouveautés et des promos de cette boutique.'}
+                  </p>
                 </>
               ) : (
                 <>
                   <button
                     type="button"
                     onClick={handleShareShop}
-                    className="flex-1 h-10 sm:h-11 px-5 rounded-2xl text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all"
-                    style={{
-                      backgroundColor: themeColor,
-                      boxShadow: `0 6px 16px -3px ${themeColor}45`,
-                    }}
+                    className="flex h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#FF9800] text-[15px] font-bold text-white transition-all active:scale-[0.98]"
                   >
-                    <Share2 className="w-4 h-4" />
-                    <span>Partager ma boutique</span>
+                    <Share2 className="h-4 w-4" /> Partager ma boutique
                   </button>
-
                   <button
                     type="button"
-                    onClick={() => navigate('/settings')}
-                    className="h-10 sm:h-11 px-4 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 shadow-2xs"
+                    onClick={() => navigate('/settings?tab=boutique')}
+                    className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-900"
                   >
-                    <Store className="w-4 h-4 text-gray-500" />
-                    <span>Gérer</span>
+                    <Store className="h-4 w-4" /> Gérer ma boutique
                   </button>
                 </>
               )}
             </div>
 
-            {/* 3 Compact KPI Stats Strip */}
-            <div className="grid grid-cols-3 max-w-sm mx-auto mt-3 py-2 px-2.5 bg-gray-50/90 rounded-2xl border border-gray-100 divide-x divide-gray-200/70 text-center shadow-2xs">
-              <div className="px-1">
-                <span className="block text-sm font-black leading-tight" style={{ color: themeColor }}>
-                  {listings.length}
-                </span>
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Articles</span>
-              </div>
-              <div className="px-1">
-                <span className="block text-sm font-black text-amber-700 leading-tight">
-                  {seller.rating ? `${seller.rating.toFixed(1)} ★` : 'Nouveau'}
-                </span>
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{reviews.length} Avis</span>
-              </div>
-              <div className="px-1">
-                <span className="block text-sm font-black text-emerald-700 leading-tight">
-                  {codAvailable ? 'COD Activé' : 'Sur place'}
-                </span>
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Paiement</span>
-              </div>
+            <div className="mx-auto grid max-w-md grid-cols-3 gap-2 pt-1 text-center">
+              {[
+                { value: String(listings.length), label: listings.length > 1 ? 'articles' : 'article' },
+                {
+                  value: seller.rating && reviews.length > 0 ? seller.rating.toFixed(1).replace('.', ',') : 'Nouveau',
+                  label: reviews.length > 0 ? `sur 5 · ${reviews.length} avis` : 'vendeur',
+                },
+                { value: codAvailable ? 'Espèces' : 'En ligne', label: codAvailable ? 'ou Mobile Money' : 'Mobile Money' },
+              ].map((st) => (
+                <div key={st.label} className="rounded-xl bg-gray-50 px-1 py-2.5">
+                  <span className="block text-[15px] font-extrabold text-gray-900">{st.value}</span>
+                  <span className="text-xs text-gray-500">{st.label}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

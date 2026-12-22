@@ -19,7 +19,7 @@ export const BoostModal: React.FC<BoostModalProps> = ({ open, onClose, onConfirm
       </div>
       <h2 className="text-lg font-bold text-gray-900 mb-1">Booster cette annonce</h2>
       <p className="text-sm text-gray-500 mb-4">Votre annonce apparaîtra en tête des résultats pendant <strong>7 jours</strong>.</p>
-      <div className="text-2xl font-black text-[var(--color-primary)] mb-5">500 FCFA</div>
+      <div className="text-2xl font-black text-[var(--color-primary)] mb-5">500 F</div>
       <div className="flex gap-3">
         <Button variant="tonal" color="primary" fullWidth onClick={onClose}>Annuler</Button>
         <Button variant="filled" color="primary" fullWidth loading={loading} onClick={onConfirm}>Booster maintenant</Button>

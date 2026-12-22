@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { MapPin, Zap, Plus, Minus, ShoppingBag } from 'lucide-react';
+import { MapPin, Zap, Plus, Minus, ShoppingCart } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -116,7 +116,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, index = 0 }) => {
     >
       <Link
         to={getListingPath(listing.id, listing.title)}
-        className="group h-full flex flex-col bg-white rounded-3xl overflow-hidden border border-gray-100/90 shadow-md shadow-gray-100 hover:shadow-xl hover:border-orange-100 active:scale-[0.98] transition-all duration-200"
+        className="group h-full flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md hover:border-[#FFE0B2] active:scale-[0.98] transition-all duration-200"
         aria-label={`Voir ${listing.title} - ${formatPrice(displayPrice)}`}
       >
         {/* Visual Header */}
@@ -163,8 +163,8 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, index = 0 }) => {
           <div className="space-y-1">
             {/* Price Block */}
             <div className="flex items-baseline gap-1.5 flex-wrap tabular-nums">
-              <span className="text-base sm:text-lg font-black tracking-tight text-orange-600 tabular-nums">
-                {hasVariants && <span className="text-[10px] font-bold text-orange-400 mr-1">Dès</span>}
+              <span className="text-base sm:text-lg font-black tracking-tight text-[#E65100] tabular-nums">
+                {hasVariants && <span className="text-xs font-semibold text-gray-500 mr-1">Dès</span>}
                 {formatPrice(displayPrice)}
               </span>
               {hasDiscount && listing.original_price && (
@@ -175,13 +175,13 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, index = 0 }) => {
             </div>
 
             {/* Title */}
-            <h3 className="text-xs sm:text-[13px] text-gray-900 font-bold line-clamp-2 leading-snug group-hover:text-orange-600 transition-colors">
+            <h3 className="text-[13px] sm:text-sm text-gray-800 font-medium line-clamp-2 leading-snug group-hover:text-[#E65100] transition-colors">
               {listing.title}
             </h3>
 
             {/* Meta (District & Date) */}
-            <div className="flex items-center gap-1 text-[10px] font-semibold text-gray-400 pt-0.5">
-              <MapPin className="h-3 w-3 flex-shrink-0 text-orange-400" />
+            <div className="flex items-center gap-1 text-[11px] font-medium text-gray-500 pt-0.5">
+              <MapPin className="h-3 w-3 flex-shrink-0 text-[#FF9800]" />
               <span className="truncate">{listing.district || 'Daloa'}</span>
               <span className="text-gray-300">·</span>
               <span className="truncate">{relativeTime}</span>
@@ -191,14 +191,14 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, index = 0 }) => {
           {/* Quick Cart Action */}
           {!isOwner && maxQty > 0 && (
             <div
-              className="pt-2.5 mt-2 border-t border-gray-50"
+              className="pt-2.5"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
               }}
             >
               {currentCartQty > 0 ? (
-                <div className="h-8 flex items-center justify-between rounded-xl bg-orange-50/80 border border-orange-100 p-1">
+                <div className="h-10 flex items-center justify-between rounded-xl bg-[#FFF4E6] border border-[#FFE0B2] p-1">
                   <button
                     onClick={() => {
                       if (!existingItem) return;
@@ -208,7 +208,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, index = 0 }) => {
                       }
                       void updateQuantity(existingItem.id, currentCartQty - 1, maxQty);
                     }}
-                    className="w-7 h-6 flex items-center justify-center rounded-lg text-orange-600 hover:bg-orange-100 active:scale-95 transition-colors"
+                    className="w-10 h-8 flex items-center justify-center rounded-lg text-[#E65100] hover:bg-[#FFE0B2] active:scale-95 transition-colors"
                     aria-label="Réduire"
                   >
                     <Minus className="h-3 w-3 stroke-[2.5]" />
@@ -217,7 +217,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, index = 0 }) => {
                   <button
                     onClick={() => existingItem && updateQuantity(existingItem.id, currentCartQty + 1, maxQty)}
                     disabled={currentCartQty >= maxQty}
-                    className="w-7 h-6 flex items-center justify-center rounded-lg bg-orange-600 text-white disabled:opacity-40 active:scale-95 transition-colors"
+                    className="w-10 h-8 flex items-center justify-center rounded-lg text-[#E65100] hover:bg-[#FFE0B2] disabled:opacity-40 active:scale-95 transition-colors"
                     aria-label="Augmenter"
                   >
                     <Plus className="h-3 w-3 stroke-[2.5]" />
@@ -226,10 +226,10 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, index = 0 }) => {
               ) : (
                 <button
                   onClick={handleAddToCart}
-                  className="w-full h-8 rounded-xl bg-gray-50 hover:bg-orange-500 text-gray-700 hover:text-white border border-gray-200/80 hover:border-transparent text-[11px] font-black flex items-center justify-center gap-1.5 active:scale-95 transition-all duration-150 shadow-2xs"
+                  className="w-full h-10 rounded-xl bg-[#FFF4E6] hover:bg-[#FFE0B2] text-[#E65100] text-[13px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-colors duration-150"
                   aria-label="Ajouter au panier"
                 >
-                  <ShoppingBag className="h-3.5 w-3.5" />
+                  <ShoppingCart className="h-3.5 w-3.5" />
                   <span>{hasVariants ? 'Options' : 'Ajouter'}</span>
                 </button>
               )}

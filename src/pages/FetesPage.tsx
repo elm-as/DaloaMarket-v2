@@ -5,6 +5,7 @@ import { useSEO } from '../hooks/useSEO';
 import { festivePhase } from '../lib/season';
 import { fetchDailyGifts, readOpenedGifts, saveOpenedGifts, timeToNextGifts, type DailyGift } from '../lib/gifts';
 import { GiftBox } from '../components/fetes/GiftBox';
+import { GiftBoxLoading } from '../components/fetes/GiftBoxLoading';
 
 /**
  * Page « Fêtes » : chaque matin, 12 articles de Daloa emballés en cadeaux.
@@ -58,7 +59,7 @@ export default function FetesPage() {
   const left = gifts ? gifts.filter((g) => !opened.includes(g.id)).length : 0;
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] px-4 pb-28 pt-4 lg:pb-12 lg:pt-8">
+    <div className="min-h-screen px-4 pb-28 pt-4 lg:pb-12 lg:pt-8">
       <div className="mx-auto max-w-5xl">
         <div className="text-center">
           <p className="text-xs font-bold tracking-wide text-[#E65100]">{phase === 'noel' ? 'NOËL À DALOA' : 'NOUVEL AN À DALOA'}</p>
@@ -74,10 +75,13 @@ export default function FetesPage() {
         )}
 
         {!gifts && !failed && (
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-gray-200" />
-            ))}
+          <div role="status">
+            <p className="mt-6 text-center text-[15px] font-semibold text-gray-900">On prépare les paquets…</p>
+            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-8">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <GiftBoxLoading key={i} index={i} />
+              ))}
+            </div>
           </div>
         )}
 

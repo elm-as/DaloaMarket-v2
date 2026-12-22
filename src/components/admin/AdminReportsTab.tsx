@@ -7,7 +7,7 @@ import { supabase } from '../../lib/supabase';
 import { EmptyState } from '../ui/EmptyState';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
 import { ErrorState } from '../ui/ErrorState';
-import { cn, formatDate } from '../../lib/utils';
+import { cn, formatDate, getSellerPath } from '../../lib/utils';
 import { AdminPageHeader, AdminScrollTableContainer } from './ui/AdminUI';
 
 export const AdminReportsTab: React.FC = () => {
@@ -21,7 +21,7 @@ export const AdminReportsTab: React.FC = () => {
     try {
       const { data, error: err } = await supabase
         .from('reports')
-        .select('*, reporter:users!reports_reporter_id_fkey(id, full_name, shop_name, avatar_url), listing:listings(*)')
+        .select('*, reporter:users!reports_reporter_id_fkey(id, full_name, shop_name, avatar_url), reported:users!reports_reported_user_id_fkey(id, full_name, shop_name), listing:listings(*)')
         .order('created_at', { ascending: false });
       if (err) throw err;
       setReports(data || []);
@@ -69,7 +69,7 @@ export const AdminReportsTab: React.FC = () => {
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-700">
-                      {r.type || 'N/A'}
+                      {r.listing_id ? 'Annonce' : 'Personne'}
                     </span>
                     <span
                       className={cn(
@@ -89,8 +89,14 @@ export const AdminReportsTab: React.FC = () => {
                   </span>
                 </div>
 
-                {r.detail && (
-                  <p className="text-xs text-stone-700 line-clamp-2">{r.detail}</p>
+                <p className="text-sm text-stone-800">{r.reason}</p>
+                {r.reported && (
+                  <p className="text-xs text-stone-600">
+                    Personne signalée :{' '}
+                    <Link to={getSellerPath(r.reported.id)} className="font-semibold underline">
+                      {r.reported.shop_name || r.reported.full_name || 'Sans nom'}
+                    </Link>
+                  </p>
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600 pt-1 border-t border-stone-100">
@@ -134,7 +140,7 @@ export const AdminReportsTab: React.FC = () => {
               <thead>
                 <tr className="border-b border-[var(--color-outline)] text-left">
                   <th className="p-3 font-medium text-[var(--color-on-surface-variant)]">Type</th>
-                  <th className="p-3 font-medium text-[var(--color-on-surface-variant)]">Detail</th>
+                  <th className="p-3 font-medium text-[var(--color-on-surface-variant)]">Motif</th>
                   <th className="p-3 font-medium text-[var(--color-on-surface-variant)]">Signaleur</th>
                   <th className="p-3 font-medium text-[var(--color-on-surface-variant)]">Annonce</th>
                   <th className="p-3 font-medium text-[var(--color-on-surface-variant)]">Statut</th>
@@ -147,10 +153,17 @@ export const AdminReportsTab: React.FC = () => {
                   <tr key={r.id} className="border-b border-[var(--color-outline)]">
                     <td className="p-3">
                       <span className="px-2 py-0.5 rounded-full text-xs bg-[var(--color-surface-variant)]">
-                        {r.type || 'N/A'}
+                        {r.listing_id ? 'Annonce' : 'Personne'}
                       </span>
                     </td>
-                    <td className="p-3 max-w-[200px] truncate">{r.detail || '-'}</td>
+                    <td className="p-3 max-w-[260px]">
+                      {r.reason}
+                      {r.reported && (
+                        <Link to={getSellerPath(r.reported.id)} className="block text-xs underline">
+                          {r.reported.shop_name || r.reported.full_name || 'Sans nom'}
+                        </Link>
+                      )}
+                    </td>
                     <td className="p-3">{r.reporter?.full_name || 'N/A'}</td>
                     <td className="p-3">
                       {r.listing ? (

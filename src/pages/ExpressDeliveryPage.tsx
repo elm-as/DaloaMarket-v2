@@ -1,327 +1,342 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bike,
-  ShieldCheck,
-} from 'lucide-react';
-import toast from 'react-hot-toast';
+import { ArrowLeft } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useSupabase } from '../hooks/useSupabase';
 import { usePageTitle } from '../hooks/usePageTitle';
-import { DALOA_DISTRICT_COORDINATES } from '../lib/daloaGeo';
-import { haversineDistance, calculateDeliveryFee } from '../lib/delivery';
-import { formatPrice, cn } from '../lib/utils';
+import { useDistrict } from '../lib/district';
+import { DALOA_DISTRICT_COORDINATES, DISTANCE_RULE, clampBillableDistanceKm, resolveBuyerPoint } from '../lib/daloaGeo';
+import { DELIVERY_MIN, calculateDeliveryFee, haversineDistance } from '../lib/delivery';
+import { cleanIvorianPhone, expressErrorMessage, type ExpressPayer } from '../lib/express';
+import { DISTRICTS as ALL_DISTRICTS, cn, formatPrice } from '../lib/utils';
+import { ExpressRouteCard, type ExpressStop } from '../components/express/ExpressRouteCard';
+import { ExpressPackageSection } from '../components/express/ExpressPackageSection';
 import { ExpressSuccessCard } from '../components/express/ExpressSuccessCard';
-import { ExpressRouteContactsSection } from '../components/express/ExpressRouteContactsSection';
-import { EXPRESS_PACKAGE_TYPES, ExpressPackageSection } from '../components/express/ExpressPackageSection';
 
-const DALOA_DISTRICTS: string[] = Object.keys(DALOA_DISTRICT_COORDINATES);
+const DISTRICTS = [...new Set([...ALL_DISTRICTS, ...Object.keys(DALOA_DISTRICT_COORDINATES)])].sort((a, b) => a.localeCompare(b, 'fr'));
+const DRAFT_KEY = 'dm_express_draft_v1';
 
-interface CreatedExpressRun {
-  orderId: string;
-  deliveryFee: number;
-  pickupOtp: string;
-  deliveryOtp: string;
+interface Draft {
+  from: ExpressStop;
+  to: ExpressStop;
+  senderPhone: string;
+  recipientPhone: string;
+  recipientName: string;
+  packageType: string;
+  packageDescription: string;
+  isSealed: boolean;
+  isFragile: boolean;
+  payer: ExpressPayer;
 }
+
+const EMPTY: Draft = {
+  from: { district: '', landmark: '' },
+  to: { district: '', landmark: '' },
+  senderPhone: '',
+  recipientPhone: '',
+  recipientName: '',
+  packageType: 'parcel',
+  packageDescription: '',
+  isSealed: true,
+  isFragile: false,
+  payer: 'sender',
+};
+
+type FieldErrors = Partial<Record<'from' | 'to' | 'senderPhone' | 'recipientPhone', string>>;
+
+/** La saisie survit à la connexion : le compte n'est demandé qu'au moment d'envoyer. */
+function readDraft(): Draft {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    return raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY;
+  } catch {
+    return EMPTY;
+  }
+}
+
+const inputClass = (invalid?: boolean) =>
+  cn(
+    'mt-1.5 h-12 w-full rounded-xl border bg-white px-3.5 text-base text-gray-900 placeholder:text-gray-400 focus:outline-none',
+    invalid ? 'border-red-500' : 'border-gray-200 focus:border-[#FF9800]'
+  );
+
+const PAYERS: { id: ExpressPayer; label: string; hint: string }[] = [
+  { id: 'sender', label: 'Moi', hint: 'En espèces, au départ' },
+  { id: 'recipient', label: 'La personne qui reçoit', hint: 'En espèces, à l’arrivée' },
+];
 
 const ExpressDeliveryPage: React.FC = () => {
   usePageTitle('Envoyer un colis');
   const navigate = useNavigate();
   const { user, userProfile } = useSupabase();
+  const myDistrict = useDistrict();
 
-  const [packageType, setPackageType] = useState<string>('parcel');
-  const [packageDescription, setPackageDescription] = useState('');
-  const [isSealed, setIsSealed] = useState(true);
-  const [isFragile, setIsFragile] = useState(false);
-
-  const [pickupDistrict, setPickupDistrict] = useState('Commerce');
-  const [pickupAddress, setPickupAddress] = useState('');
-  const [senderPhone, setSenderPhone] = useState('');
-
-  const [dropoffDistrict, setDropoffDistrict] = useState('Lobia');
-  const [dropoffAddress, setDropoffAddress] = useState('');
-  const [recipientName, setRecipientName] = useState('');
-  const [recipientPhone, setRecipientPhone] = useState('');
-  const [payerRole, setPayerRole] = useState<'sender' | 'recipient'>('sender');
-
+  const [draft, setDraft] = useState<Draft>(readDraft);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState('');
-  const [invalidField, setInvalidField] = useState<'senderPhone' | 'recipientPhone' | null>(null);
-  const [createdRun, setCreatedRun] = useState<CreatedExpressRun | null>(null);
+  const [created, setCreated] = useState<{ orderId: string; fee: number; pickupOtp: string; deliveryOtp: string } | null>(null);
 
-  const senderPhoneRef = useRef<HTMLInputElement>(null);
-  const recipientPhoneRef = useRef<HTMLInputElement>(null);
+  const patch = (changes: Partial<Draft>, cleared?: keyof FieldErrors) => {
+    setDraft((d) => ({ ...d, ...changes }));
+    if (cleared) setErrors((e) => ({ ...e, [cleared]: undefined }));
+  };
+
+  // On part de ce qu'on sait déjà : son quartier et son numéro.
+  useEffect(() => {
+    if (!myDistrict || !DISTRICTS.includes(myDistrict)) return;
+    setDraft((d) => (d.from.district ? d : { ...d, from: { ...d.from, district: myDistrict } }));
+  }, [myDistrict]);
+  useEffect(() => {
+    const phone = userProfile?.phone;
+    if (phone) setDraft((d) => (d.senderPhone ? d : { ...d, senderPhone: phone }));
+  }, [userProfile?.phone]);
 
   useEffect(() => {
-    if (userProfile?.district) {
-      setPickupDistrict((prev) => (prev === 'Commerce' ? userProfile.district || prev : prev));
+    try {
+      if (created) sessionStorage.removeItem(DRAFT_KEY);
+      else sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      // stockage indisponible
     }
-    if (userProfile?.phone) {
-      setSenderPhone((prev) => (prev ? prev : userProfile.phone || ''));
-    }
-  }, [userProfile?.district, userProfile?.phone]);
+  }, [draft, created]);
 
   const quote = useMemo(() => {
-    const pPoint = DALOA_DISTRICT_COORDINATES[pickupDistrict] || DALOA_DISTRICT_COORDINATES.Commerce;
-    const dPoint = DALOA_DISTRICT_COORDINATES[dropoffDistrict] || DALOA_DISTRICT_COORDINATES.Lobia;
-    const rawDist = haversineDistance(pPoint, dPoint);
-    const roadKm = Math.max(0.8, Math.round(rawDist * 1.3 * 10) / 10);
-    const deliveryFee = calculateDeliveryFee(roadKm);
+    if (!draft.from.district || !draft.to.district) return null;
+    // Même calcul que le serveur, qui fixe le prix final à partir des quartiers.
+    const straightKm = haversineDistance(
+      resolveBuyerPoint(null, draft.from.district),
+      resolveBuyerPoint(null, draft.to.district)
+    );
+    const roadKm = clampBillableDistanceKm(straightKm * DISTANCE_RULE.roadFactor);
     return {
-      roadKm,
-      deliveryFee,
-      pCoords: { lat: pPoint.latitude, lng: pPoint.longitude },
-      dCoords: { lat: dPoint.latitude, lng: dPoint.longitude },
+      fee: calculateDeliveryFee(roadKm),
+      // Le livreur rejoint le départ puis roule en ville (environ 3 min par km à moto).
+      minutes: Math.max(15, Math.round((10 + roadKm * 3) / 5) * 5),
     };
-  }, [pickupDistrict, dropoffDistrict]);
-  // Le livreur rejoint le point de départ puis roule en ville (environ 3 min par km à moto).
-  const courseMinutes = Math.max(15, Math.round((10 + quote.roadKm * 3) / 5) * 5);
-
-  const packageTypeLabel =
-    EXPRESS_PACKAGE_TYPES.find((pt) => pt.id === packageType)?.label || 'Colis standard';
+  }, [draft.from.district, draft.to.district]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormError('');
-    setInvalidField(null);
+    if (submitting) return;
+    setSubmitError('');
+
+    const senderPhone = cleanIvorianPhone(draft.senderPhone);
+    const recipientPhone = cleanIvorianPhone(draft.recipientPhone);
+    const found: FieldErrors = {
+      from: draft.from.district ? undefined : 'Choisissez le quartier de départ.',
+      to: draft.to.district ? undefined : 'Choisissez le quartier d’arrivée.',
+      senderPhone: senderPhone ? undefined : 'Écrivez votre numéro à 10 chiffres.',
+      recipientPhone: recipientPhone ? undefined : 'Écrivez son numéro à 10 chiffres.',
+    };
+    setErrors(found);
+    const first = (['from', 'to', 'senderPhone', 'recipientPhone'] as const).find((k) => found[k]);
+    if (first || !quote || !senderPhone || !recipientPhone) {
+      const el = document.getElementById(`express-${first}`);
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el?.focus({ preventScroll: true });
+      return;
+    }
 
     if (!user) {
-      toast.error('Connectez-vous pour commander un coursier.');
-      navigate('/login');
-      return;
-    }
-    if (!senderPhone.trim()) {
-      const msg = "Indiquez le téléphone de l'expéditeur pour le ramassage.";
-      setFormError(msg);
-      setInvalidField('senderPhone');
-      senderPhoneRef.current?.focus();
-      return;
-    }
-    if (!recipientPhone.trim()) {
-      const msg = 'Indiquez le téléphone du destinataire pour la remise.';
-      setFormError(msg);
-      setInvalidField('recipientPhone');
-      recipientPhoneRef.current?.focus();
+      navigate('/login', { state: { from: '/express' } });
       return;
     }
 
     setSubmitting(true);
     try {
-      const discreteDescription =
-        [
-          isSealed ? '[Scellé]' : null,
-          isFragile ? '[Fragile]' : null,
-          packageDescription.trim() || null,
-        ]
+      const description =
+        [draft.isSealed ? '[Scellé]' : null, draft.isFragile ? '[Fragile]' : null, draft.packageDescription.trim() || null]
           .filter(Boolean)
-          .join(' ') || 'Colis scellé standard';
-
-      const resolvedSenderName = userProfile?.full_name?.trim() || 'Expéditeur';
+          .join(' ') || 'Colis';
       const { data, error } = await (supabase as any).rpc('create_express_delivery_run', {
-        p_pickup_district: pickupDistrict,
-        p_pickup_address: pickupAddress.trim() || 'Centre',
-        p_pickup_lat: quote.pCoords.lat,
-        p_pickup_lng: quote.pCoords.lng,
-        p_dropoff_district: dropoffDistrict,
-        p_dropoff_address: dropoffAddress.trim() || 'Centre',
-        p_dropoff_lat: quote.dCoords.lat,
-        p_dropoff_lng: quote.dCoords.lng,
-        p_package_type: packageType,
-        p_package_description: discreteDescription,
-        p_sender_name: resolvedSenderName,
-        p_sender_phone: senderPhone.trim(),
-        p_recipient_name: recipientName.trim() || 'Destinataire',
-        p_recipient_phone: recipientPhone.trim(),
-        p_payer_role: payerRole,
-        p_payment_method: payerRole === 'recipient' ? 'cod' : 'cash',
-        p_road_km: quote.roadKm,
+        p_pickup_district: draft.from.district,
+        p_pickup_address: draft.from.landmark.trim() || 'Appeler pour le repère',
+        p_pickup_lat: null,
+        p_pickup_lng: null,
+        p_dropoff_district: draft.to.district,
+        p_dropoff_address: draft.to.landmark.trim() || 'Appeler pour le repère',
+        p_dropoff_lat: null,
+        p_dropoff_lng: null,
+        p_package_type: draft.packageType,
+        p_package_description: description,
+        p_sender_name: userProfile?.full_name?.trim() || 'Expéditeur',
+        p_sender_phone: senderPhone,
+        p_recipient_name: draft.recipientName.trim() || 'Destinataire',
+        p_recipient_phone: recipientPhone,
+        p_payer_role: draft.payer,
+        p_payment_method: draft.payer === 'recipient' ? 'cod' : 'cash',
+        p_road_km: null,
       });
-
-      if (error) throw error;
-      if (!data?.success) {
-        throw new Error(data?.reason || 'Impossible de créer la course express.');
+      if (error || !data?.success) {
+        setSubmitError(expressErrorMessage(data?.reason));
+        return;
       }
-
-      toast.success('Course Express publiée');
-      setCreatedRun({
+      setCreated({
         orderId: data.order_id,
-        deliveryFee: Number(data.delivery_fee || quote.deliveryFee),
+        fee: Number(data.delivery_fee || quote.fee),
         pickupOtp: String(data.pickup_otp || ''),
         deliveryOtp: String(data.delivery_otp || ''),
       });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Erreur lors de la réservation';
-      setFormError(message);
-      toast.error(message);
+      window.scrollTo(0, 0);
+    } catch {
+      setSubmitError(expressErrorMessage());
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (createdRun) {
+  if (created) {
     return (
       <ExpressSuccessCard
-        orderId={createdRun.orderId}
-        deliveryFee={createdRun.deliveryFee}
-        pickupOtp={createdRun.pickupOtp}
-        deliveryOtp={createdRun.deliveryOtp}
-        senderName={userProfile?.full_name || 'Expéditeur'}
-        recipientName={recipientName || 'Destinataire'}
-        recipientPhone={recipientPhone}
-        pickupDistrict={pickupDistrict}
-        dropoffDistrict={dropoffDistrict}
-        packageTypeLabel={packageTypeLabel}
-        payerRole={payerRole}
+        orderId={created.orderId}
+        deliveryFee={created.fee}
+        pickupOtp={created.pickupOtp}
+        deliveryOtp={created.deliveryOtp}
+        senderName={userProfile?.full_name?.trim() || ''}
+        recipientName={draft.recipientName.trim()}
+        recipientPhone={draft.recipientPhone}
+        pickupDistrict={draft.from.district}
+        dropoffDistrict={draft.to.district}
+        payerRole={draft.payer}
       />
     );
   }
 
+  const phoneField = (
+    key: 'senderPhone' | 'recipientPhone',
+    label: string,
+    placeholder: string,
+    autoComplete: string
+  ) => (
+    <div>
+      <label htmlFor={`express-${key}`} className="text-[15px] font-semibold text-gray-900">{label}</label>
+      <input
+        id={`express-${key}`}
+        type="tel"
+        inputMode="tel"
+        autoComplete={autoComplete}
+        value={draft[key]}
+        onChange={(e) => patch({ [key]: e.target.value }, key)}
+        placeholder={placeholder}
+        aria-invalid={Boolean(errors[key])}
+        aria-describedby={errors[key] ? `express-${key}-error` : undefined}
+        className={cn(inputClass(Boolean(errors[key])), 'tabular-nums')}
+      />
+      {errors[key] && (
+        <p id={`express-${key}-error`} role="alert" className="mt-1 text-[13px] text-red-700">{errors[key]}</p>
+      )}
+    </div>
+  );
+
   return (
-    <div className="mx-auto max-w-2xl px-4 py-5 pb-16">
-      <div className="mb-4 flex items-center gap-3">
+    <div className="mx-auto max-w-5xl px-4 pt-3 lg:px-8 lg:pb-12 lg:pt-8">
+      <div className="mb-3 flex items-center gap-2 lg:mb-5">
         <button
           type="button"
-          onClick={() => navigate(-1)}
+          onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}
           aria-label="Retour"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+          className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-900"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-[22px] w-[22px]" />
         </button>
-        <div>
-          <h1 id="express-page-title" className="text-lg sm:text-xl font-bold text-slate-900">
-            Envoyer un colis
-          </h1>
-          <p className="text-xs text-slate-500">
-            Un livreur le récupère et le livre dans Daloa.
-          </p>
-        </div>
+        <h1 className="text-[22px] font-extrabold text-gray-900 lg:text-[26px]">Envoyer un colis</h1>
       </div>
 
-      <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-[#FFE0B2] bg-[#FFF4E6] px-4 py-3 text-slate-900">
-        <div className="flex items-center gap-2 min-w-0 text-xs sm:text-sm font-semibold">
-          <span className="truncate">{pickupDistrict}</span>
-          <ArrowRight className="h-3.5 w-3.5 text-[#E65100] shrink-0" />
-          <span className="truncate">{dropoffDistrict}</span>
-          <span className="text-slate-500 font-normal tabular-nums shrink-0">· environ {courseMinutes} min</span>
-        </div>
-        <span className="text-base sm:text-lg font-extrabold text-[#E65100] tabular-nums shrink-0">
-          {formatPrice(quote.deliveryFee)}
-        </span>
-      </div>
+      <form onSubmit={handleSubmit} noValidate className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-6">
+        <div className="space-y-3 pb-4 lg:space-y-4 lg:pb-0">
+          <ExpressRouteCard
+            districts={DISTRICTS}
+            from={draft.from}
+            to={draft.to}
+            onFrom={(from) => patch({ from }, 'from')}
+            onTo={(to) => patch({ to }, 'to')}
+            onSwap={() => {
+              patch({ from: draft.to, to: draft.from });
+              setErrors((e) => ({ ...e, from: undefined, to: undefined }));
+            }}
+            fromError={errors.from}
+            toError={errors.to}
+          />
 
-      <form onSubmit={handleSubmit} noValidate aria-labelledby="express-page-title" className="space-y-4">
-        {formError && (
-          <div
-            role="alert"
-            aria-live="polite"
-            className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700"
-          >
-            {formError}
-          </div>
-        )}
+          <section aria-labelledby="express-who" className="rounded-2xl bg-white p-4 sm:p-5">
+            <h2 id="express-who" className="text-[17px] font-bold text-gray-900">Qui le livreur appelle ?</h2>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              {phoneField('senderPhone', 'Vous', '07 00 00 00 00', 'tel')}
+              {phoneField('recipientPhone', 'La personne qui reçoit', '05 00 00 00 00', 'off')}
+              <div className="sm:col-start-2">
+                <label htmlFor="express-recipient-name" className="text-[15px] font-semibold text-gray-900">
+                  Son nom <span className="font-normal text-gray-500">(facultatif)</span>
+                </label>
+                <input
+                  id="express-recipient-name"
+                  type="text"
+                  autoComplete="off"
+                  value={draft.recipientName}
+                  onChange={(e) => patch({ recipientName: e.target.value })}
+                  placeholder="Koffi Aya"
+                  maxLength={80}
+                  className={inputClass()}
+                />
+              </div>
+            </div>
+          </section>
 
-        <ExpressRouteContactsSection
-          districts={DALOA_DISTRICTS}
-          pickupDistrict={pickupDistrict}
-          setPickupDistrict={setPickupDistrict}
-          pickupAddress={pickupAddress}
-          setPickupAddress={setPickupAddress}
-          senderPhone={senderPhone}
-          onSenderPhoneChange={(v) => {
-            setSenderPhone(v);
-            if (invalidField === 'senderPhone') {
-              setInvalidField(null);
-              setFormError('');
-            }
-          }}
-          senderPhoneInvalid={invalidField === 'senderPhone'}
-          senderPhoneRef={senderPhoneRef}
-          dropoffDistrict={dropoffDistrict}
-          setDropoffDistrict={setDropoffDistrict}
-          dropoffAddress={dropoffAddress}
-          setDropoffAddress={setDropoffAddress}
-          recipientName={recipientName}
-          setRecipientName={setRecipientName}
-          recipientPhone={recipientPhone}
-          onRecipientPhoneChange={(v) => {
-            setRecipientPhone(v);
-            if (invalidField === 'recipientPhone') {
-              setInvalidField(null);
-              setFormError('');
-            }
-          }}
-          recipientPhoneInvalid={invalidField === 'recipientPhone'}
-          recipientPhoneRef={recipientPhoneRef}
-        />
+          <ExpressPackageSection
+            packageType={draft.packageType}
+            onPackageTypeChange={(packageType) => patch({ packageType })}
+            packageDescription={draft.packageDescription}
+            onPackageDescriptionChange={(packageDescription) => patch({ packageDescription })}
+            isSealed={draft.isSealed}
+            onToggleSealed={() => patch({ isSealed: !draft.isSealed })}
+            isFragile={draft.isFragile}
+            onToggleFragile={() => patch({ isFragile: !draft.isFragile })}
+          />
 
-        <ExpressPackageSection
-          packageType={packageType}
-          onPackageTypeChange={setPackageType}
-          packageDescription={packageDescription}
-          onPackageDescriptionChange={setPackageDescription}
-          isSealed={isSealed}
-          onToggleSealed={() => setIsSealed((v) => !v)}
-          isFragile={isFragile}
-          onToggleFragile={() => setIsFragile((v) => !v)}
-        />
-
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4">
-          <fieldset className="space-y-2.5">
-            <legend className="text-sm font-bold text-slate-900">Qui paie la course ?</legend>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {[
-                { id: 'sender' as const, label: 'Moi', hint: 'En espèces au ramassage' },
-                { id: 'recipient' as const, label: 'Le destinataire', hint: 'À la remise du colis' },
-              ].map((opt) => {
-                const active = payerRole === opt.id;
-                return (
-                  <label
-                    key={opt.id}
-                    className={cn(
-                      'flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-colors focus-within:ring-2 focus-within:ring-orange-600/30',
-                      active ? 'border-orange-600 bg-orange-50/70' : 'border-slate-200 bg-white hover:bg-slate-50',
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="payer_role"
-                      value={opt.id}
-                      checked={active}
-                      onChange={() => setPayerRole(opt.id)}
-                      className="h-4 w-4 accent-orange-600 shrink-0"
-                    />
-                    <span>
-                      <span className="block text-xs font-bold text-slate-900">{opt.label}</span>
-                      <span className="block text-[11px] text-slate-500">{opt.hint}</span>
-                    </span>
-                  </label>
-                );
-              })}
+          <fieldset className="rounded-2xl bg-white p-4 sm:p-5">
+            <legend className="float-left mb-1 w-full text-[17px] font-bold text-gray-900">Qui paie le livreur ?</legend>
+            <div className="clear-both divide-y divide-gray-100">
+              {PAYERS.map((p) => (
+                <label key={p.id} className="flex min-h-[60px] cursor-pointer items-center justify-between gap-3 py-2">
+                  <span>
+                    <span className="block text-[15px] font-semibold text-gray-900">{p.label}</span>
+                    <span className="block text-[13px] text-gray-500">{p.hint}</span>
+                  </span>
+                  <input
+                    type="radio"
+                    name="payer"
+                    checked={draft.payer === p.id}
+                    onChange={() => patch({ payer: p.id })}
+                    className="h-5 w-5 accent-[#FF9800]"
+                  />
+                </label>
+              ))}
             </div>
           </fieldset>
+        </div>
 
-          <div className="flex items-center gap-2 text-xs text-slate-600">
-            <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span>Deux codes secrets : un pour le ramassage, un pour la remise.</span>
+        {/* Le prix n'apparaît qu'ici : collé en bas sur téléphone, à droite sur ordinateur. */}
+        <aside className="sticky bottom-0 z-20 -mx-4 border-t border-gray-200 bg-white px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 lg:top-28 lg:bottom-auto lg:mx-0 lg:rounded-2xl lg:border-0 lg:p-5">
+          <div aria-live="polite" className="flex items-baseline justify-between gap-3 lg:block">
+            <p className="text-[22px] font-extrabold text-gray-900 tabular-nums lg:text-[32px]">
+              {quote ? formatPrice(quote.fee) : <><span className="text-[15px] font-semibold text-gray-600">Dès </span>{formatPrice(DELIVERY_MIN)}</>}
+            </p>
+            <p className="text-[13px] text-gray-600 lg:mt-1 lg:text-[15px]">
+              {quote ? `Livré en ${quote.minutes} min environ` : 'Choisissez les deux quartiers'}
+            </p>
           </div>
-
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-700">Course · environ {courseMinutes} min</span>
-            <span className="font-bold tabular-nums text-slate-900">{formatPrice(quote.deliveryFee)}</span>
-          </div>
+          {submitError && <p role="alert" className="mt-2 text-[13px] text-red-700">{submitError}</p>}
           <button
             type="submit"
             disabled={submitting}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-orange-600 px-6 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-60 transition-colors tabular-nums"
+            className="mt-2.5 flex h-[54px] w-full items-center justify-center rounded-2xl bg-[#FF9800] text-base font-bold text-white transition-transform active:scale-[0.98] disabled:opacity-60 lg:mt-4"
           >
-            <Bike className="h-4 w-4" />
-            <span>
-              {submitting ? 'Recherche en cours...' : 'Trouver un livreur'}
-            </span>
+            {submitting ? 'Envoi de la demande' : 'Trouver un livreur'}
           </button>
-        </section>
+          <p className="mt-4 hidden text-[13px] leading-relaxed text-gray-600 lg:block">
+            Vous recevez deux codes : un pour le départ, un pour l’arrivée. Le livreur en a besoin pour prendre et remettre le colis.
+          </p>
+        </aside>
       </form>
     </div>
   );

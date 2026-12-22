@@ -3,6 +3,7 @@ import { Trash2, Smartphone, Mail, CheckCircle2, Archive } from 'lucide-react';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { Card } from '../components/ui/Card';
 import { CONTACT } from '../content/legalFacts';
+import { DeleteAccountNow } from '../components/profile/DeleteAccountNow';
 
 /**
  * Suppression du compte DaloaMarket.
@@ -33,6 +34,7 @@ export default function DeleteAccountPage() {
           <section>
             <h2 className="mb-3 text-base font-bold text-gray-900">Comment supprimer votre compte</h2>
             <div className="space-y-3">
+              <DeleteAccountNow />
               <div className="flex gap-3 rounded-2xl bg-orange-50 p-4">
                 <Smartphone className="mt-0.5 h-5 w-5 shrink-0 text-orange-500" />
                 <div>
@@ -47,7 +49,7 @@ export default function DeleteAccountPage() {
               <div className="flex gap-3 rounded-2xl bg-gray-50 p-4">
                 <Mail className="mt-0.5 h-5 w-5 shrink-0 text-gray-500" />
                 <div>
-                  <p className="font-semibold text-gray-900">Sans l'application (sous 7 jours)</p>
+                  <p className="font-semibold text-gray-900">Par message (sous 7 jours)</p>
                   <p className="mt-1">
                     Écrivez à{' '}
                     <a className="font-semibold text-orange-600 underline" href={`mailto:${CONTACT.support}?subject=Suppression%20de%20mon%20compte`}>

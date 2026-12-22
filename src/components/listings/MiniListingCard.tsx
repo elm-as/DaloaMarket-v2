@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Package, Zap, Edit3, CheckCircle2, Trash2 } from 'lucide-react';
-import { formatPrice, getListingPath } from '../../lib/utils';
+import { formatPrice, getListingPath, getOptimizedImageUrl } from '../../lib/utils';
 import { isDisplayablePhotoUrl } from '../../lib/availability';
 
 interface MiniListingCardProps {
@@ -59,7 +59,7 @@ const MiniListingCard: React.FC<MiniListingCardProps> = ({
         >
           {isDisplayablePhotoUrl(listing.photos?.[0]) ? (
             <img
-              src={listing.photos![0]}
+              src={getOptimizedImageUrl(listing.photos![0], 360)}
               alt={listing.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-out"
               loading="lazy"

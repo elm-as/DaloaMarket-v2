@@ -16,7 +16,7 @@ export const DEFAULT_BANNERS: WebPromoBanner[] = [
   {
     id: 'default-express',
     title: 'Coursier Express Daloa',
-    subtitle: 'Envoi direct de colis, plis et repas entre quartiers dès 500 FCFA',
+    subtitle: 'Envoi direct de colis, plis et repas entre quartiers dès 500 F',
     image_url: 'https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=900&q=80',
     badge_text: 'EXPRESS · DÈS 500 F',
     badge_color: '#EA580C',

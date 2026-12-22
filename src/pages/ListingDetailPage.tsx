@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { PackageX } from 'lucide-react';
+import { PackageX, Gift } from 'lucide-react';
 
 import { useSupabase } from '../hooks/useSupabase';
 import { useSEO } from '../hooks/useSEO';
@@ -171,7 +171,7 @@ const ListingDetailPage: React.FC = () => {
           unavailableReason={unavailableReason}
         />
 
-        <div className="relative z-10 px-4 lg:px-0 -mt-6 lg:mt-0 py-4 lg:pt-7 space-y-4">
+        <div className="relative z-10 px-4 lg:px-0 py-4 lg:pt-7 space-y-4">
           {/* Un seul signal, discret : l'ancien écran noir plein écran « VENDU »
               bloquait la page et doublonnait ce bandeau. */}
           {isSold && (
@@ -201,6 +201,15 @@ const ListingDetailPage: React.FC = () => {
             selectedVariant={selectedVariant}
             highlightVariantRequired={variantRequiredHint}
             onVariantChange={handleVariantChange}
+            sellerSlot={
+              <SellerCard
+                listing={listing}
+                isPro={isPro}
+                currentUserId={user?.id}
+                avgRating={avgRating}
+                reviewCount={reviews.length}
+              />
+            }
           />
 
           {/* CTA Achat / Panier visible sur grand écran (StickyBuyBar est lg:hidden) */}
@@ -214,13 +223,24 @@ const ListingDetailPage: React.FC = () => {
             </div>
           )}
 
-          <SellerCard
-            listing={listing}
-            isPro={isPro}
-            currentUserId={user?.id}
-            avgRating={avgRating}
-            reviewCount={reviews.length}
-          />
+          {/* « Offrir » : payé ici par Mobile Money, livré à quelqu'un d'autre. Lien secondaire. */}
+          {!isSold && listing.user_id !== user?.id && listing.accepts_delivery && (
+            <button
+              type="button"
+              onClick={() => {
+                if ((listing.variants?.length ?? 0) > 0 && !selectedVariant) {
+                  handleRequireVariantSelect();
+                  return;
+                }
+                const variantQuery = selectedVariant?.id ? `&variant=${encodeURIComponent(selectedVariant.id)}` : '';
+                navigate(`/checkout/${listing.id}?cadeau=1${variantQuery}`, { state: { variantId: selectedVariant?.id } });
+              }}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 text-sm font-semibold text-[#E65100] hover:underline"
+            >
+              <Gift className="h-4 w-4" />
+              Offrir à quelqu’un
+            </button>
+          )}
 
           <ListingReviewsSection
             reviews={reviews}

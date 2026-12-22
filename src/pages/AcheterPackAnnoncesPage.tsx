@@ -210,7 +210,7 @@ export default function AcheterPackAnnoncesPage() {
                     >
                       {Number(pack.price).toLocaleString('fr-FR')} <span className="text-xs font-bold text-gray-500">FCFA</span>
                     </p>
-                    <p className="text-[11px] font-medium text-gray-400 tabular-nums">~{meta.unitPrice} FCFA / crédit</p>
+                    <p className="text-[11px] font-medium text-gray-400 tabular-nums">~{meta.unitPrice} F / crédit</p>
                   </div>
                 </button>
               );
@@ -282,7 +282,7 @@ export default function AcheterPackAnnoncesPage() {
                 disabled={loading || !boostsEnabled}
                 className="w-full rounded-2xl bg-orange-600 py-3 px-6 text-sm font-black text-white shadow-lg transition-transform hover:bg-orange-700 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
               >
-                {loading ? 'Traitement en cours…' : `Payer ${Number(selectedPack.price).toLocaleString('fr-FR')} FCFA`}
+                {loading ? 'Traitement en cours…' : `Payer ${Number(selectedPack.price).toLocaleString('fr-FR')} F`}
               </button>
             </div>
           </section>

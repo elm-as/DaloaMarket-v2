@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ShoppingBag, Trash2, Minus, Plus } from 'lucide-react';
 import type { CartItem } from '../../contexts/CartContext';
-import { formatPrice, cn } from '../../lib/utils';
+import { formatPrice, cn, getOptimizedImageUrl } from '../../lib/utils';
 
 interface CartItemRowProps {
   item: CartItem;
@@ -38,7 +38,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({ item, limits, actions 
           <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-stone-50">
             {item.listing_photo ? (
               <img
-                src={item.listing_photo}
+                src={getOptimizedImageUrl(item.listing_photo, 200)}
                 alt={item.listing_title}
                 className="h-full w-full object-cover"
                 loading="lazy"
