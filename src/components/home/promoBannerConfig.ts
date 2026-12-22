@@ -44,6 +44,9 @@ export const DEFAULT_BANNERS: WebPromoBanner[] = [
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const AUTO_ADVANCE_MS = 9000;
 
+/** Affiche dessinée du bot WhatsApp, reconnue à son image. */
+export const isBotBanner = (imageUrl: string): boolean => imageUrl.includes('/affiche-bot-whatsapp');
+
 /**
  * Fait glisser horizontalement un conteneur scrollable sans conflit avec
  * scroll-snap ni scroll-behavior CSS, avec courbe sinusoïdale progressive.

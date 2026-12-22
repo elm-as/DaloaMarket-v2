@@ -7,11 +7,13 @@ import { getBoostDestination } from '../../lib/boostNavigation';
 import { useSupabase } from '../../hooks/useSupabase';
 import { PromoSideShortcuts } from './PromoSideShortcuts';
 import { PromoBannerSlide } from './PromoBannerSlide';
+import { BotBannerSlide } from './BotBannerSlide';
 import {
   AUTO_ADVANCE_MS,
   DEFAULT_BANNERS,
   glideTrackHorizontally,
   isBannerWithinSchedule,
+  isBotBanner,
   resolveActiveBanners,
   resolveBannerAction,
   UUID_REGEX,
@@ -250,7 +252,7 @@ export const PromoBannersCarousel: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
           <div className="lg:col-span-8 relative">
             {banners.length > 1 && (
-              <div className="pointer-events-none absolute inset-x-2.5 top-1/2 -translate-y-1/2 z-20 flex items-center justify-between">
+              <div className="pointer-events-none absolute inset-x-2.5 top-1/2 -translate-y-1/2 z-20 hidden sm:flex items-center justify-between">
                 <button
                   type="button"
                   aria-label="Affiche précédente"
@@ -293,15 +295,18 @@ export const PromoBannersCarousel: React.FC = () => {
               style={{ touchAction: 'manipulation' }}
               className="relative flex overflow-x-auto snap-x snap-mandatory scrollbar-none rounded-3xl border border-slate-200 bg-slate-950 shadow-xs focus-visible:outline-2 focus-visible:outline-orange-600"
             >
-              {banners.map((banner, idx) => (
-                <PromoBannerSlide
-                  key={banner.id}
-                  banner={banner}
-                  index={idx}
-                  total={banners.length}
-                  onSelect={handleBannerClick}
-                />
-              ))}
+              {banners.map((banner, idx) => {
+                const Slide = isBotBanner(banner.image_url) ? BotBannerSlide : PromoBannerSlide;
+                return (
+                  <Slide
+                    key={banner.id}
+                    banner={banner}
+                    index={idx}
+                    total={banners.length}
+                    onSelect={handleBannerClick}
+                  />
+                );
+              })}
             </div>
 
             <p className="sr-only" role="status" aria-live="polite">
