@@ -24,7 +24,7 @@ Allow: /livres
 Allow: /alimentaire
 Allow: /listings/
 Allow: /l/
-Allow: /become-pro
+Allow: /devenir-pro
 Allow: /seller-guide
 Allow: /seller/
 Allow: /explore

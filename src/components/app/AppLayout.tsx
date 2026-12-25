@@ -46,10 +46,6 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const isListingDetailPage = /^\/(listings|l)\/[^/]+/.test(location.pathname);
   const isAdminPage = location.pathname.startsWith('/admin');
 
-  // Motif léger du marché en fond, sauf dans les messages, l'administration et au paiement.
-  const showPattern =
-    !isChatPage && !isAdminPage && !/^\/(checkout|payment)/.test(location.pathname);
-
   const hideBottomNav =
     location.pathname === '/login' ||
     location.pathname === '/register' ||
@@ -74,9 +70,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         display: 'flex',
         flexDirection: 'column',
         minHeight: '100vh',
-        background: showPattern
-          ? 'var(--color-background) url(/motif-marche.svg) repeat center top / 288px'
-          : 'var(--color-background)',
+        background: 'var(--color-background)',
         overflowX: 'clip',
         maxWidth: '100vw',
         width: '100%',
@@ -91,7 +85,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         >
           <div
             style={{ maxWidth: isChatPage ? '100%' : 'var(--container-max-width)', marginLeft: 'auto', marginRight: 'auto', width: '100%', overflowX: 'clip' }}
-            className={isChatPage ? 'h-[100dvh] flex flex-col' : ''}
+            className={isChatPage ? 'h-[100dvh] lg:h-[calc(100dvh-73px)] flex flex-col' : ''}
           >
             <div
               style={{ width: '100%', overflowX: 'clip' }}

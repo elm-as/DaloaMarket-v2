@@ -35,7 +35,7 @@ export default function NotFoundPage() {
         <Link to="/">
           <Button color="primary" className="active:scale-[0.97]">
             <ArrowLeft size={18} className="mr-2" />
-            Retour a l'accueil
+            Retour à l'accueil
           </Button>
         </Link>
       </motion.div>

@@ -4,7 +4,7 @@ import { formatPrice } from '../../../lib/utils';
 import { AdminSection } from '../ui/AdminUI';
 import type { AdminAnalyticsData, BreakdownItem } from './adminAnalytics.types';
 
-const DONUT_COLORS = ['#FF7F00', '#1c1917', '#059669', '#64748b'];
+const DONUT_COLORS = ['#FF9800', '#1c1917', '#059669', '#64748b'];
 
 function RankedBarList({
   items,

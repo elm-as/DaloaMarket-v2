@@ -22,8 +22,6 @@
   Cache-Control: public, max-age=2592000
 /android-chrome-512x512.png
   Cache-Control: public, max-age=2592000
-/motif-marche.svg
-  Cache-Control: public, max-age=2592000
 /logo.png
   Cache-Control: public, max-age=2592000
 

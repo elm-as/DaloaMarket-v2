@@ -41,7 +41,7 @@ const ReportListingModal: React.FC<ReportListingModalProps> = ({ isOpen, onClose
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder="Ex: Contenu inapproprié, fausse annonce..."
-          className="w-full min-h-[100px] p-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF7F00]"
+          className="w-full min-h-[100px] p-3 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF9800]"
         />
         <div className="flex gap-2">
           <Button variant="outlined" color="secondary" size="md" fullWidth onClick={handleClose}>

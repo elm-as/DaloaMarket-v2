@@ -150,7 +150,8 @@ class UserBehaviorService {
    * l'UX et n'échoue jamais visiblement.
    */
   private logToServer(interaction: UserInteraction) {
-    if (!supabase) return;
+    // La base n'accepte que les comptes connectés : pas de requête refusée pour rien.
+    if (!supabase || !cachedUserId) return;
     const eventName = EVENT_NAME_MAP[interaction.type];
     if (!eventName) return;
 

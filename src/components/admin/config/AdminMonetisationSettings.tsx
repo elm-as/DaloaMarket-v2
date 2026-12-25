@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Rocket, Store, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useSystemSettings, type PhaseConfig } from '../../../hooks/useSystemSettings';
-import { cn } from '../../../lib/utils';
+import { cn, formatPrice } from '../../../lib/utils';
+import { SELLER_BADGE_PRICE, SELLER_BADGE_YEARLY_PRICE } from '../../../lib/pricing';
+import { FEES } from '../../../content/legalFacts';
 import {
   AdminPageHeader,
   AdminSection,
@@ -113,7 +115,7 @@ export const AdminMonetisationSettings: React.FC = () => {
                 )}
               >
                 <p className="text-sm font-semibold text-gray-900">
-                  Phase {phase} — {phase === 0 ? 'Lancement' : 'Croissance'}
+                  Phase {phase} : {phase === 0 ? 'Lancement' : 'Croissance'}
                 </p>
                 <p className="mt-1 text-xs text-gray-500">
                   {phase === 0
@@ -178,14 +180,14 @@ export const AdminMonetisationSettings: React.FC = () => {
         />
         <AdminToggleRow
           label="Pass Vendeur Pro"
-          description="Abonnement à 2 500 F par mois ou 25 000 F par an."
+          description={`Abonnement à ${formatPrice(SELLER_BADGE_PRICE)} par mois ou ${formatPrice(SELLER_BADGE_YEARLY_PRICE)} par an.`}
           checked={form.enable_seller_badge}
           onChange={(v) => patch({ enable_seller_badge: v })}
         />
         <div className="py-3">
           <AdminField
             label="Commission vendeur imposée (%)"
-            hint="Vide : taux standard (3,5 %, ou 2,5 % pour un vendeur Pro). 0 : aucune commission."
+            hint={`Vide : taux standard (${FEES.sellerStandardPct}, ou ${FEES.sellerProPct} pour un vendeur Pro). 0 : aucune commission.`}
             htmlFor="seller-fee"
           >
             <input

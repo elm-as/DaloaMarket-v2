@@ -5,6 +5,7 @@ import { ShieldCheck, Truck, Zap } from 'lucide-react';
 import { useSupabase } from '../hooks/useSupabase';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { RegisterForm } from '../components/auth/RegisterForm';
+import { FEES } from '../content/legalFacts';
 
 export default function RegisterPage() {
   usePageTitle('Inscription');
@@ -87,7 +88,7 @@ export default function RegisterPage() {
                   <div>
                     <h4 className="font-bold text-sm text-gray-900">Boosts d'Annonces & Comptes Pro</h4>
                     <p className="text-xs text-gray-700 mt-0.5 leading-relaxed">
-                      Profitez de frais réduits à 2,5% de commission pour les vendeurs PRO et de boosts d'annonces pour maximiser votre visibilité.
+                      Profitez d'une commission réduite à {FEES.sellerProPct} pour les vendeurs PRO et de boosts d'annonces pour maximiser votre visibilité.
                     </p>
                   </div>
                 </div>

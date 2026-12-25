@@ -2,7 +2,7 @@
 :root {
   /* === COLORS === */
   /* Primary — Orange chaud */
-  --color-primary: #FF7F00;
+  --color-primary: #FF9800;
   --color-primary-light: #FFA726;
   --color-primary-dark: #E65100;
   --color-primary-50: #FFF4E6;
@@ -10,7 +10,7 @@
   --color-primary-200: #FFCC80;
   --color-primary-300: #FFB74D;
   --color-primary-400: #FFA726;
-  --color-primary-500: #FF7F00;
+  --color-primary-500: #FF9800;
   --color-primary-600: #F57C00;
   --color-primary-700: #E65100;
 
@@ -48,8 +48,8 @@
   --color-info-light: #DBEAFE;
 
   /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #FF7F00, #FF9800);
-  --gradient-hero: linear-gradient(135deg, #E65100 0%, #FF7F00 50%, #0066CC 100%);
+  --gradient-primary: linear-gradient(135deg, #FF9800, #FF9800);
+  --gradient-hero: linear-gradient(135deg, #E65100 0%, #FF9800 50%, #0066CC 100%);
   /* Badge Pro / Vérifié — bleu institutionnel.
      Volontairement distinct de l'ambre des étoiles de notation, avec lequel
      l'ancien dégradé doré se confondait. */

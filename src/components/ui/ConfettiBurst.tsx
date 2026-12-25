@@ -2,8 +2,8 @@ import React, { useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { isFestiveSeason } from '../../lib/season';
 
-const BRAND_COLORS = ['#FF7F00', '#FFA726', '#10B981', '#FBBF24'];
-const FESTIVE_COLORS = ['#DC2626', '#16A34A', '#F59E0B', '#FF7F00', '#FDE68A'];
+const BRAND_COLORS = ['#FF9800', '#FFA726', '#10B981', '#FBBF24'];
+const FESTIVE_COLORS = ['#DC2626', '#16A34A', '#F59E0B', '#FF9800', '#FDE68A'];
 
 /**
  * Petite explosion de confettis, une seule fois, autour d'un élément.

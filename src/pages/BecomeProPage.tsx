@@ -60,7 +60,7 @@ export default function BecomeProPage() {
   useSEO('Devenir Pro Vendeur', {
     description: "Passez au Pass Vendeur Pro DaloaMarket. Débloquez la livraison Cash (COD), vos livreurs affiliés personnels, le stock illimité et boostez vos ventes à Daloa.",
     keywords: "vendeur pro Daloa, boutique Daloa, livreurs affiliés, cash on delivery Daloa, badge vérifié DaloaMarket, e-commerce Côte d'Ivoire",
-    canonical: 'https://daloamarket.com/become-pro'
+    canonical: 'https://daloamarket.com/devenir-pro'
   });
   
   const navigate = useNavigate();

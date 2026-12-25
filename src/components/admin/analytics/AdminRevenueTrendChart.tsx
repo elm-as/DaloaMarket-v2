@@ -13,7 +13,7 @@ const METRIC_META: Record<
   gmv: {
     label: 'Volume (FCFA)',
     colorClass: 'bg-[var(--color-primary)]',
-    fillHex: '#FF7F00',
+    fillHex: '#FF9800',
     format: (n) => formatPrice(n),
   },
   ordersCount: {

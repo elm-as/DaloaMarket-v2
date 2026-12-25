@@ -35,16 +35,16 @@ const SearchBar: React.FC<SearchBarProps> = ({
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
         autoFocus={autoFocus}
-        className="w-full h-12 pl-11 pr-10 bg-white rounded-2xl text-sm font-bold text-gray-900 placeholder-gray-400 border border-white/70 shadow-lg focus:ring-2 focus:ring-white/50 outline-none transition-all duration-200"
+        className="w-full h-12 pl-11 pr-12 bg-white rounded-2xl text-base font-medium text-ellipsis text-gray-900 placeholder-gray-500 border border-gray-200 focus:border-[#FF9800] focus:ring-2 focus:ring-[#FFE0B2] outline-none transition-colors duration-200"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-xl bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 active:scale-[0.97] transition-all"
+          className="absolute right-1 top-1/2 -translate-y-1/2 h-11 w-11 rounded-xl flex items-center justify-center text-gray-500 hover:text-gray-900 active:scale-[0.97] transition-all"
           aria-label="Effacer la recherche"
         >
-          <X className="h-3 w-3" />
+          <X className="h-4 w-4" />
         </button>
       )}
     </div>

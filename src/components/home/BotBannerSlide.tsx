@@ -24,7 +24,6 @@ export const BotBannerSlide: React.FC<BotBannerSlideProps> = ({ banner, index, t
       type="button"
       onClick={() => onSelect(banner)}
       className="group flex h-48 sm:h-56 lg:h-[252px] w-full items-center gap-2 bg-[#087A4C] pl-4 pr-2 text-left sm:gap-6 sm:px-16"
-      style={{ backgroundImage: 'url(/assets/motif-blanc-1.svg)', backgroundSize: '190px' }}
     >
       <div className="flex min-w-0 flex-1 flex-col items-start">
         {banner.badge_text && (

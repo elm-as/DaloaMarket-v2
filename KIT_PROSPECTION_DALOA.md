@@ -22,9 +22,9 @@ Salut champion(ne) ! 👋
 
 Je vois tes statuts WhatsApp tous les jours là : tu découpes 40 photos avec « Prix en inbox », tes contacts regardent ça comme saison 4 de novela sans acheter un jeton, et ton téléphone commence à chauffer dèh ! 😂
 
-Y’a DaloaMarket.com qui est là maintenant. En 30 secondes chrono, tu poses tes articles dessus, tes clients commandent directement et tu reçois 100% de ton argent sur Wave ou Orange Money sans tourner en rond.
+Y’a DaloaMarket.com qui est là maintenant. En 30 secondes chrono, tu poses tes articles dessus, tes clients commandent directement et tu reçois ton argent sur Wave ou Orange Money sans tourner en rond.
 
-C’est 100% gratuit pour poser tes articles (0% commission vendeur).
+C’est gratuit pour poser tes articles. Tu paies 3,5% seulement si tu vends.
 Viens poser ton premier article ici : 👉 https://daloamarket.com/create-listing
 
 Faut pas regarder le train passer champion ! 🚀
@@ -109,7 +109,7 @@ En tout cas nous on est déjà sur DaloaMarket.com :
 ✅ Photos réelles
 ✅ Livraison rapide partout à Daloa (Lobia, Soleil, Tazibouo, Garage...)
 
-Vendeurs de Daloa, venez poser vos boutiques dessus, c'est 100% gratuit ! 👉 https://daloamarket.com
+Vendeurs de Daloa, venez poser vos boutiques dessus, publier est gratuit ! 👉 https://daloamarket.com
 ```
 
 ---
@@ -129,6 +129,6 @@ Soutenez les commerçants de la cité des Antilopes 👉 https://daloamarket.com
 
 | Objection du vendeur | Ce qu'il faut lui répondre |
 | :--- | :--- |
-| **« C'est payant ? »** | *« Non chef ! En Phase de lancement, publier tes annonces est 100% gratuit et la commission vendeur est à 0%. Tu gagnes 100% de ton prix de vente. »* |
+| **« C'est payant ? »** | *« Publier tes annonces est gratuit chef. On prend 3,5% seulement quand tu vends : sur 10 000 F, tu reçois 9 650 F. Si tu ne vends pas, tu ne paies rien. »* |
 | **« Comment je reçois mon argent ? »** | *« Directement sur ton compte Wave ou Orange Money dès que le client reçoit son colis. Aucun retard ! »* |
 | **« J'ai déjà mon statut WhatsApp »** | *« WhatsApp c'est bien, mais tes statuts disparaissent en 24h et seuls tes proches les voient. Sur DaloaMarket, toute la ville de Daloa voit tes produits 24h/24 même quand tu dors ! »* |

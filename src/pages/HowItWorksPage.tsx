@@ -4,6 +4,8 @@ import { UserPlus, PlusCircle, MessageSquare, CheckCircle, HelpCircle, FileText,
 import { motion } from 'framer-motion';
 import { useSEO } from '../hooks/useSEO';
 import { Card } from '../components/ui/Card';
+import { SELLER_BADGE_PRICE } from '../lib/pricing';
+import { formatPrice } from '../lib/utils';
 
 const STEPS = [
   {
@@ -18,7 +20,7 @@ const STEPS = [
     number: 2,
     icon: PlusCircle,
     title: 'Publiez une annonce',
-    description: 'Publiez gratuitement, sans limite d\'annonces. Le Pass Vendeur Pro (2 500 F/mois) ajoute le badge vérifié et des avantages de vente.',
+    description: `Publiez gratuitement, sans limite d'annonces. Le Pass Vendeur Pro (${formatPrice(SELLER_BADGE_PRICE)}/mois) ajoute le badge vérifié et des avantages de vente.`,
     color: 'text-green-500',
     bg: 'bg-green-100',
   },

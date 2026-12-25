@@ -1,17 +1,18 @@
 import React from 'react';
 import { XCircle, CheckCircle2, Users, TrendingUp } from 'lucide-react';
+import { FEES } from '../../content/legalFacts';
 
 const BEFORE_ITEMS = [
   'Annonces noyées derrière les boutiques mises en avant',
   'Pas de lien de vitrine personnalisé pour vos statuts WhatsApp',
-  'Commission standard de 3,5 % sur chaque vente',
+  `Commission standard de ${FEES.sellerStandardPct} sur chaque vente`,
   'Aucun paiement en espèces à la livraison (COD)',
 ];
 
 const AFTER_ITEMS = [
   'Priorité en tête des recherches des acheteurs à Daloa',
   'Vitrine Pro complète (bannière, logo, lien court partageable)',
-  'Commission réduite à 2,5 % — vous gardez plus sur chaque vente',
+  `Commission réduite à ${FEES.sellerProPct} : vous gardez plus sur chaque vente`,
   'Encaissement Cash à la livraison avec vos livreurs affiliés',
 ];
 
@@ -32,7 +33,7 @@ export const ProBeforeAfterCard: React.FC = () => {
             Rejoignez le cercle des vendeurs Pro vérifiés de Daloa
           </p>
           <p className="text-[11px] text-gray-600 leading-snug mt-0.5">
-            Les acheteurs de Daloa font 3× plus confiance aux boutiques qui portent le badge Pro Vérifié.
+            Le badge Pro vérifié montre aux acheteurs que votre boutique est sérieuse.
           </p>
         </div>
       </div>

@@ -1,6 +1,5 @@
 import React from 'react';
-import { formatDistanceToNow } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { format } from 'date-fns';
 import { Check, CheckCheck, Clock } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
@@ -17,10 +16,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
   isSent,
   status = 'sent',
 }) => {
-  const timeAgo = formatDistanceToNow(new Date(timestamp), {
-    addSuffix: false,
-    locale: fr,
-  });
+  // Le jour est déjà affiché au-dessus du groupe : ici, seulement l'heure.
+  const time = format(new Date(timestamp), 'HH:mm');
 
   // Check if content is a shared image URL
   const isImage = text.startsWith('http') && (
@@ -53,7 +50,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
             loading="lazy"
           />
         ) : (
-          <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap break-words font-medium">
+          <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">
             {text}
           </p>
         )}
@@ -61,11 +58,11 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
           className={cn(
             'flex items-center gap-1 mt-1 select-none',
             isImage ? 'px-2 pb-1' : '',
-            isSent ? 'justify-end text-orange-100/80' : 'justify-start text-gray-400'
+            isSent ? 'justify-end text-white/90' : 'justify-start text-gray-500'
           )}
         >
-          <span className="text-[9.5px] font-semibold tracking-tight">
-            {timeAgo}
+          <span className="text-[11px] font-medium">
+            {time}
           </span>
           {isSent && (
             <span className="shrink-0 ml-0.5">

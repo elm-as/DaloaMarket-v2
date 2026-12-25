@@ -26,7 +26,7 @@ export default function PricingPage() {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: 'Tarifs et Abonnements DaloaMarket',
-    description: 'Publication gratuite et illimitée, commission uniquement sur les ventes conclues, et formule Vendeur PRO à 2 500 F pour développer vos ventes à Daloa.',
+    description: `Publication gratuite et illimitée, commission uniquement sur les ventes conclues, et formule Vendeur PRO à ${formatPrice(SELLER_BADGE_PRICE)} pour développer vos ventes à Daloa.`,
     offers: [
       {
         '@type': 'Offer',
@@ -42,7 +42,7 @@ export default function PricingPage() {
         price: SELLER_BADGE_PRICE,
         priceCurrency: 'XOF',
         availability: 'https://schema.org/InStock',
-        url: 'https://daloamarket.com/become-pro?plan=monthly',
+        url: 'https://daloamarket.com/devenir-pro?plan=monthly',
       },
       {
         '@type': 'Offer',
@@ -50,13 +50,13 @@ export default function PricingPage() {
         price: SELLER_BADGE_YEARLY_PRICE,
         priceCurrency: 'XOF',
         availability: 'https://schema.org/InStock',
-        url: 'https://daloamarket.com/become-pro?plan=yearly',
+        url: 'https://daloamarket.com/devenir-pro?plan=yearly',
       },
     ],
   };
 
   useSEO('Tarifs & Transparence : Formule Lancement & Pass Pro', {
-    description: 'Découvrez la tarification transparente de DaloaMarket : publication gratuite et illimitée, commission uniquement au succès et Pass Vendeur Pro à 2 500 F.',
+    description: `Découvrez la tarification transparente de DaloaMarket : publication gratuite et illimitée, commission uniquement au succès et Pass Vendeur Pro à ${formatPrice(SELLER_BADGE_PRICE)}.`,
     keywords: 'tarifs DaloaMarket, vendeur pro Daloa, commission marketplace Daloa, e-commerce Côte d\'Ivoire',
     canonical: 'https://daloamarket.com/pricing',
     jsonLd: pricingSchema,

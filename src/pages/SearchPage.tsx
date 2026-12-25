@@ -61,7 +61,7 @@ interface ListingCardMapped {
 type SortOption = 'recent' | 'price_asc' | 'price_desc';
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: 'recent', label: 'Plus recent' },
+  { value: 'recent', label: 'Plus récent' },
   { value: 'price_asc', label: 'Prix croissant' },
   { value: 'price_desc', label: 'Prix decroissant' },
 ];

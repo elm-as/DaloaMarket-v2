@@ -89,7 +89,7 @@ const AppBar: React.FC = () => {
 
   return (
     <header className={`sticky top-0 z-50 ${hideOnMobile ? 'hidden lg:block' : 'block'}`} style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-      <FestiveGarland />
+      {isHome && <FestiveGarland />}
       {/* TÉLÉPHONE */}
       <div className="border-b border-gray-100 bg-[#F8F9FA]/95 px-3 pb-2.5 pt-2 backdrop-blur lg:hidden">
         <div className="flex items-center gap-1.5">
@@ -160,8 +160,8 @@ const AppBar: React.FC = () => {
               to="/search"
               className="flex h-11 max-w-[520px] flex-1 items-center gap-2.5 rounded-xl bg-gray-100 px-3.5 text-[15px] text-gray-500 hover:bg-gray-200/70"
             >
-              <Search className="h-[18px] w-[18px]" />
-              Chercher un article, une boutique
+              <Search className="h-[18px] w-[18px] shrink-0" />
+              <span className="truncate">Chercher un article, une boutique</span>
             </Link>
           )}
 

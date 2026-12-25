@@ -28,7 +28,7 @@ export const DEFAULT_BANNERS: WebPromoBanner[] = [
   },
   {
     id: 'default-boost',
-    title: 'Vendez 3x plus vite à Daloa',
+    title: 'Vendez plus vite à Daloa',
     subtitle: 'Placez vos articles en tête des recherches ou passez Vendeur Pro vérifié',
     image_url: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=900&q=80',
     badge_text: 'VISIBILITÉ N°1',

@@ -209,6 +209,8 @@ function AppContent() {
         <Route path="/mes-livreurs" element={wrapPrivate(<AffiliatedDeliverersPage />)} />
         <Route path="/express" element={<AppLayout><ExpressDeliveryPage /></AppLayout>} />
         <Route path="/devenir-pro" element={showMonetisation ? wrapPrivate(<BecomeProPage />) : <Navigate to="/" replace />} />
+        {/* Ancienne adresse, encore connue de Google */}
+        <Route path="/become-pro" element={<Navigate to={`/devenir-pro${window.location.search}`} replace />} />
         <Route path="/acheter-pack" element={showMonetisation ? wrapPrivate(<AcheterPackAnnoncesPage />) : <Navigate to="/" replace />} />
         <Route path="/payment/success" element={<AppLayout><PaymentReturnPage /></AppLayout>} />
 

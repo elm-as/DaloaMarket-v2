@@ -47,7 +47,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled = false }) => {
               key={emoji}
               type="button"
               onClick={() => handleEmojiSelect(emoji)}
-              className="w-8 h-8 flex items-center justify-center text-lg hover:bg-gray-100 active:scale-90 rounded-xl transition-all"
+              className="h-11 min-w-0 flex-1 flex items-center justify-center text-lg hover:bg-gray-100 active:scale-90 rounded-xl transition-all"
             >
               {emoji}
             </button>
@@ -57,13 +57,13 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled = false }) => {
 
       <div className="flex items-center gap-2 w-full max-w-4xl mx-auto">
         {/* Input Bar Container */}
-        <div className="flex-1 flex items-center bg-gray-100/80 hover:bg-gray-100 focus-within:bg-white focus-within:ring-2 focus-within:ring-orange-500/20 focus-within:border-orange-400 border border-transparent rounded-full px-3.5 py-1.5 transition-all duration-200">
+        <div className="flex-1 flex items-center bg-gray-100/80 hover:bg-gray-100 focus-within:bg-white focus-within:ring-2 focus-within:ring-orange-500/20 focus-within:border-orange-400 border border-transparent rounded-full pl-1 pr-3.5 min-h-[44px] transition-all duration-200">
           <button
             type="button"
             onClick={() => setShowEmojiPicker(!showEmojiPicker)}
             disabled={disabled}
             className={cn(
-              "mr-2 shrink-0 transition-colors p-1 rounded-full hover:bg-gray-200/60 active:scale-90",
+              "mr-1 flex h-11 w-11 items-center justify-center shrink-0 transition-colors rounded-full hover:bg-gray-200/60 active:scale-90",
               showEmojiPicker ? "text-orange-600" : "text-gray-400 hover:text-gray-600"
             )}
             aria-label="Emoji"
@@ -78,7 +78,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled = false }) => {
             onKeyDown={handleKeyDown}
             placeholder="Écrivez un message..."
             disabled={disabled}
-            className="flex-1 bg-transparent text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 border-none p-0 outline-none"
+            className="flex-1 bg-transparent text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 border-none p-0 outline-none"
           />
         </div>
 
@@ -88,7 +88,7 @@ const ChatInput: React.FC<ChatInputProps> = ({ onSend, disabled = false }) => {
           onClick={handleSend}
           disabled={disabled || !text.trim()}
           className={cn(
-            "w-10 h-10 rounded-full flex items-center justify-center text-white active:scale-90 transition-all duration-200 shrink-0 shadow-md",
+            "w-11 h-11 rounded-full flex items-center justify-center text-white active:scale-90 transition-all duration-200 shrink-0 shadow-md",
             text.trim()
               ? "bg-[#FF9800] cursor-pointer scale-100"
               : "bg-gray-200 text-gray-400 shadow-none cursor-not-allowed opacity-70"
